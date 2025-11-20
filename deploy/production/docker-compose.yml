@@ -1,0 +1,101 @@
+services:
+  # Webhook service to trigger rebuilds on Directus content changes
+  webhook-rebuild:
+    image: node:24-alpine
+    container_name: webhook-rebuild
+    working_dir: /app
+    volumes:
+      - ../../:/app
+      - /app/node_modules
+    environment:
+      - PUBLIC_DIRECTUS_URL=${PUBLIC_DIRECTUS_URL}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET}
+      - WEBHOOK_PORT=${WEBHOOK_PORT}
+    env_file:
+      - .env
+    networks:
+      - shared-sites-network
+    depends_on:
+      directus:
+        condition: service_healthy
+    command: sh -c "corepack enable && corepack prepare yarn@stable --activate && yarn install --immutable && node deploy/shared/webhook-server.js"
+    restart: unless-stopped
+
+  # Directus CMS
+  directus:
+    image: directus/directus:latest
+    container_name: directus
+    ports:
+      - "127.0.0.1:8055:8055"
+    volumes:
+      - directus-uploads:/directus/uploads
+      - ../../:/app:ro
+      - ../shared/entrypoint-directus.sh:/entrypoint-directus.sh:ro
+    networks:
+      - shared-sites-network
+    env_file:
+      - .env
+    environment:
+      KEY: ${KEY}
+      SECRET: ${SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      PUBLIC_URL: ${PUBLIC_DIRECTUS_URL}
+      WEBSOCKETS_ENABLED: true
+      CORS_ENABLED: true
+      CORS_ORIGIN: true
+      STORAGE_LOCATIONS: local
+      STORAGE_LOCAL_ROOT: /directus/uploads
+      WEBHOOK_URL: http://webhook-rebuild:3001/webhook/rebuild
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+    entrypoint: ["/bin/sh", "/entrypoint-directus.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:8055/server/health',(r)=>{r.on('data',()=>{});r.on('end',()=>process.exit(r.statusCode===200?0:1));}).on('error',()=>process.exit(1));\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_interval: 5s
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:18-alpine
+    container_name: postgres
+    volumes:
+      # Using named volume - Docker manages permissions automatically
+      - postgres-prod-data:/var/lib/postgresql/data
+    networks:
+      - shared-sites-network
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_DATABASE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres-prod-data:
+    name: astro-directus-prod-postgres
+  directus-uploads:
+    name: astro-directus-directus-uploads
+
+networks:
+  shared-sites-network:
+    name: shared-sites-network
+    external: true

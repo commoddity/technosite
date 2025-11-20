@@ -1,0 +1,50 @@
+{
+  "name": "astro-directus-template",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A generic template for building content-driven websites with Astro and Directus CMS",
+  "scripts": {
+    "dev": "astro dev --host",
+    "build:dev": "yarn download-assets && astro build && yarn index-search && yarn generate-sitemap",
+    "build": "yarn download-assets && astro build && yarn index-search && yarn generate-sitemap",
+    "download-assets": "node scripts/download-directus-assets.js",
+    "index-search": "pagefind --site dist --output-subdir _pagefind",
+    "generate-sitemap": "node scripts/generate-sitemap.js",
+    "start": "./scripts/start-services.sh",
+    "stop": "./scripts/stop-services.sh",
+    "setup": "./scripts/setup-directus.sh",
+    "env:init": "./scripts/populate-local-env.sh",
+    "clean": "rm -rf dist .astro",
+    "dev:up": "cd deploy/development && docker compose up -d",
+    "dev:down": "cd deploy/development && docker compose down",
+    "dev:build": "cd deploy/development && docker compose build",
+    "dev:up-build": "cd deploy/development && docker compose up -d --build",
+    "dev:logs": "cd deploy/development && docker compose logs -f",
+    "dev:restart": "cd deploy/development && docker compose restart",
+    "dev:env": "deploy/shared/generate-env.sh development",
+    "dev:status": "cd deploy/development && docker compose ps",
+    "dev:rebuild": "yarn build && cd deploy/development && docker compose restart nginx",
+    "dev:clean": "cd deploy/development && docker compose down -v",
+    "prod:up": "cd deploy/production && docker compose up -d",
+    "prod:down": "cd deploy/production && docker compose down",
+    "prod:build": "cd deploy/production && docker compose build",
+    "prod:up-build": "cd deploy/production && docker compose up -d --build",
+    "prod:logs": "cd deploy/production && docker compose logs -f",
+    "prod:restart": "cd deploy/production && docker compose restart",
+    "prod:env": "deploy/shared/generate-env.sh production",
+    "prod:status": "cd deploy/production && docker compose ps"
+  },
+  "dependencies": {
+    "@directus/sdk": "^20.2.0",
+    "astro": "^5.16.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "concurrently": "^9.2.1",
+    "pagefind": "^1.4.0",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "yarn@4.11.0"
+}

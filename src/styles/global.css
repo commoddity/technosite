@@ -1,0 +1,671 @@
+/* Global PDF-style styling - Black and White ArialMT */
+
+/* Load Arial MT fonts from WOFF files */
+@font-face {
+    font-family: "Arial MT";
+    src: url("/fonts/ArialMT.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Arial MT";
+    src: url("/fonts/ArialMT-Bold.woff") format("woff");
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Arial MT";
+    src: url("/fonts/ArialMT-Italic.woff") format("woff");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Arial MT";
+    src: url("/fonts/ArialMT-BoldItalic.woff") format("woff");
+    font-weight: bold;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Font family - ArialMT with fallbacks */
+* {
+    font-family: "Arial MT", Arial, "Helvetica Neue", Helvetica, sans-serif;
+    font-weight: 400;
+}
+
+/* Pagefind search highlighting - softer, less intense color */
+.pagefind-highlight {
+    background-color: #fff9c4 !important;
+    color: #000000 !important;
+    padding: 0.1em 0.2em !important;
+    border-radius: 2px !important;
+    font-weight: normal !important;
+}
+
+/* Search results popup - must be global since it's appended to body */
+.search-results {
+    position: fixed;
+    /* top and left will be set dynamically via JS */
+    width: 700px;
+    min-width: 450px;
+    background-color: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid #000000;
+    max-height: 500px;
+    overflow-y: auto;
+    z-index: 1003;
+    display: none;
+    box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.2);
+    margin-top: 0;
+    padding-top: 48px;
+}
+
+/* Mobile: Ensure search results fit on screen with margins */
+@media (max-width: 768px) {
+    .search-results {
+        left: 20px !important;
+        right: 20px;
+        width: auto;
+        min-width: auto;
+        max-width: calc(100vw - 40px);
+    }
+}
+
+.search-results-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    color: #666666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    z-index: 1;
+}
+
+.search-results-close:hover {
+    color: #000000;
+}
+
+.search-results.has-results {
+    display: block;
+}
+
+.search-result-item {
+    padding: 1.25rem 1.5rem;
+    border-bottom: none;
+    cursor: pointer;
+    text-decoration: none !important;
+    color: #000000;
+    display: block;
+    transition: background-color 0.2s ease;
+    background-color: transparent;
+    position: relative;
+}
+
+.search-result-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 12.5%;
+    width: 75%;
+    height: 1px;
+    background-color: #000000;
+}
+
+.search-result-item:hover {
+    background-color: #f5f5f5;
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.search-result-item * {
+    text-decoration: none !important;
+}
+
+.search-result-title {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: #000000;
+    line-height: 1.5;
+    text-decoration: none !important;
+}
+
+.search-result-snippet {
+    font-size: 0.9rem;
+    color: #666666;
+    line-height: 1.6;
+    margin: 0;
+    text-decoration: none !important;
+}
+
+.search-result-snippet mark {
+    background-color: #fff9c4;
+    color: #000000;
+    font-weight: 500;
+    padding: 0.1em 0.2em;
+    border-radius: 2px;
+}
+
+.search-no-results {
+    padding: 1.5rem;
+    color: #666666;
+    font-size: 0.95rem;
+    text-align: center;
+    font-style: italic;
+}
+
+body {
+    color: #000000;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 400;
+    font-style: normal;
+    max-width: 100%;
+    /* Prevent scroll jumping and improve mobile scrolling */
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: none;
+}
+
+/* HTML root level scroll behavior */
+html {
+    /* Prevent bounce/rubber-band scrolling on mobile */
+    overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
+    overscroll-behavior: none;
+    /* Fix height on mobile to prevent scroll jumping */
+    height: 100%;
+    /* Prevent iOS Safari address bar from causing layout shifts */
+    min-height: 100%;
+    /* Disable iOS scroll momentum completely to prevent jitter */
+    -webkit-overflow-scrolling: auto;
+}
+
+/* Remove iOS-specific position fixes that break backdrop-filter */
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    body {
+        padding: 0;
+    }
+}
+
+/* Typography - ArialMT supports Regular, Bold, Italic, BoldItalic */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-weight: bold;
+    color: #000000;
+    margin-top: 1em;
+    margin-bottom: 0.5em;
+}
+
+h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+}
+
+h3 {
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+h4,
+h5,
+h6 {
+    font-size: 1rem;
+}
+
+/* Bold text */
+strong,
+b {
+    font-weight: bold;
+}
+
+/* Italic text */
+/* CDN font supports italic variants, so use it */
+em,
+i {
+    font-style: italic !important;
+    font-weight: 400 !important;
+}
+
+/* Bold Italic */
+strong em,
+em strong,
+b i,
+i b {
+    font-weight: bold !important;
+    font-style: italic !important;
+}
+
+/* Paragraphs */
+p {
+    margin: 0 0 1em 0;
+    text-align: left;
+    color: #000000;
+    font-weight: 400;
+}
+
+/* Support text alignment from WYSIWYG editor */
+/* Works with inline styles or HTML editor */
+p[style*="text-align: center"],
+div[style*="text-align: center"],
+span[style*="text-align: center"],
+*[style*="text-align: center"] {
+    text-align: center !important;
+}
+
+p[style*="text-align: right"],
+div[style*="text-align: right"],
+span[style*="text-align: right"],
+*[style*="text-align: right"] {
+    text-align: right !important;
+}
+
+p[style*="text-align: justify"],
+div[style*="text-align: justify"],
+span[style*="text-align: justify"],
+*[style*="text-align: justify"] {
+    text-align: justify !important;
+}
+
+/* Support for CSS classes that might be added by editor */
+.text-center,
+.align-center {
+    text-align: center !important;
+}
+
+.text-right,
+.align-right {
+    text-align: right !important;
+}
+
+.text-justify,
+.align-justify {
+    text-align: justify !important;
+}
+
+/* Lists */
+ul,
+ol {
+    margin: 1em 0;
+    padding-left: 2em;
+}
+
+li {
+    margin: 0.5em 0;
+}
+
+ul {
+    list-style-type: disc;
+}
+
+ol {
+    list-style-type: decimal;
+}
+
+/* Links - keep black but underline */
+a {
+    color: #000000;
+    text-decoration: underline;
+}
+
+a:hover {
+    color: #000000;
+}
+
+/* Images */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1em 0;
+}
+
+/* Image captions - typically placed below images */
+figure {
+    margin: 1em 0;
+}
+
+figure img {
+    margin: 0;
+}
+
+figcaption {
+    margin-top: 0.5em;
+    font-size: 1rem;
+    color: #000000;
+    text-align: left;
+}
+
+/* Remove decorative elements but preserve functional borders */
+div,
+section,
+article,
+header,
+footer,
+nav,
+aside {
+    box-shadow: none;
+    text-shadow: none;
+}
+
+/* Remove background colors except white */
+body,
+html {
+    background: #ffffff;
+}
+
+/* Ensure consistent spacing */
+blockquote {
+    margin: 1em 2em;
+    padding: 0;
+    border-left: none;
+    font-style: normal;
+    color: #000000;
+}
+
+/* Code elements - keep simple */
+code,
+pre {
+    font-family: "Courier New", Courier, monospace;
+    background: #ffffff;
+    color: #000000;
+    padding: 0;
+    border: none;
+}
+
+pre {
+    margin: 1em 0;
+    padding: 0;
+}
+
+/* Remove rounded corners */
+* {
+    border-radius: 0;
+}
+
+
+/* Horizontal rules */
+hr {
+    border: none;
+    border-top: 1px solid #000000;
+    margin: 2em 0;
+}
+
+/* Tables - simple black borders if needed */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+}
+
+td,
+th {
+    border: 1px solid #000000;
+    padding: 0.5em;
+    text-align: left;
+}
+
+th {
+    font-weight: bold;
+}
+
+/* Chapter header banner image */
+.chapter-header-banner {
+    margin: 2em 0;
+    text-align: center;
+}
+
+.chapter-header-banner img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Chapter header text (when no banner image) */
+.chapter-header-text {
+    text-align: center;
+    margin: 2em 0;
+}
+
+.chapter-header-text h1 {
+    margin-top: 0;
+}
+
+/* Chapter navigation */
+.chapter-nav-top,
+.chapter-nav-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin: 2em 0;
+    width: 100%;
+    gap: 1rem;
+}
+
+.nav-link {
+    color: #000000;
+    text-decoration: underline;
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 35%;
+}
+
+.nav-link-prev {
+    margin-right: auto;
+}
+
+.nav-link-next {
+    margin-left: auto;
+    align-items: flex-end;
+    text-align: right;
+}
+
+/* When there's only a next button (no previous), keep it on the right */
+.chapter-nav-top:has(.nav-link-next):not(:has(.nav-link-prev)),
+.chapter-nav-bottom:has(.nav-link-next):not(:has(.nav-link-prev)) {
+    justify-content: flex-end;
+}
+
+.nav-direction {
+    font-weight: bold;
+    margin-bottom: 0.25em;
+    white-space: nowrap;
+    position: relative;
+}
+
+/* Add arrow before "Previous" */
+.nav-link-prev .nav-direction::before {
+    content: "←";
+    margin-right: 0.25em;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Helvetica Neue", Helvetica, sans-serif;
+    display: inline-block;
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* Add arrow after "Next" */
+.nav-link-next .nav-direction::after {
+    content: "→";
+    margin-left: 0.25em;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Helvetica Neue", Helvetica, sans-serif;
+    display: inline-block;
+    font-weight: normal;
+    font-style: normal;
+}
+
+.nav-title {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+/* Mobile navigation optimizations */
+@media (max-width: 768px) {
+
+    .chapter-nav-top,
+    .chapter-nav-bottom {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin: 1.5em 0;
+    }
+
+    .chapter-nav-top {
+        margin-top: 2em;
+    }
+
+    .nav-link {
+        font-size: 0.85rem;
+        line-height: 1.4;
+        padding: 0;
+        flex: 1;
+        min-width: 0;
+        max-width: 40%;
+    }
+
+    .nav-link-prev {
+        margin: 0;
+        align-items: flex-start;
+    }
+
+    .nav-link-next {
+        margin: 0;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .nav-direction {
+        font-size: 0.9em;
+        margin-bottom: 0.5em;
+        white-space: nowrap;
+    }
+
+    .nav-title {
+        line-height: 1.3;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+}
+
+/* Content images below header */
+.content-images {
+    margin: 2em 0;
+}
+
+.content-images img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1em auto;
+}
+
+/* Responsive: stack images above/below header on small screens */
+@media (max-width: 768px) {
+    .chapter-header {
+        flex-direction: column;
+    }
+
+    .header-image-left,
+    .header-image-right {
+        order: 0;
+    }
+
+    .header-image img {
+        max-width: 150px;
+    }
+}
+
+/* TODO: Site header styles - customize as needed for your site */
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    gap: 10px;
+}
+
+.site-header img {
+    flex-shrink: 0;
+    width: 133px;
+    height: auto;
+    margin: 0;
+}
+
+.site-header h2 {
+    text-align: center;
+    flex: 1;
+    font-size: 2.3em;
+    margin: 0 10px;
+    line-height: 1.2;
+    max-width: 400px;
+}
+
+.site-author {
+    max-width: 600px;
+    margin: 1.5em auto;
+}
+
+.site-author h3 {
+    text-align: center;
+    margin-top: 0;
+}
+
+/* Mobile responsive styles for site header */
+@media (max-width: 768px) {
+    .site-header img {
+        width: 80px !important;
+        height: auto !important;
+    }
+
+    .site-header h2 {
+        font-size: 1.15em !important;
+        max-width: 200px;
+        margin: 0 0px;
+    }
+
+    .site-author {
+        margin: 1.2em auto;
+    }
+
+    .site-author h3 {
+        font-size: 0.9em !important;
+    }
+}

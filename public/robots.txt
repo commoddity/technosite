@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# TODO: Replace with your production site URL
+# Sitemap: https://your-site.com/sitemap.xml
+

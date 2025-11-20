@@ -1,0 +1,180 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+    getChapterBySlug,
+    getChapterSlugs,
+    getChapters,
+    getAssetUrl,
+    type Chapter,
+} from "../../lib/directus";
+
+// Generate static paths for all published chapters
+export async function getStaticPaths() {
+    const slugs = await getChapterSlugs();
+    return slugs.map((slug) => ({
+        params: { slug },
+    }));
+}
+
+const { slug } = Astro.params;
+const chapter = await getChapterBySlug(slug!);
+
+// Get all chapters for navigation
+const allChapters = await getChapters();
+const currentIndex = allChapters.findIndex((ch) => ch.slug === slug);
+const prevChapter = currentIndex > 0 ? allChapters[currentIndex - 1] : null;
+const nextChapter =
+    currentIndex < allChapters.length - 1
+        ? allChapters[currentIndex + 1]
+        : null;
+
+if (!chapter) {
+    return Astro.redirect("/");
+}
+
+// Helper function to extract file ID from different possible structures
+function getFileId(file: any): string | null {
+    if (!file) return null;
+
+    // Try different possible structures
+    if (file?.id && typeof file.id === "string") {
+        return file.id;
+    }
+    if (file.directus_files_id?.id) {
+        return file.directus_files_id.id;
+    }
+    if (typeof file.directus_files_id === "string") {
+        return file.directus_files_id;
+    }
+    if (typeof file === "string") {
+        return file;
+    }
+
+    return null;
+}
+
+// Helper function to replace Directus asset URLs in HTML content with local static paths
+function processContentUrls(content: string): string {
+    if (!content) return content;
+
+    // Replace any Directus asset URLs with local static paths
+    // Strip file extensions and query parameters - we just use the UUID
+    // e.g., "http://localhost:8055/assets/3d969641-d2b7-4b5d-8803-09e9e6ad7bc3.png?width=3308&height=470"
+    // becomes "/directus-assets/3d969641-d2b7-4b5d-8803-09e9e6ad7bc3"
+    return content.replace(
+        /https?:\/\/[^\/]+\/assets\/([a-f0-9-]+)(?:\.[a-zA-Z]+)?(?:\?[^"'\s>]*)?/g,
+        "/directus-assets/$1",
+    );
+}
+
+// Helper function to extract text from HTML (for chapter descriptions)
+function extractTextFromHtml(html: string, maxLength: number = 300): string {
+    if (!html) return "";
+    // Remove HTML tags
+    const text = html
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    // Truncate to max length
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength).replace(/\s+\S*$/, "") + "...";
+}
+
+// Generate chapter-specific metadata
+const chapterDescription = extractTextFromHtml(chapter.content, 300);
+const chapterImage = chapter.header_image
+    ? (() => {
+          const fileId = getFileId(chapter.header_image);
+          return fileId ? getAssetUrl(fileId) : "/thumbnail.png";
+      })()
+    : "/thumbnail.png";
+const chapterUrl = typeof Astro.url !== "undefined" ? Astro.url.href : "";
+---
+
+<BaseLayout
+    title={chapter.title}
+    currentSlug={slug}
+    description={chapterDescription && chapterDescription.trim()
+        ? chapterDescription
+        : undefined}
+    image={chapterImage}
+    url={chapterUrl}
+    type="article"
+    publishedTime={chapter.date_created}
+>
+    <article>
+        {
+            chapter.order > 1 && (
+                <nav class="chapter-nav-top">
+                    {prevChapter && (
+                        <a
+                            href={`/chapters/${prevChapter.slug}`}
+                            class="nav-link nav-link-prev"
+                        >
+                            <span class="nav-direction">Previous</span>
+                            <span class="nav-title">{prevChapter.title}</span>
+                        </a>
+                    )}
+                    {nextChapter && (
+                        <a
+                            href={`/chapters/${nextChapter.slug}`}
+                            class="nav-link nav-link-next"
+                        >
+                            <span class="nav-direction">Next</span>
+                            <span class="nav-title">{nextChapter.title}</span>
+                        </a>
+                    )}
+                </nav>
+            )
+        }
+
+        {
+            chapter.header_image &&
+                (() => {
+                    const fileId = getFileId(chapter.header_image);
+                    return fileId ? (
+                        <header class="chapter-header-banner">
+                            <img
+                                src={getAssetUrl(fileId)}
+                                alt={`Header for ${chapter.title}`}
+                            />
+                        </header>
+                    ) : null;
+                })()
+        }
+        {
+            !chapter.header_image && (
+                <header class="chapter-header-text">
+                    <h1>{chapter.title}</h1>
+                </header>
+            )
+        }
+
+        <div set:html={processContentUrls(chapter.content)} />
+
+        <nav class="chapter-nav-bottom">
+            {
+                chapter.order > 1 && prevChapter && (
+                    <a
+                        href={`/chapters/${prevChapter.slug}`}
+                        class="nav-link nav-link-prev"
+                    >
+                        <span class="nav-direction">Previous</span>
+                        <span class="nav-title">{prevChapter.title}</span>
+                    </a>
+                )
+            }
+            {
+                nextChapter && (
+                    <a
+                        href={`/chapters/${nextChapter.slug}`}
+                        class="nav-link nav-link-next"
+                    >
+                        <span class="nav-direction">Next</span>
+                        <span class="nav-title">{nextChapter.title}</span>
+                    </a>
+                )
+            }
+        </nav>
+    </article>
+</BaseLayout>
