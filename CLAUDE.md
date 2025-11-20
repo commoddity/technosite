@@ -1,0 +1,336 @@
+# TechnoSite - Claude AI Development Guide
+
+This file provides Claude Code with project-specific context for effective pair programming on the TechnoSite template.
+
+## Tech Stack
+
+- **Framework**: Astro 5.16.0 (Static Site Generation)
+- **CMS**: Directus (Latest, headless CMS with REST API)
+- **Database**: PostgreSQL 18-alpine (for Directus)
+- **Language**: TypeScript 5.9.3 (strict mode enabled)
+- **Package Manager**: Yarn 4.11.0
+- **Search**: Pagefind 1.4.0 (client-side search indexing)
+- **SDK**: @directus/sdk 20.2.0 (TypeScript Directus client)
+- **Containerization**: Docker & Docker Compose
+
+## Project Structure
+
+```
+technosite/
+├── src/
+│   ├── pages/           # Astro pages (routes) - auto-routing based on file structure
+│   │   └── chapters/    # Chapter content type routes
+│   ├── components/      # Reusable UI components (.astro files)
+│   ├── layouts/         # Page layouts (BaseLayout.astro is primary)
+│   ├── lib/             # Core utilities
+│   │   └── directus.ts  # Directus SDK client & data fetching helpers
+│   └── styles/          # Global CSS (no component-specific styles)
+├── public/              # Static assets (fonts, icons, images)
+├── scripts/             # Build & setup scripts (Node.js)
+├── deploy/              # Docker deployment configs (dev & prod)
+├── PLAN.md              # Detailed implementation plans for all features
+└── docs/                # Documentation (to be created per phase)
+```
+
+## Key Commands
+
+**Development:**
+- `yarn start` - Start all services (Postgres + Directus + Astro) via Docker
+- `yarn stop` - Stop all services
+- `yarn dev` - Start only Astro dev server (if services already running)
+- `yarn setup` - Initialize Directus schema (run after first `yarn start`)
+
+**Build:**
+- `yarn build` - Build static site (downloads assets, builds Astro, indexes search, generates sitemap)
+- `yarn build:dev` - Same as build (alias)
+- `yarn clean` - Remove build artifacts (dist, .astro)
+
+**Deployment (Docker):**
+- `yarn dev:up` - Start development Docker environment
+- `yarn dev:logs` - View Docker logs
+- `yarn dev:env` - Generate development .env file
+- `yarn prod:up` - Start production Docker environment
+- `yarn prod:env` - Generate production .env file
+
+**Utilities:**
+- `yarn download-assets` - Download Directus assets to public/directus-assets/
+- `yarn index-search` - Index site for Pagefind search
+- `yarn generate-sitemap` - Generate sitemap.xml
+
+## Code Style & Conventions
+
+**TypeScript:**
+- Use strict mode (enabled in tsconfig.json)
+- Use ES modules (import/export)
+- Use path alias: `@/*` maps to `src/*`
+- Define interfaces for all Directus collections
+- Use `type` for unions, `interface` for object shapes
+
+**Astro Patterns:**
+- Use `.astro` files for components (not JSX)
+- Use `---` frontmatter for server-side TypeScript
+- Use `getStaticPaths()` for dynamic routes in SSG mode
+- Access params via `Astro.params`, props via `Astro.props`
+- Use `set:html` for rendering HTML content from Directus
+- Use `class:list` for conditional CSS classes
+
+**Directus SDK (v17+):**
+- Use composable functions: `readItems()`, `readItem()`, `readSingleton()`
+- Always call with `.request()` method pattern
+- Use `fields` array for projection: `['*', 'relation.id', 'relation.filename_disk']`
+- Use `filter` object for queries: `{ status: { _eq: 'published' } }`
+- Use `sort` array for ordering: `['order', '-date_created']`
+- Handle 403/FORBIDDEN errors gracefully (collection might not exist)
+
+**CSS:**
+- NO component-specific `<style>` blocks with hardcoded values
+- ALL styles go in `src/styles/global.css`
+- Use CSS classes defined in global.css
+- Use semantic class names (`.sidebar`, `.button`, not `.blue-box`)
+
+**Naming Conventions:**
+- Files: kebab-case (`chapter-list.astro`)
+- Components: PascalCase exports if needed
+- Functions: camelCase
+- Constants: UPPER_SNAKE_CASE
+- CSS classes: kebab-case
+
+## Directus Integration
+
+**Current Collections:**
+- `chapters` - Main content type with fields: title, slug, content, order, header_image, status
+
+**Fetching Data:**
+```typescript
+import { getChapters, getChapterBySlug } from '@/lib/directus';
+
+// Fetch all chapters
+const chapters = await getChapters();
+
+// Fetch single chapter
+const chapter = await getChapterBySlug(slug);
+```
+
+**Asset URLs:**
+- Use `getAssetUrl(fileId)` to generate correct asset paths
+- Dev: Returns full Directus URL for live preview
+- Build: Returns local path to downloaded assets
+
+**Error Handling:**
+- All Directus helpers return empty arrays/null on error (no throwing)
+- 403/FORBIDDEN errors are expected on fresh installs (return empty data)
+- Log errors but don't crash builds
+
+## Development Workflow
+
+**Initial Setup:**
+1. `yarn install` - Install dependencies
+2. `yarn env:init` - Generate .env file
+3. `yarn start` - Start Docker services
+4. `yarn setup` - Setup Directus schema (in new terminal)
+5. Access Directus at http://localhost:8055 (admin@example.com / admin123)
+6. Add content in Directus
+7. Astro dev server auto-reloads at http://localhost:4321
+
+**Making Changes:**
+1. Confirm PBI/Task association before starting (see Policy section)
+2. Make changes in appropriate files
+3. Test locally with `yarn dev`
+4. Build with `yarn build` to test static generation
+5. Commit with format: `<task_id> <description>`
+
+**Adding Features:**
+- Reference PLAN.md for implementation details
+- Follow phase sequence: Phase 1 → 2 → 3 → 4 → 5
+- Each phase has complete code examples and best practices
+- Create docs/ files as specified in each phase
+
+## Project Policy (CRITICAL)
+
+**This project follows strict task-driven development:**
+
+1. **NO changes without an approved task** - All code changes require an authorized task associated with an agreed-upon PBI
+2. **Task files are in `docs/delivery/<PBI-ID>/`** - Check PLAN.md for feature details, but actual tasks live in delivery docs
+3. **Status synchronization required** - Task status in index (tasks.md) MUST match individual task file
+4. **One task active at a time** - Only one task should be InProgress unless User approves multiple
+5. **Commit format**: `<task_id> <description>` (e.g., "1-7 Add pino logging...")
+6. **Testing required** - No task moves to Done without passing tests defined in its Test Plan section
+7. **DRY principle** - Define information once, reference elsewhere (except titles in lists)
+8. **Constants for magic numbers** - Values used >1 time MUST be named constants
+9. **Scope adherence** - No gold plating; propose improvements as new tasks
+
+**When User requests a change:**
+1. Confirm if there's an existing PBI/Task for it
+2. If not, discuss task creation/association first
+3. Only proceed after task is agreed and documented
+
+**Task Status Workflow:**
+- Proposed → Agreed → InProgress → Review → Done
+- Log ALL status transitions in task's Status History section
+- Update both task file AND tasks.md index simultaneously
+
+## Repository Etiquette
+
+**Branches:**
+- Main branch: `main`
+- Feature branches: `feature/<PBI-ID>-<task-id>-description`
+- Create branch when task moves to InProgress
+
+**Commits:**
+- Format: `<task_id> <description>`
+- Example: `1-7 Add pino logging to API endpoints`
+- Descriptive messages explaining what changed and why
+
+**Pull Requests:**
+- Title: `[<task_id>] <description>`
+- Link to task file in PR body
+- Run all tests before submitting
+- Request review before merging
+
+**Merging:**
+- Use `git acp "<task_id> <description>"` when task is Done
+- This stages all, commits, and pushes
+- Review next tasks for relevance after completion
+
+## Do Not Section
+
+**NEVER:**
+- Edit files in `tmp/` directory (Directus PostgreSQL data)
+- Edit files in `node_modules/` or `.yarn/` directories
+- Modify `yarn.lock` manually (let Yarn manage it)
+- Edit Docker database files directly
+- Skip task documentation or status updates
+- Make changes outside explicit task scope
+- Create files outside defined PBI/task/source structures without approval
+- Commit without running tests defined in task's Test Plan
+- Use component-specific style blocks (all CSS goes in global.css)
+
+**Be Careful With:**
+- `.env` files - Generated by scripts, don't edit manually
+- `docker-compose.yml` - Critical infrastructure config
+- `astro.config.mjs` - Build configuration
+- `package.json` scripts - Used by automation
+
+## Environment & Services
+
+**Local Development Ports:**
+- Astro dev server: http://localhost:4321
+- Directus CMS: http://localhost:8055
+- PostgreSQL: localhost:5432
+
+**Environment Variables:**
+- `PUBLIC_DIRECTUS_URL` - Directus API endpoint (default: http://localhost:8055)
+- `PUBLIC_SITE_URL` - Production site URL (for sitemap/SEO)
+- See `.env` file for full list (generated by `yarn env:init`)
+
+**Docker Services:**
+- `postgres` - PostgreSQL database for Directus
+- `directus` - Directus CMS backend
+- `astro` - Astro dev server (local development)
+
+## Implementation Phases (Reference PLAN.md)
+
+**Phase 1: Dynamic Content Types** - Transform hardcoded chapters into flexible content type system
+**Phase 2: CSS Centralization** - Centralize ALL styles in theme.css + global.css
+**Phase 3: Dark Mode** - Light/dark/auto theme system with smooth transitions
+**Phase 4: i18n Support** - Multi-language sites with Directus translations
+**Phase 5: Font Selection** - Configure fonts via Directus CMS
+
+**For implementation details, code examples, and best practices:**
+- Read PLAN.md thoroughly before implementing any phase
+- Each phase has sequence diagrams, complete code examples, and LLM implementation notes
+- Follow phases in order (dependencies exist)
+- Update README.md after completing each phase
+
+## Testing Strategy
+
+**Unit Tests:** (future)
+- Location: `test/unit/`
+- Focus: Isolated functions/utilities
+- Mock Directus SDK calls
+
+**Integration Tests:** (future)
+- Location: `test/integration/`
+- Focus: Astro pages with real Directus data
+- Use test database
+
+**Build Tests:** (current)
+- Run `yarn build` to verify static generation works
+- Check for TypeScript errors
+- Verify no Directus connection errors
+- Test with empty collections (graceful degradation)
+
+**Manual Testing:**
+- Test in both dev and build modes
+- Verify Directus content appears correctly
+- Check search functionality works
+- Test with missing/empty collections
+
+## Performance Considerations
+
+**Build Time:**
+- Astro generates static HTML at build time
+- All Directus data is fetched during build (SSG)
+- No runtime API calls in production
+
+**Optimization:**
+- Use `fields` projection in Directus queries (minimize data transfer)
+- Use `Promise.all()` for parallel fetching
+- Images downloaded at build time (no runtime fetching)
+- Pagefind indexes after build (client-side search)
+
+**Asset Loading:**
+- Images in public/ served as static files
+- Directus assets downloaded to public/directus-assets/
+- Use WebP/AVIF for images when possible
+
+## Helpful Resources
+
+**Official Docs:**
+- Astro: https://docs.astro.build
+- Directus: https://docs.directus.io
+- Directus SDK: https://docs.directus.io/guides/sdk/
+- Pagefind: https://pagefind.app
+
+**Project Docs:**
+- README.md - Project overview, quick start, architecture
+- PLAN.md - Detailed implementation plans for all features
+- deploy/README.md - Docker deployment guide
+- public/README.md - Asset replacement guide
+
+## Common Tasks
+
+**Adding a new page:**
+1. Create `src/pages/your-page.astro`
+2. Use BaseLayout for consistent structure
+3. Fetch data in frontmatter if needed
+4. Test with `yarn dev`
+
+**Adding a new Directus collection:**
+1. Create collection in Directus CMS
+2. Add TypeScript interface to `src/lib/directus.ts`
+3. Add collection to `DirectusSchema` interface
+4. Create helper functions for fetching
+5. Use in pages/components
+
+**Modifying styles:**
+1. Edit `src/styles/global.css` only
+2. Use semantic class names
+3. Test in both dev and build modes
+4. Ensure changes work with existing components
+
+**Debugging build errors:**
+1. Check TypeScript errors first: `yarn build`
+2. Verify Directus connection and data
+3. Check for missing environment variables
+4. Test with empty collections (should not fail)
+5. Review error logs for specifics
+
+## Notes
+
+- This is a **static site generator** - all pages are pre-rendered at build time
+- Directus is used for **content management during development**, not runtime API calls
+- Production sites are **pure HTML/CSS/JS** with no backend dependencies
+- Search is **client-side** via Pagefind (no server required)
+- **Docker is for local development only** - production deploys static files to CDN/host
+
