@@ -2,11 +2,33 @@
 
 ## Phase 1: Easily Add New Directus Content Types
 
-**Overview**: Create a flexible system for adding new content types beyond "chapters" without modifying core routing logic, following Astro and Directus best practices.
+**Summary**: 🎯 This phase transforms the hardcoded "chapters" system into a flexible, extensible content type system. Instead of modifying core routing code every time you want to add a new content type (like blog posts, products, or events), you'll simply register it in a configuration file. The system automatically handles routing, data fetching, and navigation for any content type you define.
+
+**What You'll Build**: A content type registry that allows adding new Directus collections (like "blog-posts" or "products") without touching routing code. Each content type gets its own URL structure (`/blog/[slug]`, `/products/[slug]`) and appears in navigation automatically.
+
+**Sequence Diagram**:
+```mermaid
+sequenceDiagram
+    participant Dev as 👨‍💻 Developer
+    participant Config as 📝 content-types.ts
+    participant Directus as 🗄️ Directus SDK
+    participant Astro as ⚡ Astro Router
+    participant UI as 🎨 UI Components
+
+    Dev->>Config: Register new content type
+    Config->>Directus: Define collection schema
+    Astro->>Config: Read content type configs
+    Astro->>Directus: Fetch items for each type
+    Directus-->>Astro: Return content items
+    Astro->>UI: Render dynamic routes
+    UI->>Directus: Fetch content by slug
+    Directus-->>UI: Return content data
+    UI-->>Dev: Display content in UI
+```
 
 **Implementation Details**:
 
-1. **Content Type Registry System**
+1. **📋 Content Type Registry System**
    - Create `src/lib/content-types.ts`:
      ```typescript
      import { type Chapter } from './directus';
@@ -52,7 +74,7 @@
      }
      ```
 
-2. **Type-Safe Directus Helpers**
+2. **🔧 Type-Safe Directus Helpers**
    - Update `src/lib/directus.ts` with generic helpers following Directus SDK best practices:
      ```typescript
      import { readItems, readItem } from '@directus/sdk';
@@ -118,7 +140,7 @@
      }
      ```
 
-3. **Dynamic Route Generation (Astro Best Practice)**
+3. **🛣️ Dynamic Route Generation (Astro Best Practice)**
    - Create `src/pages/[content-type]/[slug].astro`:
      ```astro
      ---
@@ -185,7 +207,7 @@
      </BaseLayout>
      ```
 
-4. **Sidebar Navigation Updates**
+4. **🧭 Sidebar Navigation Updates**
    - Update `src/components/Sidebar.astro` to support multiple content types:
      ```astro
      ---
@@ -214,7 +236,7 @@
      <!-- Render navigation for each content type -->
      ```
 
-5. **Documentation**
+5. **📚 Documentation**
    - Create `docs/CONTENT_TYPES.md` with:
      - Step-by-step guide to adding a new content type
      - Directus collection schema requirements
@@ -223,12 +245,35 @@
      - Best practices for field naming conventions
      - Performance considerations (caching, static generation)
 
+6. **📖 README.md Updates**
+   - Update **"Current Features"** section:
+     - Move "Chapter-based content system" to mention it's now part of a flexible content type system
+     - Add: "🎯 Dynamic content types (add blog posts, products, etc. via configuration)"
+   - Update **"Project Structure"** section:
+     - Add `src/lib/content-types.ts` to the structure
+     - Update description: "Utilities (Directus client, content type registry, etc.)"
+   - Add new **"Adding Content Types"** section after "Add Content":
+     ```markdown
+     ### Adding New Content Types
+     
+     1. Define your content type in `src/lib/content-types.ts`
+     2. Create the corresponding Directus collection
+     3. Add TypeScript interface for type safety
+     4. Content automatically appears at `/[route-prefix]/[slug]`
+     
+     See [docs/CONTENT_TYPES.md](./docs/CONTENT_TYPES.md) for detailed guide.
+     ```
+   - Update **"Roadmap"** section:
+     - Move Phase 1 from "Planned Features" to "Current Features"
+     - Remove Phase 1 from roadmap list
+   - Add link to `docs/CONTENT_TYPES.md` in **"Documentation"** section
+
 **Files to Create/Modify** (when implementing):
-- `src/lib/content-types.ts` (new)
-- `src/pages/[content-type]/[slug].astro` (new, can coexist with `chapters/[slug].astro` during migration)
-- `src/lib/directus.ts` (update with generic helpers using Directus SDK best practices)
-- `src/components/Sidebar.astro` (update to support multiple types)
-- `docs/CONTENT_TYPES.md` (new)
+- 📄 `src/lib/content-types.ts` (new)
+- 📄 `src/pages/[content-type]/[slug].astro` (new, can coexist with `chapters/[slug].astro` during migration)
+- 📝 `src/lib/directus.ts` (update with generic helpers using Directus SDK best practices)
+- 🎨 `src/components/Sidebar.astro` (update to support multiple types)
+- 📚 `docs/CONTENT_TYPES.md` (new)
 
 **Best Practices**:
 - Use TypeScript generics for type safety
@@ -240,11 +285,37 @@
 
 ## Phase 2: Comprehensive i18n Support
 
-**Overview**: Add full internationalization support using Astro's built-in routing capabilities and Directus translations feature, following official best practices.
+**Summary**: 🌍 This phase adds full internationalization (i18n) support so your site can serve content in multiple languages. Users can switch between languages (English, Spanish, French, etc.), and both the UI text and content from Directus will be translated. The system detects the user's preferred language and stores their preference, while search engines get proper `hreflang` tags for SEO.
+
+**What You'll Build**: A complete i18n system where UI strings (buttons, labels) are translated via JSON files, content from Directus uses its built-in translations feature, and URLs can be prefixed with locale codes (`/en/chapters/...`, `/es/chapters/...`). The language switcher lets users change languages seamlessly.
+
+**Sequence Diagram**:
+```mermaid
+sequenceDiagram
+    participant User as 👤 User
+    participant Browser as 🌐 Browser
+    participant Middleware as 🔀 Astro Middleware
+    participant I18n as 🌍 i18n System
+    participant Directus as 🗄️ Directus
+    participant UI as 🎨 UI Components
+
+    User->>Browser: Visit site
+    Browser->>Middleware: Request page
+    Middleware->>Middleware: Detect locale (URL/cookie/header)
+    Middleware->>I18n: Load translations for locale
+    I18n-->>Middleware: Return translation strings
+    Middleware->>Directus: Fetch content with locale
+    Directus-->>Middleware: Return translated content
+    Middleware->>UI: Render page with translations
+    UI-->>User: Display localized content
+    User->>UI: Click language switcher
+    UI->>Browser: Navigate to new locale URL
+    Browser->>Middleware: Request with new locale
+```
 
 **Implementation Details**:
 
-1. **Astro i18n Routing Setup (Official Pattern)**
+1. **⚙️ Astro i18n Routing Setup (Official Pattern)**
    - Configure `astro.config.mjs`:
      ```javascript
      import { defineConfig } from 'astro/config';
@@ -278,7 +349,7 @@
      }
      ```
 
-2. **Translation File Structure**
+2. **📁 Translation File Structure**
    - Create `src/i18n/locales/en/`:
      - `common.json` - UI strings (buttons, labels, etc.)
      - `navigation.json` - Navigation items
@@ -299,7 +370,7 @@
      }
      ```
 
-3. **Directus i18n Integration (Official Pattern)**
+3. **🔗 Directus i18n Integration (Official Pattern)**
    - Use Directus translations feature properly:
      - Enable translations on collections in Directus
      - Use `languages` collection for locale management
@@ -351,7 +422,7 @@
      }
      ```
 
-4. **Locale Detection & Routing (Astro Middleware)**
+4. **🔀 Locale Detection & Routing (Astro Middleware)**
    - Create `src/middleware.ts`:
      ```typescript
      import { defineMiddleware } from 'astro:middleware';
@@ -375,7 +446,7 @@
      });
      ```
 
-5. **Component Updates with i18n**
+5. **🎨 Component Updates with i18n**
    - Create `src/lib/i18n.ts` helper:
      ```typescript
      import type { SupportedLocale } from './i18n/config';
@@ -416,7 +487,7 @@
      <title>{t('meta.siteName', 'Your Site Name')}</title>
      ```
 
-6. **Language Switcher Component**
+6. **🌐 Language Switcher Component**
    - Create `src/components/LanguageSwitcher.astro`:
      ```astro
      ---
@@ -438,7 +509,7 @@
      </nav>
      ```
 
-7. **Meta Tags & SEO (Best Practices)**
+7. **🔍 Meta Tags & SEO (Best Practices)**
    - Update BaseLayout with proper hreflang tags:
      ```astro
      {supportedLocales.map((locale) => {
@@ -453,7 +524,7 @@
      ```
    - Update structured data with `inLanguage` property
 
-8. **Documentation**
+8. **📚 Documentation**
    - Create `docs/I18N.md` with:
      - Setup instructions for Astro i18n routing
      - Directus translations collection setup
@@ -462,19 +533,44 @@
      - SEO considerations
      - Performance best practices
 
+9. **📖 README.md Updates**
+   - Update **"Current Features"** section:
+     - Add: "🌍 Full i18n support (multi-language sites with automatic locale detection)"
+   - Update **"Project Structure"** section:
+     - Add `src/i18n/` directory with description: "Translation files and i18n configuration"
+     - Add `src/middleware.ts` with description: "Locale detection and routing"
+   - Add new **"Internationalization"** section after "Add Content":
+     ```markdown
+     ### Multi-Language Support
+     
+     The site supports multiple languages out of the box:
+     - Automatic locale detection from browser/URL
+     - Language switcher in UI
+     - Translated content from Directus
+     - SEO-friendly hreflang tags
+     
+     See [docs/I18N.md](./docs/I18N.md) for setup and usage.
+     ```
+   - Update **"Key Commands"** table:
+     - Add note about locale prefixes in URLs (e.g., `/es/chapters/...`)
+   - Update **"Roadmap"** section:
+     - Move Phase 2 from "Planned Features" to "Current Features"
+     - Remove Phase 2 from roadmap list
+   - Add link to `docs/I18N.md` in **"Documentation"** section
+
 **Files to Create/Modify** (when implementing):
-- `astro.config.mjs` (add i18n config)
-- `src/i18n/config.ts` (new)
-- `src/i18n/locales/{lang}/*.json` (new, multiple files)
-- `src/middleware.ts` (new, Astro middleware)
-- `src/lib/i18n.ts` (new, translation helper)
-- `src/lib/directus.ts` (update for translations using Directus SDK)
-- `src/layouts/BaseLayout.astro` (update to use i18n)
-- `src/components/Sidebar.astro` (update)
-- `src/components/SearchInput.astro` (update)
-- `src/components/TopRightActions.astro` (update)
-- `src/components/LanguageSwitcher.astro` (new)
-- `docs/I18N.md` (new)
+- ⚙️ `astro.config.mjs` (add i18n config)
+- 📄 `src/i18n/config.ts` (new)
+- 📁 `src/i18n/locales/{lang}/*.json` (new, multiple files)
+- 🔀 `src/middleware.ts` (new, Astro middleware)
+- 📄 `src/lib/i18n.ts` (new, translation helper)
+- 📝 `src/lib/directus.ts` (update for translations using Directus SDK)
+- 🎨 `src/layouts/BaseLayout.astro` (update to use i18n)
+- 🎨 `src/components/Sidebar.astro` (update)
+- 🎨 `src/components/SearchInput.astro` (update)
+- 🎨 `src/components/TopRightActions.astro` (update)
+- 🎨 `src/components/LanguageSwitcher.astro` (new)
+- 📚 `docs/I18N.md` (new)
 
 **Best Practices**:
 - Use Astro's built-in i18n routing instead of third-party libraries
@@ -487,11 +583,36 @@
 
 ## Phase 3: Dark Mode Support
 
-**Overview**: Add comprehensive dark mode with system preference detection and user toggle, following modern web standards.
+**Summary**: 🌙 This phase adds a complete dark mode system that respects user preferences and provides a smooth, accessible experience. Users can choose between light mode, dark mode, or "auto" (which follows their system preference). The theme persists across page reloads and switches smoothly without any flash of the wrong theme.
+
+**What You'll Build**: A theme management system using CSS custom properties (variables) that allows the entire UI to switch between light and dark modes. A theme toggle button lets users cycle through light/dark/auto modes, and the system automatically detects and responds to system preference changes.
+
+**Sequence Diagram**:
+```mermaid
+sequenceDiagram
+    participant User as 👤 User
+    participant Browser as 🌐 Browser
+    participant Theme as 🎨 Theme System
+    participant CSS as 🎨 CSS Variables
+    participant Storage as 💾 localStorage
+
+    User->>Browser: Load page
+    Browser->>Storage: Read saved theme preference
+    Storage-->>Browser: Return theme (light/dark/auto)
+    Browser->>Theme: Get effective theme
+    Theme->>Browser: Check system preference (if auto)
+    Browser->>CSS: Apply theme via data-theme attribute
+    CSS-->>User: Render page in correct theme
+    User->>Theme: Click theme toggle
+    Theme->>Storage: Save new preference
+    Theme->>CSS: Update data-theme attribute
+    CSS-->>User: Smoothly transition to new theme
+    Note over Browser,Theme: System preference changes<br/>automatically update if theme is "auto"
+```
 
 **Implementation Details**:
 
-1. **Theme Management System**
+1. **🎨 Theme Management System**
    - Create `src/lib/theme.ts`:
      ```typescript
      export type Theme = 'light' | 'dark' | 'auto';
@@ -530,7 +651,7 @@
      }
      ```
 
-2. **CSS Variables System**
+2. **🎨 CSS Variables System**
    - Create `src/styles/theme.css`:
      ```css
      :root {
@@ -564,12 +685,12 @@
      }
      ```
 
-3. **Update global.css**
+3. **🎨 Update global.css**
    - Replace all hardcoded colors with CSS variables
    - Ensure all components use variables
    - Add `@import './theme.css';` at the top
 
-4. **Theme Toggle Component**
+4. **🔄 Theme Toggle Component**
    - Create `src/components/ThemeToggle.astro`:
      ```astro
      ---
@@ -615,7 +736,7 @@
      </script>
      ```
 
-5. **Component Updates**
+5. **🎨 Component Updates**
    - Update BaseLayout to initialize theme immediately (prevent flash):
      ```astro
      <script is:inline define:vars={{ theme: 'auto' }}>
@@ -632,11 +753,11 @@
      ```
    - Update all components to use CSS variables
 
-6. **System Preference Detection**
+6. **⚙️ System Preference Detection**
    - Already handled in theme.ts
    - Listen to media query changes for 'auto' mode
 
-7. **Documentation**
+7. **📚 Documentation**
    - Create `docs/THEMING.md` with:
      - How to customize colors
      - Adding new theme variables
@@ -644,16 +765,39 @@
      - Accessibility considerations (WCAG contrast)
      - Performance considerations
 
+8. **📖 README.md Updates**
+   - Update **"Current Features"** section:
+     - Add: "🌙 Dark mode with system preference detection and smooth transitions"
+   - Update **"Project Structure"** section:
+     - Add `src/lib/theme.ts` with description: "Theme management (light/dark/auto)"
+     - Add `src/styles/theme.css` with description: "CSS variables for theming"
+   - Add new **"Theme Customization"** section after "Add Content":
+     ```markdown
+     ### Dark Mode & Theming
+     
+     The site supports light, dark, and auto (system preference) themes:
+     - Theme toggle in UI
+     - Smooth transitions between themes
+     - WCAG AA contrast compliance
+     - Customizable via CSS variables
+     
+     See [docs/THEMING.md](./docs/THEMING.md) for customization guide.
+     ```
+   - Update **"Roadmap"** section:
+     - Move Phase 3 + 4 from "Planned Features" to "Current Features"
+     - Remove Phase 3 + 4 from roadmap list
+   - Add link to `docs/THEMING.md` in **"Documentation"** section
+
 **Files to Create/Modify** (when implementing):
-- `src/lib/theme.ts` (new)
-- `src/styles/theme.css` (new)
-- `src/styles/global.css` (update to use variables)
-- `src/components/ThemeToggle.astro` (new)
-- `src/layouts/BaseLayout.astro` (add theme initialization script)
-- `src/components/Sidebar.astro` (update colors)
-- `src/components/TopRightActions.astro` (update colors)
-- `src/components/SearchInput.astro` (update colors)
-- `docs/THEMING.md` (new)
+- 📄 `src/lib/theme.ts` (new)
+- 🎨 `src/styles/theme.css` (new)
+- 🎨 `src/styles/global.css` (update to use variables)
+- 🎨 `src/components/ThemeToggle.astro` (new)
+- 🎨 `src/layouts/BaseLayout.astro` (add theme initialization script)
+- 🎨 `src/components/Sidebar.astro` (update colors)
+- 🎨 `src/components/TopRightActions.astro` (update colors)
+- 🎨 `src/components/SearchInput.astro` (update colors)
+- 📚 `docs/THEMING.md` (new)
 
 **Best Practices**:
 - Prevent flash of wrong theme with inline script
@@ -665,11 +809,34 @@
 
 ## Phase 4: Generic UI with Light/Dark Mode
 
-**Overview**: Ensure all UI components work seamlessly in both light and dark modes with proper theming.
+**Summary**: 🎨 This phase ensures every UI component works perfectly in both light and dark modes. It's the completion of Phase 3, where we audit all components, replace any remaining hardcoded colors with CSS variables, and verify accessibility standards are met in both themes. This creates a cohesive, polished user experience regardless of the user's theme preference.
+
+**What You'll Build**: A fully themable UI system where every color, border, background, and interactive state uses CSS variables. All components (sidebar, search, buttons, navigation) seamlessly adapt to theme changes with smooth transitions, and meet WCAG accessibility standards in both modes.
+
+**Sequence Diagram**:
+```mermaid
+sequenceDiagram
+    participant Dev as 👨‍💻 Developer
+    participant Components as 🎨 UI Components
+    participant CSS as 🎨 CSS Variables
+    participant Theme as 🌙 Theme System
+    participant User as 👤 User
+
+    Dev->>Components: Audit all components
+    Dev->>CSS: Replace hardcoded colors
+    CSS->>Components: Apply CSS variables
+    Components->>Theme: Use theme variables
+    Theme->>User: Render in light/dark mode
+    User->>Theme: Switch theme
+    Theme->>CSS: Update CSS variables
+    CSS->>Components: Smoothly transition colors
+    Components-->>User: Display updated theme
+    Note over Dev,User: Verify WCAG contrast<br/>in both modes
+```
 
 **Implementation Details**:
 
-1. **Color System Refactoring**
+1. **🎨 Color System Refactoring**
    - Audit all hardcoded colors in components
    - Create comprehensive CSS variable system covering:
      - Background colors (body, sidebar, header, cards)
@@ -679,25 +846,25 @@
      - Overlay/backdrop colors
      - Search result colors
 
-2. **Component-by-Component Updates**
+2. **🎨 Component-by-Component Updates**
    - **BaseLayout**: Header wrapper, main content area
    - **Sidebar**: Background, text, borders, hover states, current item highlight
    - **TopRightActions**: Button backgrounds, borders, hover states
    - **SearchInput**: Input background, border, text, placeholder
    - **SearchResults**: Popup background, item hover, borders
 
-3. **Transitions & Animations**
+3. **✨ Transitions & Animations**
    - Add smooth color transitions (0.2s - 0.3s)
    - Ensure no jarring color changes
    - Test theme switching in real-time
 
-4. **Accessibility**
+4. **♿ Accessibility**
    - Ensure WCAG contrast ratios in both modes (AA minimum)
    - Test with screen readers
    - Verify focus indicators are visible in both themes
    - Use proper ARIA attributes
 
-5. **Testing Checklist**
+5. **✅ Testing Checklist**
    - All components render correctly in light mode
    - All components render correctly in dark mode
    - Theme switching works smoothly
@@ -706,10 +873,14 @@
    - No flash of wrong theme on initial load
    - All interactive elements have proper contrast
 
+6. **📖 README.md Updates**
+   - **No additional README updates needed** - Phase 4 completes Phase 3, so documentation updates are already covered in Phase 3's README.md Updates section
+   - Verify that the "Theme Customization" section added in Phase 3 accurately reflects the complete theming system
+
 **Files to Modify** (when implementing):
-- All component files (already listed in Phase 3)
-- `src/styles/global.css` (comprehensive variable usage)
-- `src/styles/theme.css` (expand variable system)
+- 🎨 All component files (already listed in Phase 3)
+- 🎨 `src/styles/global.css` (comprehensive variable usage)
+- 🎨 `src/styles/theme.css` (expand variable system)
 
 **Best Practices**:
 - Use semantic color names (--color-text, not --color-black)
@@ -719,11 +890,35 @@
 
 ## Phase 5: Font Selection via Directus
 
-**Overview**: Allow site administrators to select and configure fonts through Directus CMS, following best practices for dynamic font loading.
+**Summary**: 🔤 This phase enables site administrators to select and configure fonts directly from the Directus CMS interface, without touching code. They can choose from system fonts, Google Fonts, or upload custom fonts. The font selection is stored in Directus and dynamically loaded when the site renders, giving non-technical users full control over typography.
+
+**What You'll Build**: A font configuration system where administrators can select font families, sources (system/Google/custom), weights, and display strategies through Directus. The system loads fonts efficiently using best practices (font-display: swap, preloading) and gracefully falls back if fonts fail to load.
+
+**Sequence Diagram**:
+```mermaid
+sequenceDiagram
+    participant Admin as 👨‍💼 Admin
+    participant Directus as 🗄️ Directus CMS
+    participant Astro as ⚡ Astro Build
+    participant Fonts as 🔤 Font System
+    participant Browser as 🌐 Browser
+    participant User as 👤 User
+
+    Admin->>Directus: Configure font in site_settings
+    Directus->>Directus: Save font configuration
+    Astro->>Directus: Fetch font config at build time
+    Directus-->>Astro: Return font settings
+    Astro->>Fonts: Generate font loading code
+    Fonts->>Browser: Inject <link> or @font-face
+    Browser->>Fonts: Load font (Google/custom)
+    Fonts-->>Browser: Return font file
+    Browser->>User: Render page with selected font
+    Note over Admin,User: Font persists across<br/>all pages automatically
+```
 
 **Implementation Details**:
 
-1. **Directus Settings Collection**
+1. **🗄️ Directus Settings Collection**
    - Create `site_settings` singleton collection in Directus:
      - `font_family` (string) - Font family name
      - `font_source` (string, dropdown) - "system" | "google" | "custom"
@@ -732,7 +927,7 @@
      - `font_weights` (JSON) - Array of weights to load (e.g., [400, 700])
      - `font_display` (string) - "swap" | "optional" | "block" (default: "swap")
 
-2. **Font Loading System**
+2. **🔤 Font Loading System**
    - Create `src/lib/fonts.ts`:
      ```typescript
      import { readSingleton } from '@directus/sdk';
@@ -779,7 +974,7 @@
      }
      ```
 
-3. **Dynamic Font Loading in BaseLayout**
+3. **⚡ Dynamic Font Loading in BaseLayout**
    - Update `src/layouts/BaseLayout.astro`:
      ```astro
      ---
@@ -804,7 +999,7 @@
      </html>
      ```
 
-4. **CSS Updates**
+4. **🎨 CSS Updates**
    - Update `global.css` to use CSS variable:
      ```css
      :root {
@@ -816,7 +1011,7 @@
      }
      ```
 
-5. **Custom Font Loading (Optional)**
+5. **📦 Custom Font Loading (Optional)**
    - For custom fonts, inject @font-face in BaseLayout:
      ```astro
      {fontConfig?.source === 'custom' && fontConfig.customFontUrl && (
@@ -830,13 +1025,13 @@
      )}
      ```
 
-6. **Fallback System**
+6. **🛡️ Fallback System**
    - Always include fallback fonts in CSS
    - Handle font loading errors gracefully
    - Show content even if custom font fails to load
    - Use `font-display: swap` for better performance
 
-7. **Documentation**
+7. **📚 Documentation**
    - Create `docs/FONTS.md` with:
      - How to add Google Fonts
      - How to add custom WOFF/WOFF2 fonts
@@ -844,13 +1039,36 @@
      - Performance best practices (preload, font-display)
      - Best practices for font selection
 
+8. **📖 README.md Updates**
+   - Update **"Current Features"** section:
+     - Add: "🔤 Font selection via Directus CMS (Google Fonts, custom fonts, or system fonts)"
+   - Update **"Project Structure"** section:
+     - Add `src/lib/fonts.ts` with description: "Font loading and configuration"
+   - Add new **"Font Configuration"** section after "Theme Customization":
+     ```markdown
+     ### Font Selection
+     
+     Configure fonts directly from Directus CMS:
+     - Choose from Google Fonts, custom fonts, or system fonts
+     - Configure font weights and display strategy
+     - Changes apply site-wide automatically
+     
+     See [docs/FONTS.md](./docs/FONTS.md) for detailed guide.
+     ```
+   - Update **"Customization"** section:
+     - Add bullet: "**Fonts**: Configure via Directus CMS (see Font Configuration section)"
+   - Update **"Roadmap"** section:
+     - Move Phase 5 from "Planned Features" to "Current Features"
+     - Remove Phase 5 from roadmap list (or mark as complete)
+   - Add link to `docs/FONTS.md` in **"Documentation"** section
+
 **Files to Create/Modify** (when implementing):
-- `src/lib/fonts.ts` (new)
-- `src/lib/directus.ts` (add site_settings type if needed)
-- `src/layouts/BaseLayout.astro` (load fonts dynamically)
-- `src/styles/global.css` (use font variable)
-- `docs/FONTS.md` (new)
-- Directus schema: `site_settings` collection (manual setup)
+- 📄 `src/lib/fonts.ts` (new)
+- 📝 `src/lib/directus.ts` (add site_settings type if needed)
+- 🎨 `src/layouts/BaseLayout.astro` (load fonts dynamically)
+- 🎨 `src/styles/global.css` (use font variable)
+- 📚 `docs/FONTS.md` (new)
+- 🗄️ Directus schema: `site_settings` collection (manual setup)
 
 **Best Practices**:
 - Use `font-display: swap` for better perceived performance
@@ -862,9 +1080,47 @@
 
 ## Implementation Order
 
-1. **Phase 1** (Content Types) - Foundation for extensibility
-2. **Phase 2** (i18n) - Important for international sites
-3. **Phase 3 + 4** (Dark Mode + Generic UI) - Can be done together, improves UX
-4. **Phase 5** (Font Selection) - Nice-to-have, can be done independently
+**Recommended Order (Minimizes Conflicts & Builds Efficiently):**
 
-**Note**: Phases can be implemented in any order based on project priorities, but the above order provides a logical progression from core functionality to enhancements.
+1. **Phase 1** (Content Types) - Foundation for extensibility
+   - Creates generic content system
+   - Updates `directus.ts` with generic helpers
+   - Updates `Sidebar.astro` for multi-type support
+   - **Do this first** to establish the foundation
+
+2. **Phase 3 + 4** (Dark Mode + Generic UI) - Refactor UI to CSS variables
+   - These should be done together as Phase 4 completes Phase 3
+   - Refactors all components to use CSS variables
+   - Updates `BaseLayout.astro`, `Sidebar.astro`, `SearchInput.astro`, `TopRightActions.astro`
+   - Updates `global.css` with theme system
+   - **Do this before i18n** to avoid refactoring components twice
+
+3. **Phase 2** (i18n) - Add translations to refactored components
+   - Updates same components as Phase 3/4, but for translations
+   - Also updates `directus.ts` for translation support
+   - **Do this after UI refactoring** so you only add i18n logic to components that already use CSS variables
+
+4. **Phase 5** (Font Selection) - Independent enhancement
+   - Updates `BaseLayout.astro` and `global.css` (already modified in earlier phases)
+   - Updates `directus.ts` (already modified in Phases 1 & 2)
+   - **Do this last** as it's independent and touches already-modified files
+
+**Why This Order?**
+
+- **Phase 1 first**: Establishes foundational infrastructure (generic content system)
+- **Phase 3+4 before Phase 2**: Refactors UI components to CSS variables first, then adds i18n to already-refactored components (avoids doing component refactoring twice)
+- **Phase 2 after UI**: Adding i18n to components that already use CSS variables is cleaner than refactoring components twice
+- **Phase 5 last**: Independent feature that touches files already modified, so doing it last minimizes merge conflicts
+
+**File Conflict Analysis:**
+
+- **Phase 1 & 2 conflict**: Both modify `directus.ts` and `Sidebar.astro` → Do Phase 1 first
+- **Phase 2 & 3 conflict**: Both modify `BaseLayout.astro`, `Sidebar.astro`, `SearchInput.astro`, `TopRightActions.astro` → Do Phase 3 first, then Phase 2
+- **Phase 3 & 4**: Same work (Phase 4 completes Phase 3) → Do together
+- **Phase 5**: Touches files modified in Phases 1, 2, 3 → Do last
+
+**Alternative Orders (if priorities differ):**
+
+- If i18n is critical: Phase 1 → Phase 2 → Phase 3+4 → Phase 5 (but expect more conflicts when refactoring UI)
+- If dark mode is critical: Phase 1 → Phase 3+4 → Phase 2 → Phase 5 (recommended order)
+- If font selection is needed early: Can be done anytime, but will conflict with earlier phases
