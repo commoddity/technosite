@@ -1,26 +1,62 @@
 services:
+  # ========================================
   # Astro Dev Server
+  # ========================================
+  # Purpose: Runs Astro development server with hot reloading
+  # Version: Node.js 25.2.1-alpine (latest v25, confirmed by user)
+  # Hot Reloading: Enabled via bind mount + Astro's file watcher
+  #   - Source code mounted from host (.:/app)
+  #   - File changes on host trigger automatic rebuilds in container
+  #   - Browser receives updates via WebSocket connection
   astro:
-    image: node:24-alpine
+    image: node:25.2.1-alpine
     container_name: astro
     working_dir: /app
+    
+    # Startup command breakdown:
+    # 1. corepack enable - Enable Yarn package manager
+    # 2. corepack prepare yarn@stable --activate - Activate stable Yarn version
+    # 3. rm -f .pnp.* .yarn/cache/.lastbuildid - Clean Yarn cache artifacts
+    # 4. yarn install - Install/update dependencies (runs on every startup for consistency)
+    # 5. yarn dev - Start Astro dev server with --host flag (enables hot reloading)
     command: sh -c "corepack enable && corepack prepare yarn@stable --activate && rm -f .pnp.* .yarn/cache/.lastbuildid && yarn install && yarn dev"
+    
     ports:
-      - "4321:4321"
+      - "4321:4321"  # Astro dev server port
+    
     volumes:
+      # Bind mount: Mount project directory from host to container
+      # This enables hot reloading - file changes on host are immediately visible in container
       - .:/app
+      
+      # Anonymous volume: Isolate node_modules inside container
+      # This prevents host node_modules from overwriting container dependencies
+      # Benefits: No OS/architecture conflicts, consistent environment, faster installs
+      # Best practice: Dependencies install in container, isolated from host
       - /app/node_modules
+    
     networks:
       - app-network
+    
     environment:
+      # Directus API URL (used by Astro to fetch content)
       - PUBLIC_DIRECTUS_URL=http://directus:8055
+      # Disable Astro telemetry
       - ASTRO_TELEMETRY_DISABLED=1
+    
+    # Wait for Directus to be ready before starting Astro
+    # This ensures Directus API is available when Astro tries to fetch content
     depends_on:
       - directus
 
+  # ========================================
   # Directus CMS
+  # ========================================
+  # Purpose: Headless CMS for content management
+  # Version: 11.13.3
+  # Access: http://localhost:8055
   directus:
-    image: directus/directus:latest
+    image: directus/directus:11.13.3
     container_name: directus
     restart: unless-stopped
     ports:

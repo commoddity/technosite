@@ -1074,8 +1074,8 @@ sequenceDiagram
      
      See [docs/COMPONENT_DEVELOPMENT.md](./docs/COMPONENT_DEVELOPMENT.md) for details.
      ```
-   - Update **"Key Commands"** table:
-     - Add row: `yarn dev` | "Start Astro dev server (includes Astrobook at /playground)"
+  - Update **"Key Commands"** table:
+    - Add row: `yarn dev` | "Used internally by Docker container (includes Astrobook at /playground)"
    - Update **"Roadmap"** section:
      - Move Phase 3 from "Planned Features" to "Current Features"
      - Remove Phase 3 from roadmap list

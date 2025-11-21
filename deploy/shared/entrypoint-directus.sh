@@ -1,16 +1,31 @@
 #!/bin/sh
+# ========================================
+# Directus Entrypoint Script
+# ========================================
+# Purpose: Bootstrap Directus, setup schema, and configure automatic rebuilds
+# This script runs on every container start but is idempotent (safe to run multiple times)
+#
+# What it does:
+#   1. Bootstrap Directus database (if empty)
+#   2. Wait for Directus to be ready
+#   3. Check if schema setup is needed (only on fresh DB)
+#   4. Create collections, fields, and permissions (if needed)
+#   5. Setup Flow for automatic rebuilds (if needed)
+#   6. Start Directus server
+#
+# Note: Uses Node.js for HTTP requests (curl/jq not available in Directus container)
+
 set -e  # Exit immediately if a command exits with a non-zero status
 set -u  # Treat unset variables as an error
 
 echo "🚀 Starting Directus..."
 
-# Note: Dependencies (curl, jq, bash) are not available in the Directus container by default
-# The setup script needs to work without them or we need to modify the Dockerfile
-# For now, we'll rely on the setup script handling this gracefully
-
-# Bootstrap Directus if database is empty (first run)
+# ========================================
+# Step 1: Bootstrap Directus Database
+# ========================================
+# Bootstrap creates initial database schema if database is empty
+# This will fail if database is already initialized, which is fine (idempotent)
 echo "🔍 Checking if Directus needs bootstrap..."
-# Bootstrap will fail if database is already initialized, which is fine
 node /directus/cli.js bootstrap || {
   EXIT_CODE=$?
   if [ $EXIT_CODE -eq 0 ]; then
@@ -20,20 +35,27 @@ node /directus/cli.js bootstrap || {
   fi
 }
 
-# Start Directus in the background
-# Directus image typically runs: node /directus/cli.js start
+# ========================================
+# Step 2: Start Directus Server
+# ========================================
+# Start Directus in background so we can run setup scripts
 echo "▶️  Starting Directus server..."
 node /directus/cli.js start &
 
 DIRECTUS_PID=$!
 
-# Ensure we kill Directus if this script exits
+# Ensure we kill Directus if this script exits unexpectedly
+# This prevents orphaned processes
 trap "kill $DIRECTUS_PID 2>/dev/null || true" EXIT
 
-# Wait for Directus to be ready (allow more time for bootstrap if needed)
+# ========================================
+# Step 3: Wait for Directus to be Ready
+# ========================================
+# Poll health endpoint until Directus is ready
+# Allow up to 4 minutes (120 iterations * 2 seconds) for initial bootstrap
 echo "⏳ Waiting for Directus to be ready..."
 for i in $(seq 1 120); do
-  # Use Node.js to check health (curl might not be available)
+  # Use Node.js to check health (curl/jq not available in container)
   if node -e "require('http').get('http://localhost:8055/server/health',(r)=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1));" 2>/dev/null; then
     echo "✅ Directus is ready"
     break
@@ -46,10 +68,15 @@ for i in $(seq 1 120); do
   sleep 2
 done
 
-# Check if setup is needed (only run on fresh DB)
+# ========================================
+# Step 4: Check if Schema Setup is Needed
+# ========================================
+# Only run setup on fresh database (idempotent check)
+# Checks if 'chapters' collection exists (indicates setup already done)
 echo "🔍 Checking if Directus schema needs setup..."
 
-# Get admin token first
+# Get admin authentication token
+# Required for API calls to create collections, fields, permissions
 TOKEN=$(node -e "
   const http = require('http');
   const postData = JSON.stringify({
@@ -106,8 +133,15 @@ if echo "$COLLECTION_CHECK" | grep -q '"collection":"chapters"'; then
 else
   echo "🔧 Setting up fresh Directus instance..."
   
-  # Token is already available from the check above
-  # Create schema using Node.js
+  # ========================================
+  # Step 5: Create Schema (Collections, Fields, Permissions)
+  # ========================================
+  # This only runs on fresh database (idempotent)
+  # Creates:
+  #   - chapters collection
+  #   - Fields: title, slug, content, header_image, order
+  #   - Public read permissions
+  #   - File read permissions
   node -e "
     const http = require('http');
     
@@ -307,11 +341,17 @@ else
     exit 1
   }
 
-  # Set up Flow for automatic rebuilds (part of initial setup)
+  # ========================================
+  # Step 6: Setup Flow for Automatic Rebuilds
+  # ========================================
+  # Creates Directus Flow that triggers webhook on content changes
+  # Flow listens for: items.create, items.update, items.delete on 'chapters' collection
+  # Webhook operation sends POST to webhook-rebuild service
   echo "🔧 Setting up Flow for automatic rebuilds..."
   echo "🔗 Creating Flow with Event Hook and Webhook operation..."
   
-  # Create a temporary Node.js script file to avoid shell escaping issues
+  # Create temporary Node.js script to avoid shell escaping issues
+  # Heredoc with 'FLOWSCRIPT' delimiter prevents variable expansion
   cat > /tmp/setup-flow.js << 'FLOWSCRIPT'
 const http = require('http');
 
@@ -439,12 +479,17 @@ FLOWSCRIPT
   echo "✅ Fresh Directus setup complete!"
 fi
 
-# Remove trap and wait for Directus process
+# ========================================
+# Step 7: Run Directus Server
+# ========================================
+# Remove trap (we want Directus to run normally now)
+# Wait for Directus process (blocks until Directus exits)
 trap - EXIT
 wait $DIRECTUS_PID
 EXIT_CODE=$?
 
 # If Directus exits unexpectedly, fail the container
+# This ensures Docker restarts the container if Directus crashes
 if [ $EXIT_CODE -ne 0 ]; then
   echo "❌ Directus exited with code $EXIT_CODE"
   exit $EXIT_CODE

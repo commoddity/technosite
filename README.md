@@ -18,9 +18,9 @@ _Spin up the construct and watch three services sync: database on 5432, content 
 
 | Requirement | Version | Description               |
 | ----------- | ------- | ------------------------- |
-| Node.js     | 18+     | JavaScript runtime        |
-| Yarn        | Latest  | Package manager           |
-| Docker      | Latest  | Containerization platform |
+| Node.js     | 25+     | JavaScript runtime        |
+| Yarn        | 4+      | Package manager           |
+| Docker      | 29+     | Containerization platform |
 
 ```bash
 # 1. Install dependencies
@@ -30,6 +30,7 @@ yarn install
 yarn env:init
 
 # 3. Start all services (Postgres + Directus + Astro)
+#    The dev server runs automatically in the container - no need to run yarn dev manually
 yarn start
 
 # 4. Setup Directus schema (in new terminal)
@@ -37,11 +38,13 @@ yarn setup
 ```
 
 **Access**:
-- 🌐 Site: http://localhost:4321
+- 🌐 Site: http://localhost:4321 (hot reloading enabled automatically)
 - 🎨 Directus CMS: http://localhost:8055
 - 🔐 Login: `admin@example.com` / `admin123`
 
 **Stop services**: `yarn stop`
+
+> **💡 Note**: The Astro dev server runs automatically inside the Docker container when you run `yarn start`. You don't need to run `yarn dev` manually - the container handles it internally.
 
 ---
 
@@ -60,7 +63,7 @@ flowchart TB
     E -.->|Generate| F[🌐 Static HTML]
     F -.->|Deploy| G[🚀 Production]
     
-    style A fill:#e1f5ff
+    style A fill:#2563eb,color:#fff
     style B fill:#1d63ed,color:#fff
     style C fill:#336791,color:#fff
     style D fill:#6644ff,color:#fff
@@ -109,15 +112,16 @@ This template gives you a **complete, production-ready foundation** for building
 
 ## 📦 Tech Stack & Versions
 
-| Technology                                            | Version     | Purpose                     |
-| ----------------------------------------------------- | ----------- | --------------------------- |
-| [Astro](https://astro.build)                          | `^5.16.0`   | Static site generator       |
-| [Directus](https://directus.io)                       | Latest      | Headless CMS                |
-| [@directus/sdk](https://docs.directus.io/guides/sdk/) | `^20.2.0`   | TypeScript SDK for Directus |
-| PostgreSQL                                            | `18-alpine` | Database                    |
-| [Pagefind](https://pagefind.app)                      | `^1.4.0`    | Client-side search          |
-| TypeScript                                            | `^5.9.3`    | Type safety                 |
-| Yarn                                                  | `4.11.0`    | Package manager             |
+| Technology                                            | Version               | Purpose                     |
+| ----------------------------------------------------- | --------------------- | --------------------------- |
+| [Astro](https://astro.build)                          | `^5.16.0`             | Static site generator       |
+| [Directus](https://directus.io)                       | `11.13.3`             | Headless CMS                |
+| [@directus/sdk](https://docs.directus.io/guides/sdk/) | `^20.2.0`             | TypeScript SDK for Directus |
+| Node.js                                               | `25.2.1` (via Docker) | JavaScript runtime          |
+| PostgreSQL                                            | `18-alpine`           | Database                    |
+| [Pagefind](https://pagefind.app)                      | `^1.4.0`              | Client-side search          |
+| TypeScript                                            | `^5.9.3`              | Type safety                 |
+| Yarn                                                  | `4.11.0`              | Package manager             |
 
 ## 📁 Project Structure
 
@@ -138,14 +142,14 @@ technosite/
 
 ## 🔧 Key Commands
 
-| Command         | Description                                               |
-| --------------- | --------------------------------------------------------- |
-| `yarn start`    | Start all services (Postgres + Directus + Astro)          |
-| `yarn stop`     | Stop all services                                         |
-| `yarn dev`      | Start only Astro dev server (if services already running) |
-| `yarn setup`    | Initialize Directus schema                                |
-| `yarn build`    | Build static site                                         |
-| `yarn env:init` | Generate `.env` file                                      |
+| Command         | Description                                                                 |
+| --------------- | --------------------------------------------------------------------------- |
+| `yarn start`    | Start all services (Postgres + Directus + Astro) with hot reloading enabled |
+| `yarn stop`     | Stop all services                                                           |
+| `yarn dev`      | Used internally by Docker container (users don't run this manually)         |
+| `yarn setup`    | Initialize Directus schema                                                  |
+| `yarn build`    | Build static site                                                           |
+| `yarn env:init` | Generate `.env` file                                                        |
 
 See `package.json` for all available scripts.
 
@@ -176,6 +180,17 @@ See `package.json` for all available scripts.
 2. Navigate to **Content → Posts**
 3. Create your first post
 4. It appears automatically at `http://localhost:4321/posts/[slug]`
+
+### Docker Development
+
+**How It Works:**
+- **Workflow**: Run `yarn start` → Docker starts all services → Container runs `yarn dev` internally
+- **Hot Reloading**: Enabled automatically - file changes on your machine trigger rebuilds in the container
+- **node_modules Strategy**: Dependencies are installed inside the container using an anonymous volume
+  - This prevents OS/architecture conflicts between host and container
+  - Ensures consistent environment across different development machines
+  - Dependencies update automatically on container startup when `package.json` changes
+- **No Manual Steps**: The dev server runs automatically - you don't need to run `yarn dev` manually
 
 ## 🚧 Roadmap
 

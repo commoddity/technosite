@@ -1,10 +1,27 @@
 #!/bin/bash
-
-# Universal Environment Generator
+# ========================================
+# Environment File Generator
+# ========================================
+# Purpose: Generate .env files for development or production environments
 # Usage: ./generate-env.sh [development|production]
+#
+# What it does:
+#   1. Validates environment mode argument
+#   2. Generates secure random keys (KEY, SECRET, WEBHOOK_SECRET)
+#   3. Prompts for user input (admin email, database name, etc.)
+#   4. Creates .env file with all configuration
+#   5. Sets restrictive permissions (600 = read/write owner only)
+#
+# Security:
+#   - Generates cryptographically secure random keys
+#   - Sets .env file permissions to 600 (owner read/write only)
+#   - Never commits .env to version control
 
 set -e
 
+# ========================================
+# Step 1: Validate Arguments
+# ========================================
 # Detect environment from argument
 if [ -n "$1" ]; then
     ENV_MODE="$1"
@@ -14,7 +31,7 @@ else
     exit 1
 fi
 
-# Validate environment mode
+# Validate environment mode (must be development or production)
 if [ "$ENV_MODE" != "development" ] && [ "$ENV_MODE" != "production" ]; then
     echo "❌ Error: Invalid environment mode '$ENV_MODE'"
     echo "Usage: ./generate-env.sh [development|production]"
@@ -62,7 +79,14 @@ if [ -f "$ENV_FILE" ]; then
     fi
 fi
 
-# Generate secure random keys
+# ========================================
+# Step 2: Generate Secure Random Keys
+# ========================================
+# Generate cryptographically secure random keys using OpenSSL
+# These are used for:
+#   - KEY: Directus encryption key
+#   - SECRET: Directus secret key
+#   - WEBHOOK_SECRET: Webhook signature verification
 echo "🔑 Generating secure random keys..."
 KEY=$(openssl rand -base64 32)
 SECRET=$(openssl rand -base64 32)
@@ -183,7 +207,11 @@ WEBHOOK_PORT=${WEBHOOK_PORT}
 EOF
 fi
 
-# Set restrictive permissions on .env file (600 = read/write for owner only)
+# ========================================
+# Step 3: Set Restrictive Permissions
+# ========================================
+# Set .env file permissions to 600 (read/write for owner only)
+# This prevents other users on the system from reading secrets
 chmod 600 "${ENV_FILE}" || {
     echo "⚠️  Warning: Could not set restrictive permissions on .env file"
     echo "   Please run manually: chmod 600 ${ENV_FILE}"

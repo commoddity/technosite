@@ -1,101 +1,210 @@
 services:
-  # Webhook service to trigger rebuilds on Directus content changes
+  # ========================================
+  # Webhook Rebuild Service
+  # ========================================
+  # Purpose: Listens for Directus Flow webhooks and triggers automatic site rebuilds
+  # How it works:
+  #   1. Directus Flow triggers on content changes (create/update/delete)
+  #   2. Flow sends POST request to this webhook service
+  #   3. Webhook service verifies signature and runs yarn build
+  #   4. Built static site is served by nginx (via ingress layer)
+  # Version: Node.js 24-alpine (consider updating to 25.2.1-alpine for consistency)
+  # Note: Production rebuilds require manual deployment or CI/CD pipeline
   webhook-rebuild:
-    image: node:24-alpine
+    image: node:25-alpine
     container_name: webhook-rebuild
     working_dir: /app
+    
     volumes:
+      # Bind mount: Mount project root for building
       - ../../:/app
+      # Anonymous volume: Isolate node_modules in container
       - /app/node_modules
+    
     environment:
+      # Directus API URL (for potential future use)
       - PUBLIC_DIRECTUS_URL=${PUBLIC_DIRECTUS_URL}
+      # Secret for verifying webhook requests from Directus
       - WEBHOOK_SECRET=${WEBHOOK_SECRET}
+      # Port webhook server listens on (default: 3001)
       - WEBHOOK_PORT=${WEBHOOK_PORT}
+    
     env_file:
       - .env
+    
     networks:
+      # Production uses shared network (multiple sites can share infrastructure)
       - shared-sites-network
+    
+    # Wait for Directus to be healthy before starting
     depends_on:
       directus:
         condition: service_healthy
+    
+    # Startup command:
+    # 1. Enable corepack for Yarn
+    # 2. Activate stable Yarn version
+    # 3. Install dependencies (immutable = fail if lockfile changes)
+    # 4. Start webhook server (listens for rebuild requests)
     command: sh -c "corepack enable && corepack prepare yarn@stable --activate && yarn install --immutable && node deploy/shared/webhook-server.js"
+    
     restart: unless-stopped
 
+  # ========================================
   # Directus CMS
+  # ========================================
+  # Purpose: Headless CMS for content management
+  # Version: latest (consider pinning to 11.13.3 for consistency with root docker-compose.yml)
+  # Security: Only accessible via SSH tunnel (127.0.0.1:8055 binding)
+  #   - Access from local machine: ssh -L 8055:127.0.0.1:8055 user@domain.com
+  #   - Then open: http://localhost:8055
+  # Features:
+  #   - Automatic schema setup on first run (via entrypoint script)
+  #   - Flow-based automatic rebuilds (triggers webhook on content changes)
+  #   - Public read permissions for content
+  #   - File uploads stored in named volume
   directus:
     image: directus/directus:latest
     container_name: directus
+    
     ports:
+      # Bind to localhost only - NOT accessible from internet
+      # Access via SSH tunnel: ssh -L 8055:127.0.0.1:8055 user@domain.com
       - "127.0.0.1:8055:8055"
+    
     volumes:
+      # Named volume for file uploads (persisted, shared across restarts)
       - directus-uploads:/directus/uploads
+      # Project root (read-only, for entrypoint script access)
       - ../../:/app:ro
+      # Entrypoint script (handles bootstrap, schema setup, Flow creation)
       - ../shared/entrypoint-directus.sh:/entrypoint-directus.sh:ro
+    
     networks:
+      # Production uses shared network (multiple sites can share infrastructure)
       - shared-sites-network
+    
     env_file:
       - .env
+    
     environment:
+      # Directus security keys (from .env)
       KEY: ${KEY}
       SECRET: ${SECRET}
+      
+      # Admin credentials (from .env)
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      
+      # Database connection
       DB_CLIENT: pg
       DB_HOST: postgres
       DB_PORT: 5432
       DB_DATABASE: ${DB_DATABASE}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
+      
+      # Directus configuration
       PUBLIC_URL: ${PUBLIC_DIRECTUS_URL}
       WEBSOCKETS_ENABLED: true
+      
+      # CORS: Allow all origins (adjust for production if needed)
       CORS_ENABLED: true
       CORS_ORIGIN: true
+      
+      # File storage
       STORAGE_LOCATIONS: local
       STORAGE_LOCAL_ROOT: /directus/uploads
+      
+      # Webhook configuration for automatic rebuilds
       WEBHOOK_URL: http://webhook-rebuild:3001/webhook/rebuild
       WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+    
+    # Entrypoint script handles:
+    # 1. Database bootstrap (if needed)
+    # 2. Schema setup (collections, fields, permissions)
+    # 3. Flow creation (automatic rebuilds on content changes)
     entrypoint: ["/bin/sh", "/entrypoint-directus.sh"]
+    
     healthcheck:
+      # Check Directus health endpoint
       test: ["CMD-SHELL", "node -e \"require('http').get('http://localhost:8055/server/health',(r)=>{r.on('data',()=>{});r.on('end',()=>process.exit(r.statusCode===200?0:1));}).on('error',()=>process.exit(1));\""]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_interval: 5s
-      start_period: 60s
+      start_interval: 5s  # Check every 5s during startup
+      start_period: 60s   # Allow up to 60s for initial startup
+    
+    # Wait for PostgreSQL to be healthy before starting
     depends_on:
       postgres:
         condition: service_healthy
+    
     restart: unless-stopped
 
+  # ========================================
   # PostgreSQL Database
+  # ========================================
+  # Purpose: Stores all Directus CMS data (collections, content, files metadata)
+  # Version: 18-alpine (lightweight Alpine-based PostgreSQL)
+  # Storage: Named Docker volume (persists across container restarts)
+  # Security: NOT exposed to host (internal network only)
+  #   - Only accessible from other containers in shared-sites-network
+  #   - No port mapping = no external access
   postgres:
     image: postgres:18-alpine
     container_name: postgres
+    
     volumes:
-      # Using named volume - Docker manages permissions automatically
+      # Named volume: Docker manages permissions automatically
+      # Data persists across container restarts
+      # Volume name: astro-directus-prod-postgres (defined below)
       - postgres-prod-data:/var/lib/postgresql/data
+    
     networks:
+      # Production uses shared network (multiple sites can share infrastructure)
       - shared-sites-network
+    
     env_file:
       - .env
+    
     environment:
+      # Database credentials (from .env)
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_DATABASE}
+    
     healthcheck:
+      # Check if PostgreSQL is ready to accept connections
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_DATABASE}"]
       interval: 10s
       timeout: 5s
       retries: 5
+    
     restart: unless-stopped
 
+# ========================================
+# Volumes
+# ========================================
 volumes:
+  # Named volume for PostgreSQL data
+  # Persists database across container restarts
+  # Use 'docker volume rm astro-directus-prod-postgres' to reset database
   postgres-prod-data:
     name: astro-directus-prod-postgres
+  
+  # Named volume for Directus file uploads
+  # Persists uploaded files across container restarts
   directus-uploads:
     name: astro-directus-directus-uploads
 
+# ========================================
+# Networks
+# ========================================
 networks:
+  # Shared network for multiple sites (must exist externally)
+  # Created by: docker network create shared-sites-network
+  # Services can communicate using container names (e.g., directus:8055)
   shared-sites-network:
     name: shared-sites-network
-    external: true
+    external: true  # Network must exist before starting services

@@ -1,24 +1,53 @@
+// ========================================
+// Webhook Server for Automatic Rebuilds
+// ========================================
+// Purpose: Listens for Directus Flow webhooks and triggers site rebuilds
+// How it works:
+//   1. Directus Flow triggers on content changes (create/update/delete)
+//   2. Flow sends POST request to /webhook/rebuild with signature header
+//   3. Server verifies signature (prevents unauthorized rebuilds)
+//   4. Server runs 'yarn build' to rebuild static site
+//   5. Built site is served by nginx
+//
+// Features:
+//   - Signature verification (security)
+//   - Request queuing (prevents concurrent builds)
+//   - Error handling and logging
+//
+// Environment Variables:
+//   - WEBHOOK_PORT: Port to listen on (default: 3001)
+//   - WEBHOOK_SECRET: Secret for verifying requests (must match Directus Flow config)
+
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import http from 'http';
 
 const execAsync = promisify(exec);
+
+// Configuration
 const PORT = process.env.WEBHOOK_PORT || 3001;
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || 'dev-secret-change-me';
 const PROJECT_ROOT = '/app';
 
-let isRebuilding = false;
-const rebuildQueue = [];
+// Build state management
+let isRebuilding = false;  // Prevents concurrent builds
+const rebuildQueue = [];    // Queues requests while build is in progress
 
+// ========================================
+// HTTP Server
+// ========================================
 const server = http.createServer(async (req, res) => {
-  // Only accept POST requests to /webhook/rebuild
+  // ========================================
+  // Request Validation
+  // ========================================
+  // Only accept POST requests to /webhook/rebuild endpoint
   if (req.method !== 'POST' || req.url !== '/webhook/rebuild') {
     res.writeHead(404);
     res.end('Not Found');
     return;
   }
 
-  // Read request body
+  // Read request body (streaming for large payloads)
   let body = '';
   req.on('data', chunk => body += chunk.toString());
 
@@ -26,7 +55,11 @@ const server = http.createServer(async (req, res) => {
     console.log(`[WEBHOOK] Rebuild request received at ${new Date().toISOString()}`);
     console.log('[WEBHOOK] Body:', body);
 
-    // Verify signature from header
+    // ========================================
+    // Signature Verification
+    // ========================================
+    // Verify request is from Directus (prevents unauthorized rebuilds)
+    // Directus Flow sends signature in X-Directus-Signature header
     const signature = req.headers['x-directus-signature'];
     if (!signature) {
       console.warn('[WEBHOOK] No signature header provided');
@@ -42,7 +75,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Queue if already rebuilding
+    // ========================================
+    // Build Queue Management
+    // ========================================
+    // If build is already in progress, queue this request
+    // Prevents concurrent builds (which could cause conflicts)
     if (isRebuilding) {
       console.log('[WEBHOOK] Build already in progress. Queuing request.');
       rebuildQueue.push(() => {
@@ -52,20 +89,26 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    res.writeHead(202);
+    // Accept request and start build
+    res.writeHead(202);  // 202 Accepted (async processing)
     res.end('Build initiated');
 
     isRebuilding = true;
     console.log(`[WEBHOOK] Starting rebuild at ${new Date().toISOString()}`);
 
     try {
-      // Build the Astro site
+      // ========================================
+      // Build Astro Static Site
+      // ========================================
+      // Runs: yarn build (downloads assets, builds Astro, indexes search, generates sitemap)
+      // Timeout: 5 minutes (300000ms) - should be enough for most sites
       console.log('[WEBHOOK] Running yarn build...');
       const { stdout, stderr } = await execAsync(
         'cd /app && corepack enable && corepack prepare yarn@stable --activate && yarn build',
         { cwd: PROJECT_ROOT, timeout: 300000 } // 5 minute timeout
       );
 
+      // Log warnings (but don't fail build)
       if (stderr && !stderr.includes('warning')) {
         console.error('[WEBHOOK] Build stderr:', stderr);
       }
@@ -74,11 +117,20 @@ const server = http.createServer(async (req, res) => {
       console.log('[WEBHOOK] New content is now live at http://localhost');
 
     } catch (error) {
+      // ========================================
+      // Error Handling
+      // ========================================
+      // Log error but don't crash server (allows future rebuilds)
       console.error('[WEBHOOK] Build failed:', error.message);
     } finally {
+      // ========================================
+      // Cleanup and Queue Processing
+      // ========================================
+      // Mark build as complete
       isRebuilding = false;
 
-      // Process queued requests
+      // Process queued requests (if any)
+      // Each queued request gets 202 Accepted response
       while (rebuildQueue.length > 0) {
         const callback = rebuildQueue.shift();
         callback();
@@ -87,6 +139,9 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
+// ========================================
+// Start Server
+// ========================================
 server.listen(PORT, () => {
   console.log(`[WEBHOOK] Webhook server listening on port ${PORT}`);
   console.log(`[WEBHOOK] Endpoint: http://localhost:${PORT}/webhook/rebuild`);
