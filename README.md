@@ -14,15 +14,15 @@ _Build process ephemeral, like tears in the rain._
 
 </div>
 
-## 🚀 Quick Start
+## 🚀 Quick Start <!-- omit in toc -->
 
 **Prerequisites**:
 
-| Requirement | Version | Description               |
-| ----------- | ------- | ------------------------- |
-| Node.js     | 25+     | JavaScript runtime        |
-| Yarn        | 4+      | Package manager           |
-| Docker      | 29+     | Containerization platform |
+| Requirement | Version | Description               | Install Instructions                                                                                                                                   |
+| ----------- | ------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Docker      | 29+     | Containerization platform | [Install Docker](https://docs.docker.com/get-docker/)                                                                                                  |
+| Node.js     | 25+     | JavaScript runtime        | [Use nvm (recommended)](https://github.com/nvm-sh/nvm?tab=readme-ov-file#installing-and-updating) or [Install Node.js](https://nodejs.org/en/download) |
+| Yarn        | 4+      | Package manager           | [Install Yarn](https://yarnpkg.com/getting-started/install)                                                                                            |
 
 ```bash
 # 1. Install dependencies
@@ -70,7 +70,26 @@ When you first access Directus at http://localhost:8055, you'll see a screen ask
 
 > **💡 Note**: The Astro dev server runs automatically inside the Docker container when you run `yarn start`. You don't need to run `yarn dev` manually - the container handles it internally.
 
----
+<br/>
+
+# Table of Contents <!-- omit in toc -->
+
+- [📊 Architecture Overview](#-architecture-overview)
+- [🎯 What This Template Provides](#-what-this-template-provides)
+- [📦 Tech Stack \& Versions](#-tech-stack--versions)
+- [📁 Project Structure](#-project-structure)
+- [🔧 Key Commands](#-key-commands)
+- [📚 Documentation](#-documentation)
+  - [External Documentation](#external-documentation)
+- [🎨 Customization](#-customization)
+  - [Replace Placeholder Content](#replace-placeholder-content)
+  - [Add Content](#add-content)
+  - [Docker Development](#docker-development)
+- [🚧 Implementation Plan](#-implementation-plan)
+  - [📋 Implementation Guidelines](#-implementation-guidelines)
+  - [📑 Implementation Phases](#-implementation-phases)
+- [🤝 Contributing](#-contributing)
+- [📄 License](#-license)
 
 ## 📊 Architecture Overview
 
@@ -179,7 +198,7 @@ See `package.json` for all available scripts.
 
 ## 📚 Documentation
 
-- **[Implementation Phases](./plan/)** - Detailed implementation plans for extending functionality (see Roadmap section above)
+- **[Implementation Phases](./plan/)** - Detailed implementation plans for extending functionality (see [Implementation Plan](#-implementation-plan) section below)
 - **[deploy/README.md](./deploy/README.md)** - Deployment guide for development and production
 - **[public/README.md](./public/README.md)** - Guide for replacing placeholder assets
 
