@@ -97,14 +97,14 @@ Enable administrators to select and configure fonts directly from Directus CMS. 
 
 ## 📊 Phase Overview
 
-| Phase | Complexity | Build Time | Dependencies |
-|-------|-----------|------------|--------------|
-| Phase 1 | High | 2-3 hours | None |
-| Phase 2 | Medium | 1-2 hours | None |
-| Phase 3 | Low | 30-60 min | Phase 2 (for testing styles) |
-| Phase 4 | Medium | 1-2 hours | Phase 2 (CSS centralization) |
-| Phase 5 | High | 2-3 hours | Phase 1 (content types) |
-| Phase 6 | Medium | 1-2 hours | Phase 2 (theme variables) |
+| Phase   | Complexity | Build Time | Dependencies                 |
+| ------- | ---------- | ---------- | ---------------------------- |
+| Phase 1 | High       | 2-3 hours  | None                         |
+| Phase 2 | Medium     | 1-2 hours  | None                         |
+| Phase 3 | Low        | 30-60 min  | Phase 2 (for testing styles) |
+| Phase 4 | Medium     | 1-2 hours  | Phase 2 (CSS centralization) |
+| Phase 5 | High       | 2-3 hours  | Phase 1 (content types)      |
+| Phase 6 | Medium     | 1-2 hours  | Phase 2 (theme variables)    |
 
 ## 🚀 Getting Started
 

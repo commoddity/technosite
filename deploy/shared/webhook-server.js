@@ -103,8 +103,9 @@ const server = http.createServer(async (req, res) => {
       // Runs: yarn build (downloads assets, builds Astro, indexes search, generates sitemap)
       // Timeout: 5 minutes (300000ms) - should be enough for most sites
       console.log('[WEBHOOK] Running yarn build...');
+      // Use bundled Yarn (zero-install) - no corepack needed
       const { stdout, stderr } = await execAsync(
-        'cd /app && corepack enable && corepack prepare yarn@stable --activate && yarn build',
+        'cd /app && node .yarn/releases/yarn-4.11.0.cjs build',
         { cwd: PROJECT_ROOT, timeout: 300000 } // 5 minute timeout
       );
 

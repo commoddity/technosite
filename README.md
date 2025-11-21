@@ -44,6 +44,28 @@ yarn setup
 
 **Stop services**: `yarn stop`
 
+<details>
+<summary>📋 <strong>First-Time Directus Setup: Project Owner Screen</strong></summary>
+
+When you first access Directus at http://localhost:8055, you'll see a screen asking you to set a project owner. This is required for Directus BSL 1.1 license compliance.
+
+<div align="center">
+  <img src=".github/img/directus-owner.png" alt="Directus Owner Setup Screen" width="500">
+</div>
+
+**What to do:**
+- **Option 1 (Recommended)**: Fill out the form:
+  - Owner Email: Use your email address
+  - Directus Usage: Select any option (e.g., "Personal Project")
+  - Check "I accept the terms..." checkbox
+  - Click "Set Owner"
+  
+- **Option 2**: Click "Remind Later" to proceed without setting it (you can set it later in Directus settings)
+
+**Note**: This is a one-time setup screen. Directus is free to use for entities under $5M annual revenue. For production deployments, you should set a proper owner email.
+
+</details>
+
 > **💡 Note**: The Astro dev server runs automatically inside the Docker container when you run `yarn start`. You don't need to run `yarn dev` manually - the container handles it internally.
 
 ---

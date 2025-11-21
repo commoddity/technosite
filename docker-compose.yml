@@ -14,12 +14,11 @@ services:
     working_dir: /app
     
     # Startup command breakdown:
-    # 1. corepack enable - Enable Yarn package manager
-    # 2. corepack prepare yarn@stable --activate - Activate stable Yarn version
-    # 3. rm -f .pnp.* .yarn/cache/.lastbuildid - Clean Yarn cache artifacts
-    # 4. yarn install - Install/update dependencies (runs on every startup for consistency)
-    # 5. yarn dev - Start Astro dev server with --host flag (enables hot reloading)
-    command: sh -c "corepack enable && corepack prepare yarn@stable --activate && rm -f .pnp.* .yarn/cache/.lastbuildid && yarn install && yarn dev"
+    # 1. rm -f .pnp.* .yarn/cache/.lastbuildid - Clean Yarn cache artifacts (if using PnP)
+    # 2. node .yarn/releases/yarn-4.11.0.cjs install - Install/update dependencies using bundled Yarn
+    #    (Yarn is bundled in repo via zero-install, no corepack needed)
+    # 3. node .yarn/releases/yarn-4.11.0.cjs dev - Start Astro dev server with --host flag (enables hot reloading)
+    command: sh -c "rm -f .pnp.* .yarn/cache/.lastbuildid 2>/dev/null || true && node .yarn/releases/yarn-4.11.0.cjs install && node .yarn/releases/yarn-4.11.0.cjs dev"
     
     ports:
       - "4321:4321"  # Astro dev server port

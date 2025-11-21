@@ -504,26 +504,26 @@ yarn start
 
 Common Directus field types:
 
-| Type | Use Case | Example |
-|------|----------|---------|
-| `string` | Short text | Title, Name, Slug |
-| `text` | Long text | Description, Bio |
-| `integer` | Numbers | Order, Count, Year |
-| `uuid` | File references | Image, PDF |
-| `timestamp` | Dates | Created, Updated |
-| `json` | Structured data | Settings, Metadata |
-| `boolean` | Yes/No | Featured, Active |
+| Type        | Use Case        | Example            |
+| ----------- | --------------- | ------------------ |
+| `string`    | Short text      | Title, Name, Slug  |
+| `text`      | Long text       | Description, Bio   |
+| `integer`   | Numbers         | Order, Count, Year |
+| `uuid`      | File references | Image, PDF         |
+| `timestamp` | Dates           | Created, Updated   |
+| `json`      | Structured data | Settings, Metadata |
+| `boolean`   | Yes/No          | Featured, Active   |
 
 Common interfaces:
 
-| Interface | Use Case |
-|-----------|----------|
-| `input` | Simple text field |
-| `input-rich-text-html` | WYSIWYG editor |
-| `file-image` | Image upload |
-| `select-dropdown` | Dropdown menu |
-| `datetime` | Date/time picker |
-| `toggle` | Boolean checkbox |
+| Interface              | Use Case          |
+| ---------------------- | ----------------- |
+| `input`                | Simple text field |
+| `input-rich-text-html` | WYSIWYG editor    |
+| `file-image`           | Image upload      |
+| `select-dropdown`      | Dropdown menu     |
+| `datetime`             | Date/time picker  |
+| `toggle`               | Boolean checkbox  |
 
 ## Troubleshooting
 

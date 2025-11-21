@@ -42,11 +42,10 @@ services:
         condition: service_healthy
     
     # Startup command:
-    # 1. Enable corepack for Yarn
-    # 2. Activate stable Yarn version
-    # 3. Install dependencies (immutable = fail if lockfile changes)
-    # 4. Start webhook server (listens for rebuild requests)
-    command: sh -c "corepack enable && corepack prepare yarn@stable --activate && yarn install --immutable && node deploy/shared/webhook-server.js"
+    # 1. Install dependencies using bundled Yarn (immutable = fail if lockfile changes)
+    #    Yarn is bundled in repo via zero-install (.yarn/releases/yarn-4.11.0.cjs)
+    # 2. Start webhook server (listens for rebuild requests)
+    command: sh -c "node .yarn/releases/yarn-4.11.0.cjs install --immutable && node deploy/shared/webhook-server.js"
     
     restart: unless-stopped
 
