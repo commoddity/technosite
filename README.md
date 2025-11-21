@@ -6,9 +6,11 @@
 
 _The static grid hums with digital ghosts. This is your neural lace: a production template weaving **[Astro](https://astro.build)** for static site generation, **[Directus](https://directus.io)** for headless content management, and **[Postgres](https://www.postgresql.org)** for relational data persistence._
 
-_**[Astro](https://astro.build)** compiles at build time—fetching data, rendering pages, spitting out pure HTML that loads before the user blinks. No JS runtime tax. No hydration lag. Just velocity. **[Directus](https://directus.io)** serves as your content oracle: clean admin UI, REST APIs returning JSON, TypeScript SDK that makes data retrieval feel like déjà vu. **[Postgres](https://www.postgresql.org)** holds everything in relational tables with ACID guaranteed—backups that actually work when the system crashes._
+_**[Astro](https://astro.build)** compiles at build time—fetching data, rendering pages, spitting out pure HTML that loads before the user blinks. No JS runtime tax. No hydration lag. Just velocity. **[Directus](https://directus.io)** serves as your content oracle: clean admin UI, REST APIs returning JSON, TypeScript SDK that makes data retrieval feel like déjà vu. **[Postgres](https://www.postgresql.org)** holds your content in stasis like the Adro Diamond entombing the memories of a fallen interstellar hive mind._
 
-_Spin up the construct and watch three services sync: database on 5432, content matrix on 8055, render engine on 4321. Edit in the oracle, watch the wireframes reconfigure in real-time. Compile the artifact and get static HTML ready for deployment. Content breathes in the database during construction, becomes static code for shipping—dynamic when you need the ghost in the machine, static when you deploy the construct. Pagefind indexes the entire corpus for client-side search. No backend required in production._
+_Spin up the construct and watch three services sync: database on 5432, content matrix on 8055, render engine on 4321. Edit in the oracle, watch the wireframes reconfigure in real-time. Compile the artifact and get static HTML ready for deployment. Content breathes in the database during construction, becomes static code for shipping—dynamic when you need the ghost in the machine, static when you deploy the construct._
+
+_Build process ephemeral, like tears in the rain._
 
 </div>
 
@@ -85,7 +87,7 @@ flowchart TB
     E -.->|Generate| F[🌐 Static HTML]
     F -.->|Deploy| G[🚀 Production]
     
-    style A fill:#e1f5ff
+    style A fill:#e1f5ff,color:#000
     style B fill:#1d63ed,color:#fff
     style C fill:#336791,color:#fff
     style D fill:#6644ff,color:#fff
@@ -124,7 +126,7 @@ This template gives you a **complete, production-ready foundation** for building
 - 🎨 Clean, minimal UI
 - 🐳 Docker-based local development
 
-**Planned Features** (see [PLAN.md](./PLAN.md)):
+**Planned Features** (see [plan](./plan) folder for more details):
 - 🎯 Dynamic content types (add blog posts, products, etc. without code changes)
 - 🎨 CSS centralization (single source of truth for all styling)
 - 📚 Component development playground with Astrobook

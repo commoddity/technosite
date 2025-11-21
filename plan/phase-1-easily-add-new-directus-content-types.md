@@ -399,7 +399,7 @@ export { contentTypeSchemas };
 3. Update Flow to monitor all registered collections dynamically
 
 **Implementation approach:**
-- Replace hardcoded chapters setup with dynamic loop over schemas
+- Replace hardcoded posts setup with dynamic loop over schemas
 - Use Directus API to check collection existence
 - Implement field diff logic (compare existing vs. schema)
 - Log all changes clearly (what's being created/updated)
@@ -572,7 +572,6 @@ For advanced Directus features (M2M relations, translations), see:
 - [ ] Implement field diff and update logic
 - [ ] Update Flow setup to use dynamic collections list
 - [ ] Add error handling and logging to setup script
-- [ ] Update all "chapters" references to "posts"
 - [ ] Test schema generation (yarn generate-schemas)
 - [ ] Test with fresh Directus (yarn dev:clean && yarn start)
 - [ ] Test adding new content type (follow docs/CONTENT_TYPES.md)

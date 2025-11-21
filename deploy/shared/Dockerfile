@@ -22,9 +22,10 @@ COPY package.json yarn.lock .yarnrc.yml ./
 
 # Install dependencies
 # --immutable: Fail if yarn.lock changes (ensures reproducible builds)
-# Use bundled Yarn (zero-install) - Yarn is in .yarn/releases/yarn-4.11.0.cjs
+# Use bundled Yarn (zero-install) - .yarnrc.yml specifies yarnPath
+# The yarn command automatically uses the version specified in .yarnrc.yml
 # No corepack needed since Yarn is bundled in the repository
-RUN node .yarn/releases/yarn-4.11.0.cjs install --immutable
+RUN yarn install --immutable
 
 # Copy source files to build
 # These change more frequently, so they're in separate layers

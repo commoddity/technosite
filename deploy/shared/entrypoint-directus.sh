@@ -72,7 +72,7 @@ done
 # Step 4: Check if Schema Setup is Needed
 # ========================================
 # Only run setup on fresh database (idempotent check)
-# Checks if 'chapters' collection exists (indicates setup already done)
+# Checks if 'posts' collection exists (indicates setup already done)
 echo "🔍 Checking if Directus schema needs setup..."
 
 # Get admin authentication token
@@ -114,12 +114,12 @@ if [ -z "$TOKEN" ]; then
   exit 1
 fi
 
-# Check if chapters collection exists (indicates setup already done)
+# Check if posts collection exists (indicates setup already done)
 COLLECTION_CHECK=$(node -e "
   require('http').get({
     hostname: 'localhost',
     port: 8055,
-    path: '/collections/chapters',
+    path: '/collections/posts',
     headers: { 'Authorization': 'Bearer ${TOKEN}' }
   }, (r) => {
     let data = '';
@@ -128,8 +128,8 @@ COLLECTION_CHECK=$(node -e "
   }).on('error', () => process.stdout.write(''));
 " 2>/dev/null || echo "")
 
-if echo "$COLLECTION_CHECK" | grep -q '"collection":"chapters"'; then
-  echo "ℹ️  Chapters collection already exists. Skipping all setup."
+if echo "$COLLECTION_CHECK" | grep -q '"collection":"posts"'; then
+  echo "ℹ️  Posts collection already exists. Skipping all setup."
 else
   echo "🔧 Setting up fresh Directus instance..."
   
@@ -138,7 +138,7 @@ else
   # ========================================
   # This only runs on fresh database (idempotent)
   # Creates:
-  #   - chapters collection
+  #   - posts collection
   #   - Fields: title, slug, content, header_image, order
   #   - Public read permissions
   #   - File read permissions
@@ -178,27 +178,27 @@ else
     async function setup() {
       const token = '${TOKEN}';
       
-      // Create chapters collection
-      console.log('📦 Creating chapters collection...');
+      // Create posts collection
+      console.log('📦 Creating posts collection...');
       await httpRequest('/collections', 'POST', {
-        collection: 'chapters',
+        collection: 'posts',
         meta: {
           icon: 'book',
-          note: 'Chapter content for the site',
+          note: 'Post content for the site',
           display_template: '{{title}}',
           hidden: false,
           singleton: false,
-          translations: [{language: 'en-US', translation: 'Chapters'}]
+          translations: [{language: 'en-US', translation: 'Posts'}]
         },
-        schema: { name: 'chapters' }
+        schema: { name: 'posts' }
       }, token);
-      console.log('✅ Created chapters collection');
+      console.log('✅ Created posts collection');
 
       // Create fields
       console.log('📋 Creating fields...');
       
       // Title field
-      await httpRequest('/fields/chapters', 'POST', {
+      await httpRequest('/fields/posts', 'POST', {
         field: 'title',
         type: 'string',
         meta: {
@@ -211,7 +211,7 @@ else
       console.log('✅ Created title field');
 
       // Slug field
-      await httpRequest('/fields/chapters', 'POST', {
+      await httpRequest('/fields/posts', 'POST', {
         field: 'slug',
         type: 'string',
         meta: {
@@ -225,7 +225,7 @@ else
       console.log('✅ Created slug field');
 
       // Content field
-      await httpRequest('/fields/chapters', 'POST', {
+      await httpRequest('/fields/posts', 'POST', {
         field: 'content',
         type: 'text',
         meta: {
@@ -241,13 +241,13 @@ else
       console.log('✅ Created content field');
 
       // Header image field
-      await httpRequest('/fields/chapters', 'POST', {
+      await httpRequest('/fields/posts', 'POST', {
         field: 'header_image',
         type: 'uuid',
         meta: {
           interface: 'file-image',
           required: false,
-          note: 'Optional banner image displayed at top of chapter',
+          note: 'Optional banner image displayed at top of post',
           special: ['file'],
           translations: [{language: 'en-US', translation: 'Header Image'}]
         },
@@ -260,7 +260,7 @@ else
 
       // Create relationship for header_image
       await httpRequest('/relations', 'POST', {
-        collection: 'chapters',
+        collection: 'posts',
         field: 'header_image',
         related_collection: 'directus_files',
         schema: { on_delete: 'SET NULL' }
@@ -268,13 +268,13 @@ else
       console.log('✅ Created header_image relationship');
 
       // Order field
-      await httpRequest('/fields/chapters', 'POST', {
+      await httpRequest('/fields/posts', 'POST', {
         field: 'order',
         type: 'integer',
         meta: {
           interface: 'input',
           required: true,
-          note: 'Display order for chapters',
+          note: 'Display order for posts',
           translations: [{language: 'en-US', translation: 'Order'}]
         },
         schema: { is_nullable: false, default_value: 0 }
@@ -302,15 +302,15 @@ else
         console.log('✅ Using existing public policy');
       }
 
-      // Chapters read permission
+      // Posts read permission
       await httpRequest('/permissions', 'POST', {
         policy: publicPolicyId,
-        collection: 'chapters',
+        collection: 'posts',
         action: 'read',
         permissions: {},
         fields: ['*', 'header_image.*']
       }, token);
-      console.log('✅ Configured chapters read permissions');
+      console.log('✅ Configured posts read permissions');
 
       // Files read permission
       await httpRequest('/permissions', 'POST', {
@@ -345,7 +345,7 @@ else
   # Step 6: Setup Flow for Automatic Rebuilds
   # ========================================
   # Creates Directus Flow that triggers webhook on content changes
-  # Flow listens for: items.create, items.update, items.delete on 'chapters' collection
+  # Flow listens for: items.create, items.update, items.delete on 'posts' collection
   # Webhook operation sends POST to webhook-rebuild service
   echo "🔧 Setting up Flow for automatic rebuilds..."
   echo "🔗 Creating Flow with Event Hook and Webhook operation..."
@@ -399,7 +399,7 @@ async function setupFlow() {
     options: {
       type: 'action',
       scope: ['items.create', 'items.update', 'items.delete'],
-      collections: ['chapters']
+      collections: ['posts']
     }
   }, token);
   

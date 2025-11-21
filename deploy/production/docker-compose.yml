@@ -43,9 +43,10 @@ services:
     
     # Startup command:
     # 1. Install dependencies using bundled Yarn (immutable = fail if lockfile changes)
-    #    Yarn is bundled in repo via zero-install (.yarn/releases/yarn-4.11.0.cjs)
+    #    Yarn is bundled in repo via zero-install - .yarnrc.yml specifies yarnPath
+    #    The yarn command automatically uses the version specified in .yarnrc.yml
     # 2. Start webhook server (listens for rebuild requests)
-    command: sh -c "node .yarn/releases/yarn-4.11.0.cjs install --immutable && node deploy/shared/webhook-server.js"
+    command: sh -c "yarn install --immutable && node deploy/shared/webhook-server.js"
     
     restart: unless-stopped
 

@@ -34,7 +34,7 @@ elif [ -z "$ADMIN_PASSWORD" ]; then
   exit 1
 fi
 
-echo "🚀 Setting up Directus chapters collection..."
+echo "🚀 Setting up Directus posts collection..."
 echo "📍 Directus URL: ${DIRECTUS_URL}"
 echo "📧 Admin Email: ${ADMIN_EMAIL}"
 echo ""
@@ -80,34 +80,34 @@ fi
 echo "✅ Logged in successfully"
 echo ""
 
-# Create chapters collection
-echo "📦 Creating chapters collection..."
+# Create posts collection
+echo "📦 Creating posts collection..."
 curl -s -X POST "${DIRECTUS_URL}/collections" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "collection": "chapters",
+    "collection": "posts",
     "meta": {
       "icon": "book",
-      "note": "Chapter content for the site",
+      "note": "Post content for the site",
       "display_template": "{{title}}",
       "hidden": false,
       "singleton": false,
-      "translations": [{"language": "en-US", "translation": "Chapters"}]
+      "translations": [{"language": "en-US", "translation": "Posts"}]
     },
     "schema": {
-      "name": "chapters"
+      "name": "posts"
     }
   }' > /dev/null
 
-echo "✅ Created chapters collection"
+echo "✅ Created posts collection"
 
 # Create fields
 echo ""
 echo "📋 Creating fields..."
 
 # Title field
-curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
+curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -126,7 +126,7 @@ curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
 echo "✅ Created title field"
 
 # Slug field
-curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
+curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -147,7 +147,7 @@ curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
 echo "✅ Created slug field"
 
 # Content field - WYSIWYG editor
-curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
+curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -167,7 +167,7 @@ curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
 echo "✅ Created content field"
 
 # Optional header image field - single image for banner/header
-curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
+curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -176,7 +176,7 @@ curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
     "meta": {
       "interface": "file-image",
       "required": false,
-      "note": "Optional banner image displayed at top of chapter",
+      "note": "Optional banner image displayed at top of post",
       "special": ["file"],
       "translations": [{"language": "en-US", "translation": "Header Image"}]
     },
@@ -193,7 +193,7 @@ curl -s -X POST "${DIRECTUS_URL}/relations" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
-    "collection": "chapters",
+    "collection": "posts",
     "field": "header_image",
     "related_collection": "directus_files",
     "schema": {
@@ -204,7 +204,7 @@ curl -s -X POST "${DIRECTUS_URL}/relations" \
 echo "✅ Created header_image relationship"
 
 # Order field
-curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
+curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -213,7 +213,7 @@ curl -s -X POST "${DIRECTUS_URL}/fields/chapters" \
     "meta": {
       "interface": "input",
       "required": true,
-      "note": "Display order for chapters",
+      "note": "Display order for posts",
       "translations": [{"language": "en-US", "translation": "Order"}]
     },
     "schema": {
@@ -248,19 +248,19 @@ else
   echo "✅ Using existing public policy (ID: $PUBLIC_POLICY_ID)"
 fi
 
-# Chapters collection - read access (including header_image)
+# Posts collection - read access (including header_image)
 curl -s -X POST "${DIRECTUS_URL}/permissions" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d "{
     \"policy\": \"$PUBLIC_POLICY_ID\",
-    \"collection\": \"chapters\",
+    \"collection\": \"posts\",
     \"action\": \"read\",
     \"permissions\": {},
     \"fields\": [\"*\", \"header_image.*\"]
   }" > /dev/null
 
-echo "✅ Configured chapters read permissions"
+echo "✅ Configured posts read permissions"
 
 # Directus files - read access
 curl -s -X POST "${DIRECTUS_URL}/permissions" \

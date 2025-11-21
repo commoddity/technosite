@@ -102,10 +102,11 @@ const server = http.createServer(async (req, res) => {
       // ========================================
       // Runs: yarn build (downloads assets, builds Astro, indexes search, generates sitemap)
       // Timeout: 5 minutes (300000ms) - should be enough for most sites
+      // Uses bundled Yarn via zero-install - .yarnrc.yml specifies yarnPath
+      // The yarn command automatically uses the version specified in .yarnrc.yml
       console.log('[WEBHOOK] Running yarn build...');
-      // Use bundled Yarn (zero-install) - no corepack needed
       const { stdout, stderr } = await execAsync(
-        'cd /app && node .yarn/releases/yarn-4.11.0.cjs build',
+        'cd /app && yarn build',
         { cwd: PROJECT_ROOT, timeout: 300000 } // 5 minute timeout
       );
 

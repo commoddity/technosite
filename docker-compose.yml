@@ -15,10 +15,11 @@ services:
     
     # Startup command breakdown:
     # 1. rm -f .pnp.* .yarn/cache/.lastbuildid - Clean Yarn cache artifacts (if using PnP)
-    # 2. node .yarn/releases/yarn-4.11.0.cjs install - Install/update dependencies using bundled Yarn
-    #    (Yarn is bundled in repo via zero-install, no corepack needed)
-    # 3. node .yarn/releases/yarn-4.11.0.cjs dev - Start Astro dev server with --host flag (enables hot reloading)
-    command: sh -c "rm -f .pnp.* .yarn/cache/.lastbuildid 2>/dev/null || true && node .yarn/releases/yarn-4.11.0.cjs install && node .yarn/releases/yarn-4.11.0.cjs dev"
+    # 2. yarn install - Install/update dependencies using bundled Yarn
+    #    (Yarn is bundled in repo via zero-install - .yarnrc.yml specifies yarnPath)
+    #    The yarn command automatically uses the version specified in .yarnrc.yml
+    # 3. yarn dev - Start Astro dev server with --host flag (enables hot reloading)
+    command: sh -c "rm -f .pnp.* .yarn/cache/.lastbuildid 2>/dev/null || true && yarn install && yarn dev"
     
     ports:
       - "4321:4321"  # Astro dev server port

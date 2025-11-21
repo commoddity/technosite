@@ -65,10 +65,10 @@ echo ""
 echo "✅ Database and CMS are up and running!"
 echo ""
 
-# Check if this is a fresh database (no chapters collection exists)
+# Check if this is a fresh database (no posts collection exists)
 echo "🔍 Checking if Directus needs initialization..."
 COLLECTIONS_RESPONSE=$(curl -s http://localhost:8055/collections 2>&1)
-if ! echo "$COLLECTIONS_RESPONSE" | grep -q '"collection":"chapters"'; then
+if ! echo "$COLLECTIONS_RESPONSE" | grep -q '"collection":"posts"'; then
     echo "📦 Fresh database detected - running initial setup..."
     ./scripts/setup-directus.sh
     echo ""

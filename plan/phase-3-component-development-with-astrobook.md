@@ -77,10 +77,10 @@ sequenceDiagram
    - **Implementation**: Create `src/components/Sidebar.stories.ts`:
      ```typescript
      import Sidebar from './Sidebar.astro';
-     import type { Chapter } from '../lib/directus';
+     import type { Post } from '../lib/directus';
      
-     // Mock chapter data for stories
-     const mockChapters: Chapter[] = [
+     // Mock post data for stories
+     const mockPosts: Post[] = [
        {
          id: 1,
          slug: 'introduction',
@@ -113,36 +113,36 @@ sequenceDiagram
      
      export const Default = {
        args: {
-         chapters: mockChapters,
+         posts: mockPosts,
          currentSlug: undefined,
        },
      };
      
-     export const WithCurrentChapter = {
+     export const WithCurrentPost = {
        args: {
-         chapters: mockChapters,
+         posts: mockPosts,
          currentSlug: 'getting-started',
        },
      };
      
      export const Empty = {
        args: {
-         chapters: [],
+         posts: [],
          currentSlug: undefined,
        },
      };
      
-     export const ManyChapters = {
+     export const ManyPosts = {
        args: {
-         chapters: Array.from({ length: 20 }, (_, i) => ({
+         posts: Array.from({ length: 20 }, (_, i) => ({
            id: i + 1,
-           slug: `chapter-${i + 1}`,
-           title: `Chapter ${i + 1}`,
+           slug: `post-${i + 1}`,
+           title: `Post ${i + 1}`,
            order: i + 1,
            content: '',
            date_created: '2024-01-01T00:00:00Z',
          })),
-         currentSlug: 'chapter-10',
+         currentSlug: 'post-10',
        },
      };
      ```

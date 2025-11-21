@@ -102,29 +102,29 @@ function getAssetId(field) {
 
 async function main() {
     try {
-        // Fetch all chapters with their content
-        console.log('📚 Fetching chapters from Directus...');
-        const chapters = await directus.request(
-            readItems('chapters', {
+        // Fetch all posts with their content
+        console.log('📚 Fetching posts from Directus...');
+        const posts = await directus.request(
+            readItems('posts', {
                 fields: ['*', 'header_image.id', 'header_image.filename_disk'],
             })
         );
 
-        console.log(`   Found ${chapters.length} chapters`);
+        console.log(`   Found ${posts.length} posts`);
 
         // Collect all asset IDs
         const assetIds = new Set();
 
-        for (const chapter of chapters) {
+        for (const post of posts) {
             // Header images
-            const headerId = getAssetId(chapter.header_image);
+            const headerId = getAssetId(post.header_image);
             if (headerId) {
                 assetIds.add(headerId);
             }
 
             // Images in content HTML
-            if (chapter.content) {
-                const contentAssets = extractAssetIds(chapter.content);
+            if (post.content) {
+                const contentAssets = extractAssetIds(post.content);
                 contentAssets.forEach(id => assetIds.add(id));
             }
         }
