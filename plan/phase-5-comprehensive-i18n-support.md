@@ -611,6 +611,40 @@ sequenceDiagram
    - Update **"Project Docs"** section:
      - Add: "docs/I18N.md - Multi-language setup and translation workflow"
 
+11. **📋 Cursor Rules Updates** (`.cursor/rules/*.mdc`)
+   - **code-style.mdc**:
+     - Add new subsection **"i18n Patterns:"** under Astro Patterns:
+       ```
+       - Use `Astro.locals.locale` to access current locale in components
+       - Load translations with `createTranslator(locale)` helper
+       - Use `t('key.path', 'fallback')` for UI strings
+       - Fetch Directus content with locale parameter for translations
+       - Keep translation keys consistent across all locales
+       ```
+     - Add to Common Patterns:
+       ```
+       **Adding a new language:**
+       1. Add locale code to `astro.config.mjs` i18n.locales array
+       2. Add locale to `src/i18n/config.ts` supportedLocales
+       3. Create `src/i18n/locales/{locale}/` directory with translation JSON files
+       4. Add locale metadata to localeMetadata object in config.ts
+       5. In Directus, add language to `languages` collection
+       6. Add translations to content collections
+       7. Test with URL prefix (e.g., `/es/posts/slug`)
+       ```
+   - **directus.mdc**:
+     - Update Fetching Data section to include locale parameter:
+       ```typescript
+       // Fetch with translations
+       import { getPosts } from '@/lib/directus';
+       const posts = await getPosts(locale); // Pass locale for translations
+       ```
+     - Add note: "When fetching content, pass locale parameter for translations support"
+   - **project.mdc**:
+     - Update Tech Stack: Add "**i18n**: Astro built-in i18n routing with Directus translations support"
+     - Update Project Structure: Add `src/i18n/`, `src/i18n/config.ts`, `src/i18n/locales/`, `src/middleware.ts`, `src/lib/i18n.ts`
+     - Update Be Careful With: Add note about `astro.config.mjs` i18n configuration matching `src/i18n/config.ts`
+
 **Files to Create/Modify** (when implementing):
 - ⚙️ `astro.config.mjs` (add i18n config)
 - 📄 `src/i18n/config.ts` (new)

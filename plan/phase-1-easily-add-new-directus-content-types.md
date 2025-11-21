@@ -577,7 +577,52 @@ For advanced Directus features (M2M relations, translations), see:
 - [ ] Test adding new content type (follow docs/CONTENT_TYPES.md)
 - [ ] Test schema updates (add field, verify incremental update)
 - [ ] Create docs/CONTENT_TYPES.md with examples
-- [ ] Update README.md, PLAN.md, CLAUDE.md
+- [ ] Update README.md, PLAN.md, CLAUDE.md, `.cursor/rules/*.mdc`
+
+## Documentation Updates
+
+### README.md Updates
+- Add content types section explaining the registry system
+- Update project structure to include `scripts/content-type-schemas.ts` and `scripts/content-type-schemas.json`
+- Add workflow for adding new content types
+
+### CLAUDE.md Updates
+- Update **"Project Structure"** section:
+  - Add `scripts/content-type-schemas.ts` with description: "# TypeScript schema definitions for all content types"
+  - Add `scripts/content-type-schemas.json` with description: "# Generated JSON schema (committed to git)"
+  - Add `scripts/generate-content-schemas.js` with description: "# Schema generator (TypeScript → JSON)"
+- Update **"Common Tasks"** → **"Adding a new Directus collection"**:
+  - Change to: "Edit `scripts/content-type-schemas.ts` to add new content type definition, then run `yarn generate-schemas`"
+  - Add note: "Collections are automatically created by setup script from JSON schema"
+
+### Cursor Rules Updates (`.cursor/rules/*.mdc`)
+- **directus.mdc**:
+  - Add new subsection **"Content Type Registry:"**
+    ```
+    - All content types defined in scripts/content-type-schemas.ts (TypeScript)
+    - Run `yarn generate-schemas` to generate JSON schema
+    - Setup script automatically creates collections from JSON
+    - Use content-types.ts helpers for type-safe access
+    ```
+  - Update "Adding a new Directus collection" section:
+    - Change steps to: "1. Edit `scripts/content-type-schemas.ts` to add new content type, 2. Run `yarn generate-schemas`, 3. Collections created automatically on next setup"
+  - Add example:
+    ```typescript
+    // Import content type definitions
+    import { contentTypeSchemas } from '@/scripts/content-type-schemas';
+    import { getContentTypeConfig } from '@/lib/content-types';
+    ```
+- **project.mdc**:
+  - Update Project Structure: Add `scripts/content-type-schemas.ts` and `scripts/content-type-schemas.json`
+  - Update Key Commands: Add `yarn generate-schemas` - Generate JSON schema from TypeScript definitions
+  - Add to Common Patterns:
+    ```
+    **Adding a new content type:**
+    1. Edit scripts/content-type-schemas.ts (add new content type definition)
+    2. Run yarn generate-schemas to generate JSON
+    3. Commit both .ts and .json files
+    4. Collections created automatically on next Directus setup
+    ```
 
 ## Files to Create/Modify
 
@@ -594,6 +639,8 @@ For advanced Directus features (M2M relations, translations), see:
 - `PLAN.md` - Replace Phase 1 with this version
 - `README.md` - Add content types section
 - `CLAUDE.md` - Update project structure, common tasks
+- `.cursor/rules/directus.mdc` - Add content type registry patterns, update examples
+- `.cursor/rules/project.mdc` - Update project structure, add content type setup commands
 
 ## Technical Notes
 

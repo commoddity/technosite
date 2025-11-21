@@ -1,0 +1,54 @@
+---
+description: TypeScript, Astro patterns, and naming conventions
+globs:
+  - "src/**/*.ts"
+  - "src/**/*.astro"
+  - "tsconfig.json"
+  - "astro.config.mjs"
+alwaysApply: true
+---
+# @owner: @technosite-team
+# @status: active
+# @last_reviewed: 2025-01-27
+
+# Code Style & Conventions
+
+## TypeScript
+
+**Configuration:** See @tsconfig.json for strict mode settings.
+
+- Strict mode enabled (see @tsconfig.json)
+- ES modules (import/export)
+- Path alias: `@/*` maps to `src/*` (configured in @tsconfig.json)
+- Define interfaces for all Directus collections
+- Use `type` for unions, `interface` for object shapes
+
+**Example:** See @src/lib/directus.ts for proper TypeScript interface definitions.
+
+## Astro Patterns
+
+**Layout Reference:** See @src/layouts/BaseLayout.astro for complete layout example.
+
+- Use `.astro` files for components (NOT JSX)
+- Use `---` frontmatter for server-side TypeScript
+- Use `getStaticPaths()` for dynamic routes in SSG mode
+- Access params via `Astro.params`, props via `Astro.props`
+- Use `set:html` for rendering HTML content from Directus
+- Use `class:list` for conditional CSS classes
+
+**Configuration:** See @astro.config.mjs for Astro settings.
+
+## Naming Conventions
+
+- Files: kebab-case (`post-list.astro`)
+- Components: PascalCase exports if needed
+- Functions: camelCase
+- Constants: UPPER_SNAKE_CASE
+- CSS classes: kebab-case
+
+## Common Patterns
+
+**Adding a new page:**
+1. Create `src/pages/your-page.astro`
+2. Use BaseLayout for consistent structure (see @src/layouts/BaseLayout.astro)
+3. Fetch data in frontmatter if needed

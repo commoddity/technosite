@@ -335,6 +335,15 @@ sequenceDiagram
    - Add new **"Project Docs"** entry:
      - Add: "docs/CSS_ARCHITECTURE.md - CSS centralization strategy and best practices"
 
+9. **📋 Cursor Rules Updates** (`.cursor/rules/*.mdc`)
+   - **styling.mdc**: 
+     - Update CSS rules section to mention `theme.css` for variables
+     - Add: "Edit `src/styles/theme.css` for theme variables (colors, spacing, typography)"
+     - Add: "Edit `src/styles/global.css` for component styles using theme variables"
+     - Add: "Use CSS variables via `var(--color-*)`, `var(--spacing-*)`, `var(--font-*)` instead of hardcoded values"
+   - **code-style.mdc**:
+     - Add note in Common Patterns: "When modifying styles, use CSS variables from theme.css"
+
 **Files to Create/Modify** (when implementing):
 - 🎨 `src/styles/theme.css` (new - ALL theme variables centralized here)
 - 🎨 `src/styles/global.css` (refactor - ALL component styles using theme variables)

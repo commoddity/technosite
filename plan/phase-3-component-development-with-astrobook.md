@@ -282,6 +282,31 @@ sequenceDiagram
    - Update **"Project Docs"** section:
      - Add: "docs/COMPONENT_DEVELOPMENT.md - Component story development guide"
 
+9. **📋 Cursor Rules Updates** (`.cursor/rules/*.mdc`)
+   - **code-style.mdc**:
+     - Add new subsection **"Component Stories:"** under Astro Patterns:
+       ```
+       - Create `.stories.ts` files for components that need isolated testing
+       - Use Component Story Format v3 (compatible with Storybook)
+       - Export default config with component reference
+       - Export named story variants with `args` (component props)
+       - Use mock data that matches Directus data structure
+       - Access at http://localhost:4321/playground (dev mode only)
+       ```
+     - Add to Common Patterns:
+       ```
+       **Creating component stories:**
+       1. Create `src/components/ComponentName.stories.ts`
+       2. Import component and types
+       3. Export default config: `{ component: ComponentName }`
+       4. Export named story variants with `args` (component props)
+       5. Use mock data matching Directus structure
+       6. Access at http://localhost:4321/playground (dev mode only)
+       ```
+   - **project.mdc**:
+     - Update Tech Stack section: Add "**Component Development**: Astrobook for isolated component testing"
+     - Update Project Structure: Add `src/components/*.stories.ts` with description
+
 **Files to Create/Modify** (when implementing):
 - 📦 `package.json` (add astrobook dev dependency)
 - ⚙️ `astro.config.mjs` (add Astrobook integration)

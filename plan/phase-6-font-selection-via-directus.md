@@ -400,6 +400,29 @@ sequenceDiagram
    - Update **"Project Docs"** section:
      - Add: "docs/FONTS.md - Font configuration and loading best practices"
 
+10. **📋 Cursor Rules Updates** (`.cursor/rules/*.mdc`)
+   - **directus.mdc**:
+     - Under "Adding a new Directus collection", add note: "For singletons like `site_settings`, use `readSingleton()` instead of `readItems()`"
+     - Add to Fetching Data section:
+       ```typescript
+       // Fetch singleton (site settings)
+       import { getSiteSettings } from '@/lib/directus';
+       const settings = await getSiteSettings();
+       ```
+   - **styling.mdc**:
+     - Add note: "Fonts are configured via Directus `site_settings` singleton and loaded dynamically"
+     - Add: "Use CSS variables for font-family (defined in theme.css or loaded via fonts.ts)"
+   - **project.mdc**:
+     - Update Tech Stack: Add "**Fonts**: Dynamic font loading (Google Fonts, custom WOFF2, or system fonts)"
+     - Update Project Structure: Add `src/lib/fonts.ts`
+     - Add to Common Patterns:
+       ```
+       **Configuring fonts:**
+       1. In Directus, navigate to site_settings (singleton)
+       2. Set font_family, font_source, and related settings
+       3. Rebuild site to apply changes
+       ```
+
 **Files to Create/Modify** (when implementing):
 - 📄 `src/lib/fonts.ts` (new)
 - 📝 `src/lib/directus.ts` (add site_settings type if needed)

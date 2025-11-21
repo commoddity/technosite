@@ -1,0 +1,35 @@
+---
+description: CSS styling rules and conventions - CRITICAL centralized styling policy
+globs:
+  - "src/**/*.astro"
+  - "src/styles/**"
+alwaysApply: true
+---
+# @owner: @technosite-team
+# @status: active
+# @last_reviewed: 2025-01-27
+
+# CSS Styling Rules
+
+## CRITICAL RULES
+
+**Reference:** See @src/styles/global.css for all global styles.
+
+- **NO component-specific `<style>` blocks with hardcoded values**
+- **ALL styles go in `src/styles/global.css`**
+- Use CSS classes defined in global.css
+- Use semantic class names (`.sidebar`, `.button`, not `.blue-box`)
+
+**Why:** Centralizing all CSS in one file ensures consistency, makes theme changes easier, and prevents style conflicts. Component-specific styles break the centralized theme system.
+
+**Exception:** Layout-specific styles in @src/layouts/BaseLayout.astro are acceptable ONLY for layout structure (header-wrapper, main-content positioning). All visual styling must be in global.css.
+
+## Modifying styles
+
+1. Edit @src/styles/global.css ONLY
+2. Use semantic class names
+3. Test in both dev and build modes
+
+## NEVER Do These
+
+- **Use component-specific style blocks (all CSS goes in global.css)**

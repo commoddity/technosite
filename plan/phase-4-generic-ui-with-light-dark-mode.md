@@ -298,6 +298,25 @@ sequenceDiagram
    - Update **"Project Docs"** section:
      - Add: "docs/THEMING.md - Dark mode implementation and customization"
 
+13. **📋 Cursor Rules Updates** (`.cursor/rules/*.mdc`)
+   - **styling.mdc**:
+     - Add note: "Support both light and dark modes via `[data-theme="dark"]` selector"
+     - Add: "Test all UI changes in both light and dark modes"
+     - Add: "Use CSS variables for theme colors (defined in theme.css from Phase 2)"
+   - **code-style.mdc**:
+     - Add to Common Patterns:
+       ```
+       **Testing dark mode:**
+       1. Use ThemeToggle component to cycle through light/dark/auto
+       2. Verify all colors have proper contrast (WCAG AA)
+       3. Check system preference detection works (auto mode)
+       4. Ensure theme persists across page reloads
+       5. Verify no FOUC (flash of unstyled content) on load
+       ```
+   - **project.mdc**:
+     - Update Tech Stack: Add "**Theming**: Light/dark/auto modes with CSS variables"
+     - Update Project Structure: Add `src/lib/theme.ts` and `src/components/ThemeToggle.astro`
+
 **Files to Create/Modify** (when implementing):
 - 📄 `src/lib/theme.ts` (new)
 - 🎨 `src/styles/theme.css` (update - add dark mode variables to existing file from Phase 2)

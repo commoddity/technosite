@@ -1,0 +1,78 @@
+---
+description: Directus SDK integration patterns and data fetching conventions
+globs:
+  - "src/lib/directus.ts"
+  - "src/**/*directus*"
+  - "scripts/**/*directus*"
+alwaysApply: true
+---
+# @owner: @technosite-team
+# @status: active
+# @last_reviewed: 2025-01-27
+
+# Directus Integration
+
+**Reference Implementation:** See @src/lib/directus.ts for complete Directus integration patterns.
+
+## Directus SDK (v20+)
+
+- Use composable functions: `readItems()`, `readItem()`, `readSingleton()`
+- Always call with `.request()` method pattern
+- Use `fields` array: `['*', 'relation.id', 'relation.filename_disk']`
+- Use `filter` object: `{ status: { _eq: 'published' } }`
+- Use `sort` array: `['order', '-date_created']`
+- Handle 403/FORBIDDEN errors gracefully (return empty data, don't throw)
+- All helpers return empty arrays/null on error (no throwing)
+
+**Why:** The Directus SDK uses composable functions that must be called with `.request()`. Error handling returns empty data to prevent build failures when collections don't exist yet.
+
+**Example from @src/lib/directus.ts:**
+```typescript
+export async function getPosts(): Promise<Post[]> {
+    try {
+        const posts = await directus.request(
+            readItems('posts', {
+                sort: ['order'],
+                fields: ['*', 'header_image.id', 'header_image.filename_disk'],
+            })
+        );
+        return posts || [];
+    } catch (error: any) {
+        if (error?.extensions?.code === 'FORBIDDEN' || error?.status === 403) {
+            console.warn('Posts collection not found or not accessible.');
+            return [];
+        }
+        console.error('Error fetching posts:', error?.message || error);
+        return [];
+    }
+}
+```
+
+## Fetching Data
+
+```typescript
+import { getPosts, getPostBySlug } from '@/lib/directus';
+const posts = await getPosts();
+const post = await getPostBySlug(slug);
+```
+
+## Asset URLs
+
+- Use `getAssetUrl(fileId)` to generate correct asset paths
+- Dev: Returns full Directus URL for live preview
+- Build: Returns local path to downloaded assets
+
+## Error Handling
+
+- All Directus helpers return empty arrays/null on error (no throwing)
+- 403/FORBIDDEN errors are expected on fresh installs (return empty data)
+- Log errors but don't crash builds
+
+**Why:** Build-time static generation must not fail if Directus collections don't exist. Graceful degradation ensures the site builds successfully even with empty or missing collections.
+
+## Adding a new Directus collection
+
+1. Create collection in Directus CMS
+2. Add TypeScript interface to @src/lib/directus.ts
+3. Add collection to `DirectusSchema` interface
+4. Create helper functions for fetching (follow patterns in @src/lib/directus.ts)

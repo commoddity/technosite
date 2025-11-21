@@ -1,0 +1,67 @@
+---
+description: Task-driven development policy, repository etiquette, and development workflow
+globs:
+  - "docs/**"
+  - ".git/**"
+alwaysApply: true
+---
+# @owner: @technosite-team
+# @status: active
+# @last_reviewed: 2025-01-27
+
+# Workflow & Task Management
+
+## CRITICAL: Task-Driven Development Policy
+
+**NEVER make changes without an approved task:**
+- All code changes require an authorized task associated with an agreed-upon PBI
+- Task files are in `docs/delivery/<PBI-ID>/`
+- Confirm PBI/Task association before starting any work
+- If no task exists, discuss task creation/association first
+- Only one task should be InProgress unless User approves multiple
+- Commit format: `<task_id> <description>` (e.g., "1-7 Add pino logging...")
+- No task moves to Done without passing tests from its Test Plan
+
+**Status synchronization:**
+- Task status in index (`tasks.md`) MUST match individual task file
+- Log ALL status transitions in task's Status History section
+- Update both task file AND tasks.md index simultaneously
+
+**Reference:** See @CLAUDE.md for complete project policy details.
+
+## Development Workflow
+
+1. Confirm PBI/Task association before starting
+2. Make changes in appropriate files
+3. Test locally with `yarn dev`
+4. Build with `yarn build` to test static generation
+5. Commit with format: `<task_id> <description>`
+
+## Repository Etiquette
+
+**Branches:**
+- Main: `main`
+- Feature: `feature/<PBI-ID>-<task-id>-description`
+- Create branch when task moves to InProgress
+
+**Commits:**
+- Format: `<task_id> <description>`
+- Example: `1-7 Add pino logging to API endpoints`
+
+**Pull Requests:**
+- Title: `[<task_id>] <description>`
+- Link to task file in PR body
+
+## NEVER Do These
+
+- Skip task documentation or status updates
+- Make changes outside explicit task scope
+- Create files outside defined PBI/task/source structures without approval
+- Commit without running tests defined in task's Test Plan
+
+## Principles
+
+- **DRY**: Define information once, reference elsewhere (except titles in lists)
+- **Constants**: Values used >1 time MUST be named constants
+- **Scope adherence**: No gold plating; propose improvements as new tasks
+- **Testing**: No task moves to Done without passing tests from its Test Plan
