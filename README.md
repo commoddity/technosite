@@ -4,7 +4,7 @@
 
 <div align="center" style="max-width: 750px; margin: 2rem auto;">
 
-_The static grid hums with digital ghosts. This is your neural lace: a production template weaving **[Astro](https://astro.build)** for static site generation, **[Directus](https://directus.io)** for headless content management, and **[Postgres](https://www.postgresql.org)** for relational data persistence.
+_The static grid hums with digital ghosts. This is your neural lace: a production template weaving **[Astro](https://astro.build)** for static site generation, **[Directus](https://directus.io)** for headless content management, and **[Postgres](https://www.postgresql.org)** for relational data persistence._
 
 _**[Astro](https://astro.build)** compiles at build time—fetching data, rendering pages, spitting out pure HTML that loads before the user blinks. No JS runtime tax. No hydration lag. Just velocity. **[Directus](https://directus.io)** serves as your content oracle: clean admin UI, REST APIs returning JSON, TypeScript SDK that makes data retrieval feel like déjà vu. **[Postgres](https://www.postgresql.org)** holds everything in relational tables with ACID guaranteed—backups that actually work when the system crashes._
 
@@ -48,19 +48,25 @@ yarn setup
 ## 📊 Architecture Overview
 
 ```mermaid
-flowchart LR
-    A[👤 Developer] -->|yarn start| B[🐳 Docker Services]
-    B --> C[🗄️ PostgreSQL]
-    B --> D[🎨 Directus CMS]
-    B --> E[⚡ Astro Dev]
+flowchart TB
+    A[👤 Developer] -.->|yarn start| B[🐳 Docker Services]
+    B -.-> C[🗄️ PostgreSQL]
+    B -.-> D[🎨 Directus CMS]
+    B -.-> E[⚡ Astro Dev]
     
     A -->|Create content| D
-    D -->|Store| C
+    D <-->|Data| C
+    E <-->|Fetch content| D
+    E -.->|Generate| F[🌐 Static HTML]
+    F -.->|Deploy| G[🚀 Production]
     
-    E -->|Fetch at build| D
-    D -->|Query| C
-    E -->|Generate| F[🌐 Static HTML]
-    F -->|Deploy| G[🚀 Production]
+    style A fill:#e1f5ff
+    style B fill:#1d63ed,color:#fff
+    style C fill:#336791,color:#fff
+    style D fill:#6644ff,color:#fff
+    style E fill:#ff6b35,color:#fff
+    style F fill:#10b981,color:#fff
+    style G fill:#ec4899,color:#fff
 ```
 
 **How It Works:**
@@ -87,7 +93,7 @@ This template gives you a **complete, production-ready foundation** for building
 - ✅ **Production Ready**: Deployment configurations for both development and production
 
 **Current Features**:
-- 📝 Chapter-based content system (easily extensible)
+- 📝 Post-based content system (easily extensible)
 - 🔍 Built-in search with Pagefind
 - 📱 Responsive design with mobile-first approach
 - 🎨 Clean, minimal UI
@@ -117,6 +123,7 @@ This template gives you a **complete, production-ready foundation** for building
 technosite/
 ├── src/
 │   ├── pages/          # Astro pages (routes)
+│   │   └── posts/      # Post content type routes
 │   ├── components/     # Reusable UI components
 │   ├── layouts/        # Page layouts
 │   ├── lib/            # Utilities (Directus client, etc.)
@@ -164,9 +171,9 @@ See `package.json` for all available scripts.
 ### Add Content
 
 1. Login to Directus at http://localhost:8055
-2. Navigate to **Content → Chapters**
-3. Create your first chapter
-4. It appears automatically at `http://localhost:4321/chapters/[slug]`
+2. Navigate to **Content → Posts**
+3. Create your first post
+4. It appears automatically at `http://localhost:4321/posts/[slug]`
 
 ## 🚧 Roadmap
 

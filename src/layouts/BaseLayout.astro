@@ -1,7 +1,7 @@
 ---
 import Sidebar from "../components/Sidebar.astro";
 import TopRightActions from "../components/TopRightActions.astro";
-import { getChapters, type Chapter } from "../lib/directus";
+import { getPosts, type Post } from "../lib/directus";
 import "../styles/global.css";
 
 interface Props {
@@ -33,7 +33,7 @@ const DEFAULT_KEYWORDS =
     import.meta.env.PUBLIC_SITE_KEYWORDS ||
     "TODO: Replace with your site keywords, comma-separated";
 
-// Helper function to extract text from HTML (for chapter descriptions)
+// Helper function to extract text from HTML (for post descriptions)
 function extractTextFromHtml(html: string, maxLength: number = 300): string {
     if (!html) return "";
     // Remove HTML tags
@@ -82,7 +82,7 @@ const {
     publishedTime,
 } = Astro.props;
 
-const chapters = await getChapters();
+const posts = await getPosts();
 
 // Use long description for meta description (search engines), short for social
 // Meta description can be up to 300 chars, og:description should be ~160 chars for best display
@@ -91,11 +91,11 @@ const metaDescription =
         ? DEFAULT_LONG_DESCRIPTION
         : description;
 // Always use DEFAULT_DESCRIPTION for og:description (social media previews)
-// This ensures consistent branding across all pages, not chapter-specific content
+// This ensures consistent branding across all pages, not post-specific content
 const ogDescription = DEFAULT_DESCRIPTION;
 
 // Use the page title as-is (no site name suffix)
-// Homepage will use DEFAULT_SITE_NAME, chapter pages will use chapter title
+// Homepage will use DEFAULT_SITE_NAME, post pages will use post title
 const ogTitle = title;
 
 // Determine canonical URL - use Astro.site for production domain
@@ -112,9 +112,9 @@ const imageAlt =
         ? `${siteName} - ${DEFAULT_DESCRIPTION}`
         : `${title} - ${siteName}`;
 
-// Calculate chapter position if on chapter page
-const chapterPosition = currentSlug
-    ? chapters.findIndex((ch) => ch.slug === currentSlug) + 1
+// Calculate post position if on post page
+const postPosition = currentSlug
+    ? posts.findIndex((p) => p.slug === currentSlug) + 1
     : null;
 
 // Parse keywords into array for structured data
@@ -124,7 +124,7 @@ const keywordsArray = keywords.split(", ").map((k) => k.trim());
 const schemas: any[] = [];
 
 if (type === "article") {
-    // Enhanced Article schema for chapters
+    // Enhanced Article schema for posts
     const articleSchema: any = {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -142,8 +142,8 @@ if (type === "article") {
     };
 
     // Add position if available
-    if (chapterPosition) {
-        articleSchema.position = chapterPosition;
+    if (postPosition) {
+        articleSchema.position = postPosition;
     }
 
     // Add published time if available
@@ -160,7 +160,7 @@ if (type === "article") {
 
     schemas.push(articleSchema);
 
-    // BreadcrumbList schema for chapter pages
+    // BreadcrumbList schema for post pages
     schemas.push({
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -169,7 +169,7 @@ if (type === "article") {
                 "@type": "ListItem",
                 position: 1,
                 name: "Home",
-                item: siteUrl || canonicalUrl?.split("/chapters")[0] || "",
+                item: siteUrl || canonicalUrl?.split("/posts")[0] || "",
             },
             {
                 "@type": "ListItem",
@@ -212,7 +212,7 @@ if (type === "article") {
         },
         about: keywordsArray.slice(0, 10), // First 10 keywords as topics
         keywords: keywords,
-        numberOfPages: chapters.length,
+        numberOfPages: posts.length,
         inLanguage: "en-US",
         bookFormat: "Digital",
         image: absoluteImageUrl,
@@ -326,7 +326,7 @@ if (type === "article") {
         <script src="/_pagefind/pagefind-ui.js" type="text/javascript"></script>
     </head>
     <body>
-        <Sidebar chapters={chapters} currentSlug={currentSlug} />
+        <Sidebar posts={posts} currentSlug={currentSlug} />
         <div class="header-wrapper">
             <TopRightActions />
         </div>

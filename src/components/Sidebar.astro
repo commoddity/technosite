@@ -1,13 +1,13 @@
 ---
-import { type Chapter } from "../lib/directus";
+import { type Post } from "../lib/directus";
 import SearchInput from "./SearchInput.astro";
 
 interface Props {
-    chapters: Chapter[];
+    posts: Post[];
     currentSlug?: string;
 }
 
-const { chapters, currentSlug } = Astro.props;
+const { posts, currentSlug } = Astro.props;
 ---
 
 <button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle sidebar">
@@ -28,18 +28,18 @@ const { chapters, currentSlug } = Astro.props;
     <nav class="sidebar-nav">
         <SearchInput />
         <h2 class="sidebar-title">Table of Contents</h2>
-        <ul class="chapter-list">
+        <ul class="post-list">
             {
-                chapters.map((chapter) => (
+                posts.map((post) => (
                     <li
-                        data-chapter-slug={chapter.slug}
-                        class={currentSlug === chapter.slug ? "current" : ""}
+                        data-post-slug={post.slug}
+                        class={currentSlug === post.slug ? "current" : ""}
                     >
-                        <a href={`/chapters/${chapter.slug}`}>
-                            <span class="chapter-number">
-                                Chapter {chapter.order}
+                        <a href={`/posts/${post.slug}`}>
+                            <span class="post-number">
+                                Post {post.order}
                             </span>
-                            <span class="chapter-title">{chapter.title}</span>
+                            <span class="post-title">{post.title}</span>
                         </a>
                     </li>
                 ))
@@ -271,17 +271,17 @@ const { chapters, currentSlug } = Astro.props;
         color: #000000;
     }
 
-    .chapter-list {
+    .post-list {
         list-style: none;
         padding: 0;
         margin: 0;
     }
 
-    .chapter-list li {
+    .post-list li {
         margin: 0.5rem 0;
     }
 
-    .chapter-list a {
+    .post-list a {
         display: block;
         padding: 0.5rem;
         text-decoration: none;
@@ -292,12 +292,12 @@ const { chapters, currentSlug } = Astro.props;
         padding-right: 1rem;
     }
 
-    .chapter-list a:hover {
+    .post-list a:hover {
         background-color: #f0f0f0;
         border-left-color: #000000;
     }
 
-    .chapter-list li.current a {
+    .post-list li.current a {
         background-color: #f0f0f0;
         border: 1px solid #cccccc;
         border-left: 2px solid #000000;
@@ -306,18 +306,18 @@ const { chapters, currentSlug } = Astro.props;
         padding-right: 1rem;
     }
 
-    .chapter-list li.current a .chapter-number,
-    .chapter-list li.current a .chapter-title {
+    .post-list li.current a .post-number,
+    .post-list li.current a .post-title {
         font-weight: bold;
     }
 
-    .chapter-number {
+    .post-number {
         display: block;
         font-size: 0.85rem;
         margin-bottom: 0.25rem;
     }
 
-    .chapter-title {
+    .post-title {
         display: block;
         font-size: 0.95rem;
     }
@@ -446,12 +446,12 @@ const { chapters, currentSlug } = Astro.props;
         }
     });
 
-    // Close sidebar when clicking chapter links on mobile
+    // Close sidebar when clicking post links on mobile
     if (sidebar) {
         const links = sidebar.querySelectorAll("a");
         links.forEach((link) => {
             link.addEventListener("click", (e) => {
-                // On mobile, close the sidebar when clicking a chapter link
+                // On mobile, close the sidebar when clicking a post link
                 if (window.innerWidth < 768) {
                     sidebar.classList.remove("open");
                     localStorage.setItem("sidebar-open", "false");
@@ -463,17 +463,17 @@ const { chapters, currentSlug } = Astro.props;
         });
     }
 
-    // Update current chapter highlight on initial load and navigation
-    function updateCurrentChapter() {
+    // Update current post highlight on initial load and navigation
+    function updateCurrentPost() {
         const currentPath = window.location.pathname;
-        const chapterSlug =
-            currentPath.split("/chapters/")[1]?.split("/")[0] || null;
-        const listItems = sidebar?.querySelectorAll(".chapter-list li");
+        const postSlug =
+            currentPath.split("/posts/")[1]?.split("/")[0] || null;
+        const listItems = sidebar?.querySelectorAll(".post-list li");
 
         if (listItems) {
             listItems.forEach((li) => {
-                const slug = li.getAttribute("data-chapter-slug");
-                if (slug === chapterSlug) {
+                const slug = li.getAttribute("data-post-slug");
+                if (slug === postSlug) {
                     li.classList.add("current");
                 } else {
                     li.classList.remove("current");
@@ -482,50 +482,50 @@ const { chapters, currentSlug } = Astro.props;
         }
     }
 
-    // Update chapter highlight when URL changes (e.g., browser back/forward)
+    // Update post highlight when URL changes (e.g., browser back/forward)
     window.addEventListener("popstate", () => {
-        updateCurrentChapter();
+        updateCurrentPost();
         setTimeout(() => {
             if (sidebar && sidebar.classList.contains("open")) {
-                scrollCurrentChapterToCenter();
+                scrollCurrentPostToCenter();
             }
         }, 100);
     });
 
-    // Scroll current chapter to center of sidebar
-    function scrollCurrentChapterToCenter() {
+    // Scroll current post to center of sidebar
+    function scrollCurrentPostToCenter() {
         if (!sidebar) return;
 
-        const currentChapter = sidebar.querySelector(
-            ".chapter-list li.current",
+        const currentPost = sidebar.querySelector(
+            ".post-list li.current",
         );
-        if (!currentChapter) return;
+        if (!currentPost) return;
 
         const sidebarNav = sidebar.querySelector(".sidebar-nav");
         if (!sidebarNav) return;
 
-        // Calculate the position to center the current chapter
-        const chapterTop = (currentChapter as HTMLElement).offsetTop;
-        const chapterHeight = (currentChapter as HTMLElement).offsetHeight;
+        // Calculate the position to center the current post
+        const postTop = (currentPost as HTMLElement).offsetTop;
+        const postHeight = (currentPost as HTMLElement).offsetHeight;
         const sidebarHeight = sidebarNav.clientHeight;
 
-        // Center position: scroll to chapter position minus half the visible height, plus half the chapter height
+        // Center position: scroll to post position minus half the visible height, plus half the post height
         const scrollPosition =
-            chapterTop - sidebarHeight / 2 + chapterHeight / 2;
+            postTop - sidebarHeight / 2 + postHeight / 2;
 
         sidebarNav.scrollTop = scrollPosition;
     }
 
     // Update on initial load
-    updateCurrentChapter();
+    updateCurrentPost();
 
-    // Scroll to current chapter when sidebar opens
+    // Scroll to current post when sidebar opens
     if (sidebar && toggle) {
         toggle.addEventListener("click", () => {
             // Wait for sidebar to open (after transition)
             setTimeout(() => {
                 if (sidebar.classList.contains("open")) {
-                    scrollCurrentChapterToCenter();
+                    scrollCurrentPostToCenter();
                 }
             }, 50); // Small delay to ensure DOM is ready
         });
@@ -534,7 +534,7 @@ const { chapters, currentSlug } = Astro.props;
     // Also scroll on initial load if sidebar is open
     if (sidebar && sidebar.classList.contains("open")) {
         setTimeout(() => {
-            scrollCurrentChapterToCenter();
+            scrollCurrentPostToCenter();
         }, 100); // Delay to ensure layout is complete
     }
 </script>

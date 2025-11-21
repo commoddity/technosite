@@ -1,34 +1,34 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
-    getChapterBySlug,
-    getChapterSlugs,
-    getChapters,
+    getPostBySlug,
+    getPostSlugs,
+    getPosts,
     getAssetUrl,
-    type Chapter,
+    type Post,
 } from "../../lib/directus";
 
-// Generate static paths for all published chapters
+// Generate static paths for all published posts
 export async function getStaticPaths() {
-    const slugs = await getChapterSlugs();
+    const slugs = await getPostSlugs();
     return slugs.map((slug) => ({
         params: { slug },
     }));
 }
 
 const { slug } = Astro.params;
-const chapter = await getChapterBySlug(slug!);
+const post = await getPostBySlug(slug!);
 
-// Get all chapters for navigation
-const allChapters = await getChapters();
-const currentIndex = allChapters.findIndex((ch) => ch.slug === slug);
-const prevChapter = currentIndex > 0 ? allChapters[currentIndex - 1] : null;
-const nextChapter =
-    currentIndex < allChapters.length - 1
-        ? allChapters[currentIndex + 1]
+// Get all posts for navigation
+const allPosts = await getPosts();
+const currentIndex = allPosts.findIndex((p) => p.slug === slug);
+const prevPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
+const nextPost =
+    currentIndex < allPosts.length - 1
+        ? allPosts[currentIndex + 1]
         : null;
 
-if (!chapter) {
+if (!post) {
     return Astro.redirect("/");
 }
 
@@ -67,7 +67,7 @@ function processContentUrls(content: string): string {
     );
 }
 
-// Helper function to extract text from HTML (for chapter descriptions)
+// Helper function to extract text from HTML (for post descriptions)
 function extractTextFromHtml(html: string, maxLength: number = 300): string {
     if (!html) return "";
     // Remove HTML tags
@@ -80,48 +80,48 @@ function extractTextFromHtml(html: string, maxLength: number = 300): string {
     return text.substring(0, maxLength).replace(/\s+\S*$/, "") + "...";
 }
 
-// Generate chapter-specific metadata
-const chapterDescription = extractTextFromHtml(chapter.content, 300);
-const chapterImage = chapter.header_image
+// Generate post-specific metadata
+const postDescription = extractTextFromHtml(post.content, 300);
+const postImage = post.header_image
     ? (() => {
-          const fileId = getFileId(chapter.header_image);
+          const fileId = getFileId(post.header_image);
           return fileId ? getAssetUrl(fileId) : "/thumbnail.png";
       })()
     : "/thumbnail.png";
-const chapterUrl = typeof Astro.url !== "undefined" ? Astro.url.href : "";
+const postUrl = typeof Astro.url !== "undefined" ? Astro.url.href : "";
 ---
 
 <BaseLayout
-    title={chapter.title}
+    title={post.title}
     currentSlug={slug}
-    description={chapterDescription && chapterDescription.trim()
-        ? chapterDescription
+    description={postDescription && postDescription.trim()
+        ? postDescription
         : undefined}
-    image={chapterImage}
-    url={chapterUrl}
+    image={postImage}
+    url={postUrl}
     type="article"
-    publishedTime={chapter.date_created}
+    publishedTime={post.date_created}
 >
     <article>
         {
-            chapter.order > 1 && (
-                <nav class="chapter-nav-top">
-                    {prevChapter && (
+            post.order > 1 && (
+                <nav class="post-nav-top">
+                    {prevPost && (
                         <a
-                            href={`/chapters/${prevChapter.slug}`}
+                            href={`/posts/${prevPost.slug}`}
                             class="nav-link nav-link-prev"
                         >
                             <span class="nav-direction">Previous</span>
-                            <span class="nav-title">{prevChapter.title}</span>
+                            <span class="nav-title">{prevPost.title}</span>
                         </a>
                     )}
-                    {nextChapter && (
+                    {nextPost && (
                         <a
-                            href={`/chapters/${nextChapter.slug}`}
+                            href={`/posts/${nextPost.slug}`}
                             class="nav-link nav-link-next"
                         >
                             <span class="nav-direction">Next</span>
-                            <span class="nav-title">{nextChapter.title}</span>
+                            <span class="nav-title">{nextPost.title}</span>
                         </a>
                     )}
                 </nav>
@@ -129,49 +129,49 @@ const chapterUrl = typeof Astro.url !== "undefined" ? Astro.url.href : "";
         }
 
         {
-            chapter.header_image &&
+            post.header_image &&
                 (() => {
-                    const fileId = getFileId(chapter.header_image);
+                    const fileId = getFileId(post.header_image);
                     return fileId ? (
-                        <header class="chapter-header-banner">
+                        <header class="post-header-banner">
                             <img
                                 src={getAssetUrl(fileId)}
-                                alt={`Header for ${chapter.title}`}
+                                alt={`Header for ${post.title}`}
                             />
                         </header>
                     ) : null;
                 })()
         }
         {
-            !chapter.header_image && (
-                <header class="chapter-header-text">
-                    <h1>{chapter.title}</h1>
+            !post.header_image && (
+                <header class="post-header-text">
+                    <h1>{post.title}</h1>
                 </header>
             )
         }
 
-        <div set:html={processContentUrls(chapter.content)} />
+        <div set:html={processContentUrls(post.content)} />
 
-        <nav class="chapter-nav-bottom">
+        <nav class="post-nav-bottom">
             {
-                chapter.order > 1 && prevChapter && (
+                post.order > 1 && prevPost && (
                     <a
-                        href={`/chapters/${prevChapter.slug}`}
+                        href={`/posts/${prevPost.slug}`}
                         class="nav-link nav-link-prev"
                     >
                         <span class="nav-direction">Previous</span>
-                        <span class="nav-title">{prevChapter.title}</span>
+                        <span class="nav-title">{prevPost.title}</span>
                     </a>
                 )
             }
             {
-                nextChapter && (
+                nextPost && (
                     <a
-                        href={`/chapters/${nextChapter.slug}`}
+                        href={`/posts/${nextPost.slug}`}
                         class="nav-link nav-link-next"
                     >
                         <span class="nav-direction">Next</span>
-                        <span class="nav-title">{nextChapter.title}</span>
+                        <span class="nav-title">{nextPost.title}</span>
                     </a>
                 )
             }

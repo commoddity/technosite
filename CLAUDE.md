@@ -19,7 +19,7 @@ This file provides Claude Code with project-specific context for effective pair 
 technosite/
 ├── src/
 │   ├── pages/           # Astro pages (routes) - auto-routing based on file structure
-│   │   └── chapters/    # Chapter content type routes
+│   │   └── posts/        # Post content type routes
 │   ├── components/      # Reusable UI components (.astro files)
 │   ├── layouts/         # Page layouts (BaseLayout.astro is primary)
 │   ├── lib/             # Core utilities
@@ -89,7 +89,7 @@ technosite/
 - Use semantic class names (`.sidebar`, `.button`, not `.blue-box`)
 
 **Naming Conventions:**
-- Files: kebab-case (`chapter-list.astro`)
+- Files: kebab-case (`post-list.astro`)
 - Components: PascalCase exports if needed
 - Functions: camelCase
 - Constants: UPPER_SNAKE_CASE
@@ -98,17 +98,17 @@ technosite/
 ## Directus Integration
 
 **Current Collections:**
-- `chapters` - Main content type with fields: title, slug, content, order, header_image, status
+- `posts` - Main content type with fields: title, slug, content, order, header_image, status
 
 **Fetching Data:**
 ```typescript
-import { getChapters, getChapterBySlug } from '@/lib/directus';
+import { getPosts, getPostBySlug } from '@/lib/directus';
 
-// Fetch all chapters
-const chapters = await getChapters();
+// Fetch all posts
+const posts = await getPosts();
 
-// Fetch single chapter
-const chapter = await getChapterBySlug(slug);
+// Fetch single post
+const post = await getPostBySlug(slug);
 ```
 
 **Asset URLs:**
@@ -230,7 +230,7 @@ const chapter = await getChapterBySlug(slug);
 
 ## Implementation Phases (Reference PLAN.md)
 
-**Phase 1: Dynamic Content Types** - Transform hardcoded chapters into flexible content type system
+**Phase 1: Dynamic Content Types** - Transform hardcoded posts into flexible content type system
 **Phase 2: CSS Centralization** - Centralize ALL styles in theme.css + global.css
 **Phase 3: Dark Mode** - Light/dark/auto theme system with smooth transitions
 **Phase 4: i18n Support** - Multi-language sites with Directus translations

@@ -9,48 +9,48 @@ const __dirname = dirname(__filename);
 // TODO: Replace with your production site URL or use environment variable
 const SITE_URL = process.env.PUBLIC_SITE_URL || 'https://your-site.com';
 const DIST_DIR = join(__dirname, '../dist');
-const CHAPTERS_DIR = join(DIST_DIR, 'chapters');
+const POSTS_DIR = join(DIST_DIR, 'posts');
 const SITEMAP_FILE = 'sitemap.xml';
 
 /**
- * Extract chapter slugs from built HTML files
+ * Extract post slugs from built HTML files
  * Similar approach to generate-pdf.js
  */
-function extractChaptersFromBuiltSite() {
-    console.log('📖 Extracting chapter list from built HTML...');
+function extractPostsFromBuiltSite() {
+    console.log('📖 Extracting post list from built HTML...');
 
-    if (!existsSync(CHAPTERS_DIR)) {
-        throw new Error(`Chapters directory not found: ${CHAPTERS_DIR}`);
+    if (!existsSync(POSTS_DIR)) {
+        throw new Error(`Posts directory not found: ${POSTS_DIR}`);
     }
 
-    // Get all chapter directories
-    const chapterDirs = readdirSync(CHAPTERS_DIR, { withFileTypes: true })
+    // Get all post directories
+    const postDirs = readdirSync(POSTS_DIR, { withFileTypes: true })
         .filter(dirent => dirent.isDirectory())
         .map(dirent => dirent.name);
 
-    // Get modification times for each chapter
-    const chapters = chapterDirs.map(slug => {
-        const chapterPath = join(CHAPTERS_DIR, slug, 'index.html');
+    // Get modification times for each post
+    const posts = postDirs.map(slug => {
+        const postPath = join(POSTS_DIR, slug, 'index.html');
         let lastmod = new Date().toISOString();
 
-        if (existsSync(chapterPath)) {
-            const stats = statSync(chapterPath);
+        if (existsSync(postPath)) {
+            const stats = statSync(postPath);
             lastmod = stats.mtime.toISOString();
         }
 
         return { slug, lastmod };
     });
 
-    console.log(`✅ Found ${chapters.length} chapters`);
-    return chapters;
+    console.log(`✅ Found ${posts.length} posts`);
+    return posts;
 }
 
 async function generateSitemap() {
     try {
         console.log('🗺️  Generating sitemap.xml...');
 
-        // Extract chapters from built site (same approach as PDF script)
-        const chapters = extractChaptersFromBuiltSite();
+        // Extract posts from built site (same approach as PDF script)
+        const posts = extractPostsFromBuiltSite();
         const lastmod = new Date().toISOString();
 
         // Build sitemap XML
@@ -63,10 +63,10 @@ async function generateSitemap() {
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
-    ${chapters.map((chapter) => `
+    ${posts.map((post) => `
     <url>
-        <loc>${SITE_URL}/chapters/${chapter.slug}</loc>
-        <lastmod>${chapter.lastmod}</lastmod>
+        <loc>${SITE_URL}/posts/${post.slug}</loc>
+        <lastmod>${post.lastmod}</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>`).join('')}
@@ -78,8 +78,8 @@ async function generateSitemap() {
 
         console.log(`✅ Sitemap generated: ${outputPath}`);
         console.log(`   - Homepage: 1 URL`);
-        console.log(`   - Chapters: ${chapters.length} URLs`);
-        console.log(`   - Total: ${chapters.length + 1} URLs`);
+        console.log(`   - Posts: ${posts.length} URLs`);
+        console.log(`   - Total: ${posts.length + 1} URLs`);
     } catch (error) {
         console.error('❌ Error generating sitemap:', error);
         process.exit(1);

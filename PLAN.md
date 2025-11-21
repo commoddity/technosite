@@ -36,7 +36,7 @@ This document provides detailed, LLM-optimized implementation plans for extendin
 
 # Phase 1: Easily Add New Directus Content Types
 
-**Summary**: 🎯 This phase transforms the hardcoded "chapters" system into a flexible, extensible content type system. Instead of modifying core routing code every time you want to add a new content type (like blog posts, products, or events), you'll simply register it in a configuration file. The system automatically handles routing, data fetching, and navigation for any content type you define.
+**Summary**: 🎯 This phase transforms the hardcoded "posts" system into a flexible, extensible content type system. Instead of modifying core routing code every time you want to add a new content type (like blog posts, products, or events), you'll simply register it in a configuration file. The system automatically handles routing, data fetching, and navigation for any content type you define.
 
 **What You'll Build**: A content type registry that allows adding new Directus collections (like "blog-posts" or "products") without touching routing code. Each content type gets its own URL structure (`/blog/[slug]`, `/products/[slug]`) and appears in navigation automatically.
 
@@ -65,12 +65,12 @@ sequenceDiagram
 1. **📋 Content Type Registry System**
    - Create `src/lib/content-types.ts`:
      ```typescript
-     import { type Chapter } from './directus';
+     import { type Post } from './directus';
      
      export interface ContentTypeConfig<T = any> {
-       name: string; // e.g., "chapters", "blog-posts", "products"
+       name: string; // e.g., "posts", "blog-posts", "products"
        collection: string; // Directus collection name
-       routePrefix: string; // URL prefix, e.g., "/chapters", "/blog"
+       routePrefix: string; // URL prefix, e.g., "/posts", "/blog"
        displayName: string; // Human-readable name
        fields: {
          title: string; // Field name for title
@@ -85,10 +85,10 @@ sequenceDiagram
      
      export const contentTypes: ContentTypeConfig[] = [
        {
-         name: "chapters",
-         collection: "chapters",
-         routePrefix: "/chapters",
-         displayName: "Chapters",
+         name: "posts",
+         collection: "posts",
+         routePrefix: "/posts",
+         displayName: "Posts",
          fields: {
            title: "title",
            slug: "slug",
@@ -97,7 +97,7 @@ sequenceDiagram
            image: "header_image",
            dateCreated: "date_created"
          },
-         schema: {} as Chapter // Type assertion for type safety
+         schema: {} as Post // Type assertion for type safety
        }
        // Add more content types here
      ];
@@ -116,7 +116,7 @@ sequenceDiagram
      
      // Define your schema interface (extend as you add content types)
      interface DirectusSchema {
-       chapters: Chapter[];
+       posts: Post[];
        // Add more collections here as you define them
      }
      
@@ -325,10 +325,10 @@ sequenceDiagram
      - Use `set:html` to render HTML content from Directus (be aware of XSS if user-generated)
      - Return `Astro.redirect()` for 404s (Astro will generate proper redirects)
    - **LLM Implementation Notes**:
-     - Add helper functions `extractTextFromHtml()` and `getFileId()` (see `src/pages/chapters/[slug].astro` for reference)
+     - Add helper functions `extractTextFromHtml()` and `getFileId()` (see `src/pages/posts/[slug].astro` for reference)
      - Consider adding `status` filter: `{ status: { _eq: 'published' } }` to only show published items
      - Test with multiple content types to verify routing works correctly
-     - Ensure `routePrefix` in content type config doesn't have leading slash (e.g., `"chapters"` not `"/chapters"`)
+     - Ensure `routePrefix` in content type config doesn't have leading slash (e.g., `"posts"` not `"/posts"`)
 
 4. **🧭 Sidebar Navigation Updates**
    - **Context**: Sidebar needs to support multiple content types with collapsible sections
@@ -417,7 +417,7 @@ sequenceDiagram
 
 6. **📖 README.md Updates**
    - Update **"Current Features"** section:
-     - Move "Chapter-based content system" to mention it's now part of a flexible content type system
+     - Move "Post-based content system" to mention it's now part of a flexible content type system
      - Add: "🎯 Dynamic content types (add blog posts, products, etc. via configuration)"
    - Update **"Project Structure"** section:
      - Add `src/lib/content-types.ts` to the structure
@@ -442,8 +442,8 @@ sequenceDiagram
    - Update **"Project Structure"** section:
      - Add `src/lib/content-types.ts` to the structure with description: "# Content type registry for dynamic routing"
    - Update **"Directus Integration"** → **"Current Collections"** section:
-     - Change from single `chapters` collection to note about dynamic content types
-     - Add: "Content types registered in `src/lib/content-types.ts` (currently: chapters)"
+     - Change from single `posts` collection to note about dynamic content types
+     - Add: "Content types registered in `src/lib/content-types.ts` (currently: posts)"
    - Update **"Common Tasks"** section:
      - Add new task **"Adding a new content type:"**
        ```
@@ -458,7 +458,7 @@ sequenceDiagram
 
 **Files to Create/Modify** (when implementing):
 - 📄 `src/lib/content-types.ts` (new)
-- 📄 `src/pages/[content-type]/[slug].astro` (new, can coexist with `chapters/[slug].astro` during migration)
+- 📄 `src/pages/[content-type]/[slug].astro` (new, can coexist with `posts/[slug].astro` during migration)
 - 📝 `src/lib/directus.ts` (update with generic helpers using Directus SDK best practices)
 - 🎨 `src/components/Sidebar.astro` (update to support multiple types)
 - 📚 `docs/CONTENT_TYPES.md` (new)
@@ -1146,7 +1146,7 @@ sequenceDiagram
 
 **Summary**: 🌍 This phase adds full internationalization (i18n) support so your site can serve content in multiple languages. Users can switch between languages (English, Spanish, French, etc.), and both the UI text and content from Directus will be translated. The system detects the user's preferred language and stores their preference, while search engines get proper `hreflang` tags for SEO.
 
-**What You'll Build**: A complete i18n system where UI strings (buttons, labels) are translated via JSON files, content from Directus uses its built-in translations feature, and URLs can be prefixed with locale codes (`/en/chapters/...`, `/es/chapters/...`). The language switcher lets users change languages seamlessly.
+**What You'll Build**: A complete i18n system where UI strings (buttons, labels) are translated via JSON files, content from Directus uses its built-in translations feature, and URLs can be prefixed with locale codes (`/en/posts/...`, `/es/posts/...`). The language switcher lets users change languages seamlessly.
 
 **Sequence Diagram**:
 ```mermaid
@@ -1276,7 +1276,7 @@ sequenceDiagram
      ```json
      {
        "search": "Search...",
-       "searchPlaceholder": "Search chapters...",
+       "searchPlaceholder": "Search posts...",
        "download": "Download PDF",
        "tableOfContents": "Table of Contents",
        "loading": "Loading...",
@@ -1296,7 +1296,7 @@ sequenceDiagram
        "about": "About",
        "blog": "Blog",
        "contact": "Contact",
-       "chapters": "Chapters"
+       "posts": "Posts"
      }
      ```
    - **Create** `src/i18n/locales/en/meta.json`:
@@ -1352,19 +1352,19 @@ sequenceDiagram
      import type { SupportedLocale } from '../i18n/config';
      
      // Add translations interface to your schema
-     export interface ChapterTranslation {
+     export interface PostTranslation {
        id: number;
-       chapters_id: number;
+       posts_id: number;
        languages_code: string;  // e.g., "en", "es", "fr"
        title?: string;
        content?: string;
        slug?: string;
      }
      
-     export interface Chapter {
+     export interface Post {
        id: number;
        // ... base fields ...
-       translations?: ChapterTranslation[];  // Relational field
+       translations?: PostTranslation[];  // Relational field
      }
      
      // Generic helper for fetching translated content
@@ -1425,10 +1425,10 @@ sequenceDiagram
        }
      }
      
-     // Specific helper for chapters (example)
-     export async function getChapters(locale?: SupportedLocale): Promise<Chapter[]> {
-       return getContentItemsWithTranslations<Chapter>(
-         'chapters',
+     // Specific helper for posts (example)
+     export async function getPosts(locale?: SupportedLocale): Promise<Post[]> {
+       return getContentItemsWithTranslations<Post>(
+         'posts',
          locale || 'en',
          {
            sort: ['order'],
@@ -1445,7 +1445,7 @@ sequenceDiagram
      - Fallback to base language if translation not found
      - Don't include `translations` array in final output (cleaner API)
    - **LLM Implementation Notes**:
-     - Update `getStaticPaths()` to generate paths for each locale: `/en/chapters/slug`, `/es/chapters/slug`
+     - Update `getStaticPaths()` to generate paths for each locale: `/en/posts/slug`, `/es/posts/slug`
      - Add locale parameter to all content fetching functions
      - Test with missing translations to verify fallback works
      - Consider caching translated content at build time (Astro automatically does this)
@@ -1518,7 +1518,7 @@ sequenceDiagram
    - **LLM Implementation Notes**:
      - Prefer using `Astro.currentLocale` over manual parsing (more reliable)
      - Access locale in components: `const locale = Astro.locals.locale;`
-     - Test with different URL structures: `/`, `/es/`, `/chapters/slug`, `/es/chapters/slug`
+     - Test with different URL structures: `/`, `/es/`, `/posts/slug`, `/es/posts/slug`
      - Add TypeScript declaration for `Locals` interface (enables autocomplete)
 
 5. **🎨 Component Updates with i18n**
@@ -1708,7 +1708,7 @@ sequenceDiagram
      See [docs/I18N.md](./docs/I18N.md) for setup and usage.
      ```
    - Update **"Key Commands"** table:
-     - Add note about locale prefixes in URLs (e.g., `/es/chapters/...`)
+     - Add note about locale prefixes in URLs (e.g., `/es/posts/...`)
    - Update **"Roadmap"** section:
      - Move Phase 4 from "Planned Features" to "Current Features"
      - Remove Phase 4 from roadmap list
@@ -1738,8 +1738,8 @@ sequenceDiagram
      - Under **"Fetching Data"**, add note about locale parameter:
        ```typescript
        // Fetch with translations
-       import { getChapters } from '@/lib/directus';
-       const chapters = await getChapters(locale); // Pass locale for translations
+       import { getPosts } from '@/lib/directus';
+       const posts = await getPosts(locale); // Pass locale for translations
        ```
    - Add new entry to **"Common Tasks"** section:
      ```
@@ -1750,7 +1750,7 @@ sequenceDiagram
      4. Add locale metadata to localeMetadata object in config.ts
      5. In Directus, add language to `languages` collection
      6. Add translations to content collections
-     7. Test with URL prefix (e.g., `/es/chapters/slug`)
+     7. Test with URL prefix (e.g., `/es/posts/slug`)
      ```
    - Update **"Project Docs"** section:
      - Add: "docs/I18N.md - Multi-language setup and translation workflow"
@@ -1845,7 +1845,7 @@ sequenceDiagram
      
      // Update DirectusSchema in directus.ts
      interface DirectusSchema {
-       chapters: Chapter[];
+       posts: Post[];
        site_settings: SiteSettings;  // Singleton
      }
      ```

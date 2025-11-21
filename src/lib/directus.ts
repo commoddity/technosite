@@ -1,7 +1,7 @@
 import { createDirectus, rest, readItems, readItem } from '@directus/sdk';
 
-// Chapter collection schema
-export interface Chapter {
+// Post collection schema
+export interface Post {
     id: number;
     status?: 'published' | 'draft' | 'archived';
     sort: number | null;
@@ -12,12 +12,12 @@ export interface Chapter {
     content: string;
     order: number;
     header_image?: string | { id: string; filename_disk?: string } | null;
-    translations?: ChapterTranslation[];
+    translations?: PostTranslation[];
 }
 
-export interface ChapterTranslation {
+export interface PostTranslation {
     id: number;
-    chapters_id: number;
+    posts_id: number;
     languages_code: string;
     title: string;
     slug: string;
@@ -25,69 +25,69 @@ export interface ChapterTranslation {
 }
 
 interface DirectusSchema {
-    chapters: Chapter[];
+    posts: Post[];
 }
 
 const DIRECTUS_URL = import.meta.env.PUBLIC_DIRECTUS_URL || 'http://localhost:8055';
 const directus = createDirectus<DirectusSchema>(DIRECTUS_URL).with(rest());
 
 /**
- * Fetch all chapters, sorted by order
+ * Fetch all posts, sorted by order
  * Returns empty array if collection doesn't exist or has no items
  */
-export async function getChapters(): Promise<Chapter[]> {
+export async function getPosts(): Promise<Post[]> {
     try {
-        const chapters = await directus.request(
-            readItems('chapters', {
+        const posts = await directus.request(
+            readItems('posts', {
                 sort: ['order'],
                 fields: ['*', 'header_image.id', 'header_image.filename_disk'],
             })
         );
-        return chapters || [];
+        return posts || [];
     } catch (error: any) {
         // If collection doesn't exist yet, that's okay - return empty array
         if (error?.extensions?.code === 'FORBIDDEN' || error?.status === 403) {
-            console.warn('Chapters collection not found or not accessible. This is normal for a fresh installation.');
+            console.warn('Posts collection not found or not accessible. This is normal for a fresh installation.');
             return [];
         }
         // Log other errors but don't crash
-        console.error('Error fetching chapters:', error?.message || error);
+        console.error('Error fetching posts:', error?.message || error);
         return [];
     }
 }
 
 /**
- * Fetch a single chapter by slug
+ * Fetch a single post by slug
  */
-export async function getChapterBySlug(slug: string): Promise<Chapter | null> {
+export async function getPostBySlug(slug: string): Promise<Post | null> {
     try {
-        const chapters = await directus.request(
-            readItems('chapters', {
+        const posts = await directus.request(
+            readItems('posts', {
                 filter: { slug: { _eq: slug } },
                 limit: 1,
                 fields: ['*', 'header_image.id', 'header_image.filename_disk'],
             })
         );
-        return chapters[0] || null;
+        return posts[0] || null;
     } catch (error) {
-        console.error(`Error fetching chapter with slug ${slug}:`, error);
+        console.error(`Error fetching post with slug ${slug}:`, error);
         return null;
     }
 }
 
 /**
- * Fetch a single chapter by ID
+ * Fetch a single post by ID
  */
-export async function getChapterById(id: number): Promise<Chapter | null> {
+export async function getPostById(id: number): Promise<Post | null> {
     try {
-        const chapter = await directus.request(
-            readItem('chapters', id, {
+        const post = await directus.request(
+            readItem('posts', id, {
                 fields: ['*'],
             })
         );
-        return chapter;
+        return post;
     } catch (error) {
-        console.error(`Error fetching chapter with id ${id}:`, error);
+        console.error(`Error fetching post with id ${id}:`, error);
         return null;
     }
 }
@@ -113,18 +113,18 @@ export function getAssetUrl(fileId: string): string {
 }
 
 /**
- * Get all chapter slugs for static path generation
+ * Get all post slugs for static path generation
  */
-export async function getChapterSlugs(): Promise<string[]> {
+export async function getPostSlugs(): Promise<string[]> {
     try {
-        const chapters = await directus.request(
-            readItems('chapters', {
+        const posts = await directus.request(
+            readItems('posts', {
                 fields: ['slug'],
             })
         );
-        return chapters.map((chapter) => chapter.slug);
+        return posts.map((post) => post.slug);
     } catch (error) {
-        console.error('Error fetching chapter slugs:', error);
+        console.error('Error fetching post slugs:', error);
         return [];
     }
 }

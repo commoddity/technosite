@@ -441,32 +441,32 @@ th {
     font-weight: bold;
 }
 
-/* Chapter header banner image */
-.chapter-header-banner {
+/* Post header banner image */
+.post-header-banner {
     margin: 2em 0;
     text-align: center;
 }
 
-.chapter-header-banner img {
+.post-header-banner img {
     max-width: 100%;
     height: auto;
     display: block;
     margin: 0 auto;
 }
 
-/* Chapter header text (when no banner image) */
-.chapter-header-text {
+/* Post header text (when no banner image) */
+.post-header-text {
     text-align: center;
     margin: 2em 0;
 }
 
-.chapter-header-text h1 {
+.post-header-text h1 {
     margin-top: 0;
 }
 
-/* Chapter navigation */
-.chapter-nav-top,
-.chapter-nav-bottom {
+/* Post navigation */
+.post-nav-top,
+.post-nav-bottom {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -496,8 +496,8 @@ th {
 }
 
 /* When there's only a next button (no previous), keep it on the right */
-.chapter-nav-top:has(.nav-link-next):not(:has(.nav-link-prev)),
-.chapter-nav-bottom:has(.nav-link-next):not(:has(.nav-link-prev)) {
+.post-nav-top:has(.nav-link-next):not(:has(.nav-link-prev)),
+.post-nav-bottom:has(.nav-link-next):not(:has(.nav-link-prev)) {
     justify-content: flex-end;
 }
 
@@ -537,15 +537,15 @@ th {
 /* Mobile navigation optimizations */
 @media (max-width: 768px) {
 
-    .chapter-nav-top,
-    .chapter-nav-bottom {
+    .post-nav-top,
+    .post-nav-bottom {
         flex-direction: row;
         align-items: flex-start;
         gap: 0.75rem;
         margin: 1.5em 0;
     }
 
-    .chapter-nav-top {
+    .post-nav-top {
         margin-top: 2em;
     }
 
@@ -597,7 +597,7 @@ th {
 
 /* Responsive: stack images above/below header on small screens */
 @media (max-width: 768px) {
-    .chapter-header {
+    .post-header {
         flex-direction: column;
     }
 
