@@ -3,13 +3,13 @@ services:
   # Astro Dev Server
   # ========================================
   # Purpose: Runs Astro development server with hot reloading
-  # Version: Node.js 25.2.1-alpine (latest v25, confirmed by user)
+  # Version: Node.js 25-alpine (latest v25)
   # Hot Reloading: Enabled via bind mount + Astro's file watcher
   #   - Source code mounted from host (.:/app)
   #   - File changes on host trigger automatic rebuilds in container
   #   - Browser receives updates via WebSocket connection
   astro:
-    image: node:25.2.1-alpine
+    image: node:25-alpine
     container_name: astro
     working_dir: /app
     

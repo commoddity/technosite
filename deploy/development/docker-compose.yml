@@ -8,7 +8,7 @@ services:
   #   2. Flow sends POST request to this webhook service
   #   3. Webhook service verifies signature and runs yarn build
   #   4. Built static site is served by nginx
-  # Version: Node.js 24-alpine (consider updating to 25.2.1-alpine for consistency)
+  # Version: Node.js 25-alpine (latest v25)
   webhook-rebuild:
     image: node:25-alpine
     container_name: webhook-rebuild-dev

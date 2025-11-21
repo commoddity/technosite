@@ -112,16 +112,16 @@ This template gives you a **complete, production-ready foundation** for building
 
 ## 📦 Tech Stack & Versions
 
-| Technology                                            | Version               | Purpose                     |
-| ----------------------------------------------------- | --------------------- | --------------------------- |
-| [Astro](https://astro.build)                          | `^5.16.0`             | Static site generator       |
-| [Directus](https://directus.io)                       | `11.13.3`             | Headless CMS                |
-| [@directus/sdk](https://docs.directus.io/guides/sdk/) | `^20.2.0`             | TypeScript SDK for Directus |
-| Node.js                                               | `25.2.1` (via Docker) | JavaScript runtime          |
-| PostgreSQL                                            | `18-alpine`           | Database                    |
-| [Pagefind](https://pagefind.app)                      | `^1.4.0`              | Client-side search          |
-| TypeScript                                            | `^5.9.3`              | Type safety                 |
-| Yarn                                                  | `4.11.0`              | Package manager             |
+| Technology                                            | Version                  | Purpose                     |
+| ----------------------------------------------------- | ------------------------ | --------------------------- |
+| [Astro](https://astro.build)                          | `^5.16.0`                | Static site generator       |
+| [Directus](https://directus.io)                       | `11.13.3`                | Headless CMS                |
+| [@directus/sdk](https://docs.directus.io/guides/sdk/) | `^20.2.0`                | TypeScript SDK for Directus |
+| Node.js                                               | `25-alpine` (via Docker) | JavaScript runtime          |
+| PostgreSQL                                            | `18-alpine`              | Database                    |
+| [Pagefind](https://pagefind.app)                      | `^1.4.0`                 | Client-side search          |
+| TypeScript                                            | `^5.9.3`                 | Type safety                 |
+| Yarn                                                  | `4.11.0`                 | Package manager             |
 
 ## 📁 Project Structure
 
