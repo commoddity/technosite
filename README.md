@@ -63,7 +63,7 @@ flowchart TB
     E -.->|Generate| F[🌐 Static HTML]
     F -.->|Deploy| G[🚀 Production]
     
-    style A fill:#2563eb,color:#fff
+    style A fill:#e1f5ff
     style B fill:#1d63ed,color:#fff
     style C fill:#336791,color:#fff
     style D fill:#6644ff,color:#fff
@@ -155,7 +155,7 @@ See `package.json` for all available scripts.
 
 ## 📚 Documentation
 
-- **[PLAN.md](./PLAN.md)** - Detailed implementation plan for future features (content types, CSS centralization, component development, i18n, dark mode, fonts, etc.)
+- **[Implementation Phases](./plan/)** - Detailed implementation plans for extending functionality (see Roadmap section above)
 - **[deploy/README.md](./deploy/README.md)** - Deployment guide for development and production
 - **[public/README.md](./public/README.md)** - Guide for replacing placeholder assets
 
@@ -192,16 +192,48 @@ See `package.json` for all available scripts.
   - Dependencies update automatically on container startup when `package.json` changes
 - **No Manual Steps**: The dev server runs automatically - you don't need to run `yarn dev` manually
 
-## 🚧 Roadmap
+## 🚧 Implementation Plan
 
-See **[PLAN.md](./PLAN.md)** for detailed implementation plans:
+This template includes detailed, LLM-optimized implementation plans for extending functionality. Each phase is designed to be implemented sequentially, building on the previous phase's foundation.
 
-- **Phase 1**: Dynamic content types system
-- **Phase 2**: CSS centralization
-- **Phase 3**: Component development with Astrobook
-- **Phase 4**: Dark mode + generic UI
-- **Phase 5**: Comprehensive i18n support
-- **Phase 6**: Font selection via Directus
+### 📋 Implementation Guidelines
+
+**For LLM-Assisted Implementation:**
+- Each phase is self-contained with complete code examples
+- Technical context links to official documentation
+- "LLM Implementation Notes" sections provide specific testing/validation steps
+- Code examples include comments explaining Astro/Directus patterns
+- Error handling patterns included for graceful degradation
+
+**Phase Dependencies:**
+- Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 (implement in order)
+- Each phase includes "README.md Updates" section for documentation maintenance
+
+**Testing Strategy:**
+- Test with empty/missing Directus collections (verify graceful fallbacks)
+- Test with different content types/locales (verify dynamic routing)
+- Run Lighthouse audits after each phase (verify performance)
+- Check browser console for errors/warnings
+
+### 📑 Implementation Phases
+
+- **[Phase 1: Easily Add New Directus Content Types](./plan/phase-1-easily-add-new-directus-content-types.md)**  
+  Transform hardcoded content system into flexible registry with automatic Directus setup
+  
+- **[Phase 2: CSS Centralization](./plan/phase-2-css-centralization.md)**  
+  Centralize all styling into `theme.css` (variables) and `global.css` (component styles)
+  
+- **[Phase 3: Component Development with Astrobook](./plan/phase-3-component-development-with-astrobook.md)**  
+  Isolated component development and testing playground
+  
+- **[Phase 4: Generic UI with Light/Dark Mode](./plan/phase-4-generic-ui-with-light-dark-mode.md)**  
+  Complete dark mode system with system preference detection
+  
+- **[Phase 5: Comprehensive i18n Support](./plan/phase-5-comprehensive-i18n-support.md)**  
+  Full internationalization with Astro's built-in i18n routing
+  
+- **[Phase 6: Font Selection via Directus](./plan/phase-6-font-selection-via-directus.md)**  
+  Dynamic font loading (Google Fonts, custom fonts, or system fonts)
 
 ## 🤝 Contributing
 
@@ -213,4 +245,4 @@ This is a template repository. Fork it, customize it, and make it your own!
 
 ---
 
-**Need help?** Check [PLAN.md](./PLAN.md) for detailed feature implementation guides or open an issue.
+**Need help?** Check the [Implementation Phases](./plan/) for detailed feature implementation guides or open an issue.
