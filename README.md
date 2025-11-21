@@ -101,8 +101,10 @@ This template gives you a **complete, production-ready foundation** for building
 
 **Planned Features** (see [PLAN.md](./PLAN.md)):
 - 🎯 Dynamic content types (add blog posts, products, etc. without code changes)
-- 🌍 Full i18n support (multi-language sites)
+- 🎨 CSS centralization (single source of truth for all styling)
+- 📚 Component development playground with Astrobook
 - 🌙 Dark mode with system preference detection
+- 🌍 Full i18n support (multi-language sites)
 - 🔤 Font selection via Directus CMS
 
 ## 📦 Tech Stack & Versions
@@ -149,7 +151,7 @@ See `package.json` for all available scripts.
 
 ## 📚 Documentation
 
-- **[PLAN.md](./PLAN.md)** - Detailed implementation plan for future features (i18n, dark mode, content types, etc.)
+- **[PLAN.md](./PLAN.md)** - Detailed implementation plan for future features (content types, CSS centralization, component development, i18n, dark mode, fonts, etc.)
 - **[deploy/README.md](./deploy/README.md)** - Deployment guide for development and production
 - **[public/README.md](./public/README.md)** - Guide for replacing placeholder assets
 
@@ -180,9 +182,11 @@ See `package.json` for all available scripts.
 See **[PLAN.md](./PLAN.md)** for detailed implementation plans:
 
 - **Phase 1**: Dynamic content types system
-- **Phase 2**: Comprehensive i18n support
-- **Phase 3 + 4**: Dark mode + generic UI
-- **Phase 5**: Font selection via Directus
+- **Phase 2**: CSS centralization
+- **Phase 3**: Component development with Astrobook
+- **Phase 4**: Dark mode + generic UI
+- **Phase 5**: Comprehensive i18n support
+- **Phase 6**: Font selection via Directus
 
 ## 🤝 Contributing
 
