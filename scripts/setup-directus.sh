@@ -34,7 +34,7 @@ elif [ -z "$ADMIN_PASSWORD" ]; then
   exit 1
 fi
 
-echo "🚀 Setting up Directus posts collection..."
+echo "🚀 Setting up Directus collections..."
 echo "📍 Directus URL: ${DIRECTUS_URL}"
 echo "📧 Admin Email: ${ADMIN_EMAIL}"
 echo ""
@@ -80,213 +80,149 @@ fi
 echo "✅ Logged in successfully"
 echo ""
 
-# Create posts collection
-echo "📦 Creating posts collection..."
-curl -s -X POST "${DIRECTUS_URL}/collections" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "collection": "posts",
-    "meta": {
-      "icon": "book",
-      "note": "Post content for the site",
-      "display_template": "{{title}}",
-      "hidden": false,
-      "singleton": false,
-      "translations": [{"language": "en-US", "translation": "Posts"}]
-    },
-    "schema": {
-      "name": "posts"
-    }
-  }' > /dev/null
-
-echo "✅ Created posts collection"
-
-# Create fields
-echo ""
-echo "📋 Creating fields..."
-
-# Title field
-curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "field": "title",
-    "type": "string",
-    "meta": {
-      "interface": "input",
-      "required": true,
-      "translations": [{"language": "en-US", "translation": "Title"}]
-    },
-    "schema": {
-      "is_nullable": false
-    }
-  }' > /dev/null
-
-echo "✅ Created title field"
-
-# Slug field
-curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "field": "slug",
-    "type": "string",
-    "meta": {
-      "interface": "input",
-      "required": true,
-      "note": "URL-friendly identifier",
-      "translations": [{"language": "en-US", "translation": "Slug"}]
-    },
-    "schema": {
-      "is_nullable": false,
-      "is_unique": true
-    }
-  }' > /dev/null
-
-echo "✅ Created slug field"
-
-# Content field - WYSIWYG editor
-curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "field": "content",
-    "type": "text",
-    "meta": {
-      "interface": "input-rich-text-html",
-      "options": {
-        "toolbar": ["bold", "italic", "underline", "strikethrough", "h2", "h3", "h4", "h5", "h6", "bulletList", "orderedList", "blockquote", "code", "codeBlock", "link", "image", "horizontalRule"],
-        "bubble": ["bold", "italic", "underline"]
-      },
-      "required": true,
-      "translations": [{"language": "en-US", "translation": "Content"}]
-    }
-  }' > /dev/null
-
-echo "✅ Created content field"
-
-# Optional header image field - single image for banner/header
-curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "field": "header_image",
-    "type": "uuid",
-    "meta": {
-      "interface": "file-image",
-      "required": false,
-      "note": "Optional banner image displayed at top of post",
-      "special": ["file"],
-      "translations": [{"language": "en-US", "translation": "Header Image"}]
-    },
-    "schema": {
-      "foreign_key_table": "directus_files",
-      "foreign_key_column": "id"
-    }
-  }' > /dev/null
-
-echo "✅ Created header_image field"
-
-# Create relationship for header_image
-curl -s -X POST "${DIRECTUS_URL}/relations" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "collection": "posts",
-    "field": "header_image",
-    "related_collection": "directus_files",
-    "schema": {
-      "on_delete": "SET NULL"
-    }
-  }' > /dev/null 2>&1
-
-echo "✅ Created header_image relationship"
-
-# Order field
-curl -s -X POST "${DIRECTUS_URL}/fields/posts" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "field": "order",
-    "type": "integer",
-    "meta": {
-      "interface": "input",
-      "required": true,
-      "note": "Display order for posts",
-      "translations": [{"language": "en-US", "translation": "Order"}]
-    },
-    "schema": {
-      "is_nullable": false,
-      "default_value": 0
-    }
-  }' > /dev/null
-
-echo "✅ Created order field"
-
-# Setup public permissions
-echo ""
-echo "🔓 Configuring public permissions..."
-
-# Get or create a public access policy
-PUBLIC_POLICY_ID=$(curl -s "${DIRECTUS_URL}/policies?filter[name][_eq]=Public" -H "Authorization: Bearer ${TOKEN}" | jq -r '.data[0].id // empty')
-
-if [ -z "$PUBLIC_POLICY_ID" ]; then
-  echo "   Creating public policy..."
-  PUBLIC_POLICY_ID=$(curl -s -X POST "${DIRECTUS_URL}/policies" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    -H "Content-Type: application/json" \
-    -d '{
-      "name": "Public",
-      "icon": "public",
-      "description": "Public access policy",
-      "admin_access": false,
-      "app_access": false
-    }' | jq -r '.data.id')
-  echo "✅ Created public policy (ID: $PUBLIC_POLICY_ID)"
-else
-  echo "✅ Using existing public policy (ID: $PUBLIC_POLICY_ID)"
+# Read content types from JSON schema
+SCHEMA_FILE="directus/schemas/content-types.json"
+if [ ! -f "$SCHEMA_FILE" ]; then
+  echo "❌ Schema file not found: $SCHEMA_FILE"
+  exit 1
 fi
 
-# Posts collection - read access (including header_image)
-curl -s -X POST "${DIRECTUS_URL}/permissions" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d "{
-    \"policy\": \"$PUBLIC_POLICY_ID\",
-    \"collection\": \"posts\",
-    \"action\": \"read\",
-    \"permissions\": {},
-    \"fields\": [\"*\", \"header_image.*\"]
-  }" > /dev/null
+# Function to create collection from JSON
+create_collection_from_schema() {
+  local collection_name="$1"
+  local schema_json="$2"
+  
+  echo "📦 Creating $collection_name collection..."
+  
+  # Extract collection metadata
+  local collection_meta=$(echo "$schema_json" | jq '.directusSchema.collection')
+  
+  curl -s -X POST "${DIRECTUS_URL}/collections" \
+    -H "Authorization: Bearer ${TOKEN}" \
+    -H "Content-Type: application/json" \
+    -d "$collection_meta" > /dev/null 2>&1 || true
+  
+  echo "✅ Created $collection_name collection"
+  
+  # Create fields
+  echo "📋 Creating fields for $collection_name..."
+  local fields=$(echo "$schema_json" | jq -c '.directusSchema.fields[]')
+  
+  while IFS= read -r field_def; do
+    local field_name=$(echo "$field_def" | jq -r '.field')
+    
+    # Skip system fields (id, status, sort, date_created, date_updated) - Directus creates these automatically
+    case "$field_name" in
+      id|status|sort|date_created|date_updated)
+        # These are system fields handled by Directus
+        continue
+        ;;
+    esac
+    
+    curl -s -X POST "${DIRECTUS_URL}/fields/${collection_name}" \
+      -H "Authorization: Bearer ${TOKEN}" \
+      -H "Content-Type: application/json" \
+      -d "$field_def" > /dev/null 2>&1 || true
+    
+    echo "✅ Created $field_name field"
+    
+    # If field has a relation, create it
+    local relation=$(echo "$field_def" | jq '.relation // empty')
+    if [ -n "$relation" ]; then
+      curl -s -X POST "${DIRECTUS_URL}/relations" \
+        -H "Authorization: Bearer ${TOKEN}" \
+        -H "Content-Type: application/json" \
+        -d "$relation" > /dev/null 2>&1 || true
+      
+      echo "✅ Created $field_name relationship"
+    fi
+  done <<< "$fields"
+}
 
-echo "✅ Configured posts read permissions"
+# Setup public permissions for all collections
+setup_public_permissions() {
+  echo ""
+  echo "🔓 Configuring public permissions..."
+  
+  # Get or create a public access policy
+  PUBLIC_POLICY_ID=$(curl -s "${DIRECTUS_URL}/policies?filter[name][_eq]=Public" -H "Authorization: Bearer ${TOKEN}" | jq -r '.data[0].id // empty')
+  
+  if [ -z "$PUBLIC_POLICY_ID" ]; then
+    echo "   Creating public policy..."
+    PUBLIC_POLICY_ID=$(curl -s -X POST "${DIRECTUS_URL}/policies" \
+      -H "Authorization: Bearer ${TOKEN}" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "name": "Public",
+        "icon": "public",
+        "description": "Public access policy",
+        "admin_access": false,
+        "app_access": false
+      }' | jq -r '.data.id')
+    echo "✅ Created public policy (ID: $PUBLIC_POLICY_ID)"
+  else
+    echo "✅ Using existing public policy (ID: $PUBLIC_POLICY_ID)"
+  fi
+  
+  # Get all content types from schema
+  local content_types=$(jq -r 'keys[]' "$SCHEMA_FILE")
+  
+  while IFS= read -r collection; do
+    # Get permissions for this collection
+    local permissions=$(jq -r ".${collection}.directusSchema.permissions.fields | @json" "$SCHEMA_FILE")
+    
+    curl -s -X POST "${DIRECTUS_URL}/permissions" \
+      -H "Authorization: Bearer ${TOKEN}" \
+      -H "Content-Type: application/json" \
+      -d "{
+        \"policy\": \"$PUBLIC_POLICY_ID\",
+        \"collection\": \"${collection}\",
+        \"action\": \"read\",
+        \"permissions\": {},
+        \"fields\": $permissions
+      }" > /dev/null 2>&1 || true
+    
+    echo "✅ Configured $collection read permissions"
+  done <<< "$content_types"
+  
+  # Directus files - read access
+  curl -s -X POST "${DIRECTUS_URL}/permissions" \
+    -H "Authorization: Bearer ${TOKEN}" \
+    -H "Content-Type: application/json" \
+    -d "{
+      \"policy\": \"$PUBLIC_POLICY_ID\",
+      \"collection\": \"directus_files\",
+      \"action\": \"read\",
+      \"permissions\": {},
+      \"fields\": [\"*\"]
+    }" > /dev/null 2>&1 || true
+  
+  echo "✅ Configured files read permissions"
+  
+  # Assign public policy to public role
+  echo "   Assigning policy to public role..."
+  curl -s -X POST "${DIRECTUS_URL}/access" \
+    -H "Authorization: Bearer ${TOKEN}" \
+    -H "Content-Type: application/json" \
+    -d "{
+      \"policy\": \"$PUBLIC_POLICY_ID\",
+      \"role\": null
+    }" > /dev/null 2>&1 || true
+  
+  echo "✅ Configured public access"
+}
 
-# Directus files - read access
-curl -s -X POST "${DIRECTUS_URL}/permissions" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d "{
-    \"policy\": \"$PUBLIC_POLICY_ID\",
-    \"collection\": \"directus_files\",
-    \"action\": \"read\",
-    \"permissions\": {},
-    \"fields\": [\"*\"]
-  }" > /dev/null
+# Process all content types from schema
+CONTENT_TYPES=$(jq -r 'keys[]' "$SCHEMA_FILE")
 
-echo "✅ Configured files read permissions"
+while IFS= read -r collection; do
+  SCHEMA=$(jq ".${collection}" "$SCHEMA_FILE")
+  create_collection_from_schema "$collection" "$SCHEMA"
+  echo ""
+done <<< "$CONTENT_TYPES"
 
-# Assign public policy to public role
-echo "   Assigning policy to public role..."
-curl -s -X POST "${DIRECTUS_URL}/access" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d "{
-    \"policy\": \"$PUBLIC_POLICY_ID\",
-    \"role\": null
-  }" > /dev/null
-
-echo "✅ Configured public access"
+# Setup permissions for all collections
+setup_public_permissions
 
 echo ""
 echo "✅ Setup complete!"

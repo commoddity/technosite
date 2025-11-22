@@ -365,6 +365,369 @@ export const contentTypeSchemas: Record<string, ContentTypeSchema> = {
                 fields: ["*", "header_image.*"]  // All post fields + image file details
             }
         }
+    },
+
+    // ============================================================================
+    // RESOURCES Content Type
+    // ============================================================================
+    resources: {
+        // Application-level configuration
+        config: {
+            name: "resources",
+            collection: "resources",
+            routePrefix: "/resources",
+            displayName: "Resources",
+            fields: {
+                title: "title",
+                slug: "slug",
+                content: "description",
+                order: "sort",
+                image: "featured_image",
+                dateCreated: "date_created"
+            }
+        },
+
+        // Directus collection schema
+        directusSchema: {
+            // Collection metadata
+            collection: {
+                collection: "resources",
+                meta: {
+                    icon: "library_books",  // Material icon for educational resources
+                    note: "Educational resources for readers (articles, publications, videos, podcasts, etc.)",
+                    display_template: "{{title}}",  // Show title in lists
+                    hidden: false,
+                    singleton: false,  // Allow multiple resources
+                    translations: [{ language: "en-US", translation: "Resources" }]
+                },
+                schema: { name: "resources" }
+            },
+
+            // All fields in the collection
+            fields: [
+                // ====================================================================
+                // SYSTEM FIELDS (Required for all content types)
+                // ====================================================================
+
+                // ID field (primary key, auto-increment)
+                {
+                    field: "id",
+                    type: "integer",
+                    meta: {
+                        interface: "input",
+                        readonly: true,
+                        hidden: true,
+                        special: ["uuid"]
+                    },
+                    schema: {
+                        is_primary_key: true,
+                        has_auto_increment: true,
+                        is_nullable: false
+                    }
+                },
+
+                // Status field (draft, published, archived)
+                {
+                    field: "status",
+                    type: "string",
+                    meta: {
+                        interface: "select-dropdown",
+                        options: {
+                            choices: [
+                                { text: "Published", value: "published" },
+                                { text: "Draft", value: "draft" },
+                                { text: "Archived", value: "archived" }
+                            ]
+                        },
+                        width: "half"
+                    },
+                    schema: {
+                        default_value: "draft",
+                        is_nullable: false
+                    }
+                },
+
+                // Sort field (for manual ordering in CMS)
+                {
+                    field: "sort",
+                    type: "integer",
+                    meta: {
+                        interface: "input",
+                        hidden: true
+                    },
+                    schema: {
+                        is_nullable: true
+                    }
+                },
+
+                // Date created (auto-managed by Directus)
+                {
+                    field: "date_created",
+                    type: "timestamp",
+                    meta: {
+                        interface: "datetime",
+                        readonly: true,
+                        hidden: true,
+                        special: ["date-created"]
+                    },
+                    schema: {
+                        is_nullable: true
+                    }
+                },
+
+                // Date updated (auto-managed by Directus)
+                {
+                    field: "date_updated",
+                    type: "timestamp",
+                    meta: {
+                        interface: "datetime",
+                        readonly: true,
+                        hidden: true,
+                        special: ["date-updated"]
+                    },
+                    schema: {
+                        is_nullable: true
+                    }
+                },
+
+                // ====================================================================
+                // CONTENT FIELDS
+                // ====================================================================
+
+                // Title field
+                {
+                    field: "title",
+                    type: "string",
+                    meta: {
+                        interface: "input",
+                        required: true,
+                        translations: [{ language: "en-US", translation: "Title" }]
+                    },
+                    schema: {
+                        is_nullable: false,
+                        max_length: 255
+                    }
+                },
+
+                // Slug field (URL-friendly identifier)
+                {
+                    field: "slug",
+                    type: "string",
+                    meta: {
+                        interface: "input",
+                        required: true,
+                        note: "URL-friendly identifier (e.g., 'introduction-to-typescript')",
+                        translations: [{ language: "en-US", translation: "Slug" }]
+                    },
+                    schema: {
+                        is_nullable: false,
+                        is_unique: true,
+                        max_length: 255
+                    }
+                },
+
+                // Resource type (dropdown)
+                {
+                    field: "resource_type",
+                    type: "string",
+                    meta: {
+                        interface: "select-dropdown",
+                        required: true,
+                        options: {
+                            choices: [
+                                { text: "News Article", value: "news_article" },
+                                { text: "News Site", value: "news_site" },
+                                { text: "Scholarly Publication", value: "scholarly_publication" },
+                                { text: "Blog", value: "blog" },
+                                { text: "Blog Post", value: "blog_post" },
+                                { text: "YouTube Channel", value: "youtube_channel" },
+                                { text: "YouTube Episode", value: "youtube_episode" },
+                                { text: "Audio Podcast", value: "audio_podcast" },
+                                { text: "Video Course", value: "video_course" },
+                                { text: "Documentation", value: "documentation" },
+                                { text: "Tool", value: "tool" },
+                                { text: "Other", value: "other" }
+                            ]
+                        },
+                        translations: [{ language: "en-US", translation: "Resource Type" }]
+                    },
+                    schema: {
+                        is_nullable: false
+                    }
+                },
+
+                // Summary/Excerpt field
+                {
+                    field: "summary",
+                    type: "text",
+                    meta: {
+                        interface: "input",
+                        required: false,
+                        note: "Brief summary or excerpt of the resource",
+                        translations: [{ language: "en-US", translation: "Summary" }]
+                    },
+                    schema: {
+                        is_nullable: true
+                    }
+                },
+
+                // Description field (rich text WYSIWYG)
+                {
+                    field: "description",
+                    type: "text",
+                    meta: {
+                        interface: "input-rich-text-html",
+                        options: {
+                            toolbar: [
+                                "bold",
+                                "italic",
+                                "underline",
+                                "h2",
+                                "h3",
+                                "h4",
+                                "bulletList",
+                                "orderedList",
+                                "blockquote",
+                                "code",
+                                "link",
+                                "image"
+                            ]
+                        },
+                        required: false,
+                        note: "Full description or review of the resource",
+                        translations: [{ language: "en-US", translation: "Description" }]
+                    },
+                    schema: {
+                        is_nullable: true
+                    }
+                },
+
+                // Featured image field
+                {
+                    field: "featured_image",
+                    type: "uuid",
+                    meta: {
+                        interface: "file-image",
+                        required: false,
+                        note: "Featured image for the resource",
+                        special: ["file"],
+                        translations: [{ language: "en-US", translation: "Featured Image" }]
+                    },
+                    schema: {
+                        is_nullable: true,
+                        foreign_key_table: "directus_files",
+                        foreign_key_column: "id"
+                    },
+                    relation: {
+                        collection: "resources",
+                        field: "featured_image",
+                        related_collection: "directus_files",
+                        schema: {
+                            on_delete: "SET NULL"
+                        }
+                    }
+                },
+
+                // Video embed URL field (for YouTube videos)
+                {
+                    field: "video_embed_url",
+                    type: "string",
+                    meta: {
+                        interface: "input",
+                        required: false,
+                        note: "YouTube or other video embed URL (e.g., https://www.youtube.com/embed/VIDEO_ID)",
+                        translations: [{ language: "en-US", translation: "Video Embed URL" }]
+                    },
+                    schema: {
+                        is_nullable: true,
+                        max_length: 500
+                    }
+                },
+
+                // External URL field (for links to resources)
+                {
+                    field: "external_url",
+                    type: "string",
+                    meta: {
+                        interface: "input",
+                        required: false,
+                        note: "Link to the external resource (e.g., article URL, YouTube channel, podcast website)",
+                        translations: [{ language: "en-US", translation: "External URL" }]
+                    },
+                    schema: {
+                        is_nullable: true,
+                        max_length: 500
+                    }
+                },
+
+                // Author/Creator field
+                {
+                    field: "author",
+                    type: "string",
+                    meta: {
+                        interface: "input",
+                        required: false,
+                        note: "Author, creator, or publisher name",
+                        translations: [{ language: "en-US", translation: "Author/Creator" }]
+                    },
+                    schema: {
+                        is_nullable: true,
+                        max_length: 255
+                    }
+                },
+
+                // Publication date field
+                {
+                    field: "publication_date",
+                    type: "timestamp",
+                    meta: {
+                        interface: "datetime",
+                        required: false,
+                        note: "Date when the resource was published or created",
+                        translations: [{ language: "en-US", translation: "Publication Date" }]
+                    },
+                    schema: {
+                        is_nullable: true
+                    }
+                },
+
+                // Tags field (comma-separated or simple text)
+                {
+                    field: "tags",
+                    type: "text",
+                    meta: {
+                        interface: "tags",
+                        required: false,
+                        note: "Tags for categorizing the resource (comma-separated)",
+                        translations: [{ language: "en-US", translation: "Tags" }]
+                    },
+                    schema: {
+                        is_nullable: true
+                    }
+                },
+
+                // Featured field (boolean toggle)
+                {
+                    field: "featured",
+                    type: "boolean",
+                    meta: {
+                        interface: "toggle",
+                        required: false,
+                        note: "Mark as featured resource",
+                        translations: [{ language: "en-US", translation: "Featured" }]
+                    },
+                    schema: {
+                        is_nullable: true,
+                        default_value: false
+                    }
+                }
+            ],
+
+            // Public permissions (allow unauthenticated access to read resources)
+            permissions: {
+                fields: ["*", "featured_image.*"]  // All resource fields + image file details
+            }
+        }
     }
 
     // ============================================================================
