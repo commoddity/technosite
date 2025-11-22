@@ -22,16 +22,17 @@ alwaysApply: true
 ```
 directus/
 ├── schemas/
-│   ├── content-types.ts    # ✏️ Edit here to add new content types
-│   ├── content-types.json  # Auto-generated, committed to git
-│   └── generator.cjs       # TypeScript → JSON generator
+│   ├── content-types.ts       # ✏️ Edit here to add new content types
+│   ├── content-types.json     # Auto-generated, committed to git
+│   ├── generator.cjs          # TypeScript → JSON generator
+│   └── generator-helpers.ts   # Auto-slug and utility functions
 ├── client/
-│   └── index.ts            # Centralized Directus SDK client
+│   └── index.ts               # Centralized Directus SDK client
 ├── helpers/
-│   └── content-types.ts    # Runtime helpers for content type configs
+│   └── content-types.ts       # Runtime helpers for content type configs
 ├── setup/
-│   └── entrypoint.sh       # Auto-creates collections from JSON
-└── README.md               # User guide for adding content types
+│   └── entrypoint.sh          # Auto-creates collections from JSON
+└── README.md                  # User guide for adding content types
 ```
 
 ## Content Type Registry
@@ -47,6 +48,8 @@ directus/
 - See `.cursor/rules/directus-content-types.md` for complete field mapping guide
 - Use command: `@.cursor/commands/directus_add_content_type.md`
 - Always include all 5 system fields (id, status, sort, date_created, date_updated)
+- **DO NOT manually define slug field** - generator auto-injects it with correct config
+- Reference slug in config as `slug: "slug"` (maps to auto-generated field)
 - Copy `posts` definition as template
 
 ## Directus SDK (v20+)

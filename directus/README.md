@@ -20,11 +20,12 @@ Paste it below the posts section and change:
 - `posts` to your content type name (e.g., `products`, `events`, `team`)
 - Update the `name`, `collection`, `routePrefix`, and `displayName`
 - Add, remove, or modify fields to match your needs
+- **⚠️ DO NOT manually define a slug field** - the generator adds it automatically!
 
 ### Step 3: Generate and Restart
 
 ```bash
-# Generate the JSON file
+# Generate the JSON file (auto-adds slug fields)
 yarn schemas:generate
 
 # Restart your site (this creates the new content type in Directus)
@@ -33,6 +34,11 @@ yarn start
 ```
 
 That's it! Your new content type will be available in Directus CMS at http://localhost:8055
+
+**What happens automatically:**
+- ✅ Slug field is auto-generated with correct config (unique, max 255 chars)
+- ✅ JSON schema is generated from your TypeScript
+- ✅ Docker setup script creates your collection in Directus
 
 ---
 
@@ -103,22 +109,8 @@ products: {
         }
       },
       
-      // Slug (URL-friendly name)
-      {
-        field: "slug",
-        type: "string",
-        meta: {
-          interface: "input",
-          required: true,
-          note: "URL-friendly identifier (e.g., 'wireless-headphones')",
-          translations: [{ language: "en-US", translation: "Slug" }]
-        },
-        schema: {
-          is_nullable: false,
-          is_unique: true,
-          max_length: 255
-        }
-      },
+      // ⚠️ Slug field is auto-generated! DON'T include it here.
+      // Just reference it in config: fields: { slug: 'slug', ... }
       
       // Description
       {
@@ -352,7 +344,8 @@ Visit http://localhost:8055 and you'll see "Products" in the sidebar!
 **Fix**: 
 1. Check that your TypeScript has matching opening and closing braces `{ }`
 2. Make sure you didn't accidentally delete a comma between sections
-3. Look at the posts example and compare your code
+3. Make sure you're NOT manually including a slug field (generator adds it)
+4. Look at the posts example and compare your code
 
 ### "Collection already exists" 
 **Problem**: You see a warning when restarting.
@@ -391,13 +384,14 @@ These are required for all content types.
 
 ## ⚡ Quick Tips
 
-1. **Always copy system fields**: Every content type needs id, status, sort, date_created, date_updated
-2. **Use semantic names**: `name` not `product_name`, `description` not `product_description`
-3. **Add helpful notes**: The `note:` field shows help text in Directus CMS
-4. **Test incrementally**: Add one content type, test it, then add another
-5. **Commit the JSON**: After running `yarn schemas:generate`, commit both the `.ts` and `.json` files
+1. **Never manually define slug** - The generator automatically adds it with the right config
+2. **Always copy system fields**: Every content type needs id, status, sort, date_created, date_updated
+3. **Use semantic names**: `name` not `product_name`, `description` not `product_description`
+4. **Add helpful notes**: The `note:` field shows help text in Directus CMS
+5. **Test incrementally**: Add one content type, test it, then add another
+6. **Commit the JSON**: After running `yarn schemas:generate`, commit both the `.ts` and `.json` files
 
 ---
 
-**Remember**: You're just editing one file (`directus/schemas/content-types.ts`), running one command (`yarn schemas:generate`), and restarting (`yarn start`). That's it!
+**Remember**: You're just editing one file (`directus/schemas/content-types.ts`), running one command (`yarn schemas:generate`), and restarting (`yarn start`). That's it! The generator handles slug creation automatically.
 
