@@ -78,10 +78,12 @@ When you first access Directus at http://localhost:8055, you'll see a screen ask
 - [🎯 What This Template Provides](#-what-this-template-provides)
 - [📦 Tech Stack \& Versions](#-tech-stack--versions)
 - [📁 Project Structure](#-project-structure)
+  - [Separation of Concerns](#separation-of-concerns)
 - [🔧 Key Commands](#-key-commands)
 - [📚 Documentation](#-documentation)
   - [External Documentation](#external-documentation)
 - [🎨 Customization](#-customization)
+  - [Add New Content Types](#add-new-content-types)
   - [Replace Placeholder Content](#replace-placeholder-content)
   - [Add Content](#add-content)
   - [Docker Development](#docker-development)
@@ -139,14 +141,14 @@ This template gives you a **complete, production-ready foundation** for building
 - ✅ **Production Ready**: Deployment configurations for both development and production
 
 **Current Features**:
-- 📝 Post-based content system (easily extensible)
+- 📝 **Flexible Content Types**: Add new content types (blog posts, products, events) by editing a single TypeScript file ([learn how](./directus/README.md))
 - 🔍 Built-in search with Pagefind
 - 📱 Responsive design with mobile-first approach
 - 🎨 Clean, minimal UI
 - 🐳 Docker-based local development
+- 🎯 **Automatic Directus Setup**: Collections, fields, and permissions created automatically from schema
 
 **Planned Features** (see [plan](./plan) folder for more details):
-- 🎯 Dynamic content types (add blog posts, products, etc. without code changes)
 - 🎨 CSS centralization (single source of truth for all styling)
 - 📚 Component development playground with Astrobook
 - 🌙 Dark mode with system preference detection
@@ -168,37 +170,57 @@ This template gives you a **complete, production-ready foundation** for building
 
 ## 📁 Project Structure
 
+### Separation of Concerns
+
+This project maintains a clear separation between **content management** (CMS) and **presentation** (website):
+
 ```
 technosite/
-├── src/
-│   ├── pages/          # Astro pages (routes)
-│   │   └── posts/      # Post content type routes
-│   ├── components/     # Reusable UI components
-│   ├── layouts/        # Page layouts
-│   ├── lib/            # Utilities (Directus client, etc.)
-│   └── styles/         # Global styles
-├── public/             # Static assets (favicons, fonts, etc.)
-├── scripts/            # Build & setup scripts
-├── deploy/             # Docker deployment configs
-└── docker-compose.yml  # Local development services
+├── directus/              # 📦 CONTENT MANAGEMENT (What content exists)
+│   ├── schemas/           # Content type definitions
+│   │   ├── content-types.ts    # ✏️  Edit this to add new content types
+│   │   ├── content-types.json  # Auto-generated (don't edit)
+│   │   └── generator.cjs       # Schema generator script
+│   ├── client/            # Directus SDK client singleton
+│   ├── helpers/           # Runtime content type helpers
+│   ├── setup/             # Automatic Directus collection setup
+│   └── README.md          # 📖 Guide for adding content types
+│
+├── src/                   # 🎨 PRESENTATION (How content is displayed)
+│   ├── pages/             # Astro pages (routes)
+│   ├── components/        # Reusable UI components
+│   ├── layouts/           # Page layouts
+│   ├── lib/               # Data fetching helpers
+│   └── styles/            # Global styles
+│
+├── public/                # Static assets (favicons, fonts, etc.)
+├── scripts/               # Build & utility scripts
+├── deploy/                # Docker deployment configs
+└── docker-compose.yml     # Local development services
 ```
+
+**Key Principle**: 
+- Want to add a new type of content (products, events, team members)? → Edit files in `directus/`
+- Want to change how content looks? → Edit files in `src/`
 
 ## 🔧 Key Commands
 
-| Command         | Description                                                                 |
-| --------------- | --------------------------------------------------------------------------- |
-| `yarn start`    | Start all services (Postgres + Directus + Astro) with hot reloading enabled |
-| `yarn stop`     | Stop all services                                                           |
-| `yarn dev`      | Used internally by Docker container (users don't run this manually)         |
-| `yarn setup`    | Initialize Directus schema                                                  |
-| `yarn build`    | Build static site                                                           |
-| `yarn env:init` | Generate `.env` file                                                        |
+| Command                 | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `yarn start`            | Start all services (Postgres + Directus + Astro) with hot reloading enabled |
+| `yarn stop`             | Stop all services                                                           |
+| `yarn dev`              | Used internally by Docker container (users don't run this manually)         |
+| `yarn setup`            | Initialize Directus schema                                                  |
+| `yarn build`            | Build static site                                                           |
+| `yarn env:init`         | Generate `.env` file                                                        |
+| `yarn schemas:generate` | Generate JSON schema from TypeScript (run after editing content-types.ts)   |
 
 See `package.json` for all available scripts.
 
 ## 📚 Documentation
 
-- **[Implementation Phases](./plan/)** - Detailed implementation plans for extending functionality (see [Implementation Plan](#-implementation-plan) section below)
+- **[📦 Adding Content Types](./directus/README.md)** - **START HERE** - User-friendly guide for adding new content types (products, events, etc.)
+- **[Implementation Phases](./plan/)** - Detailed implementation plans for extending functionality
 - **[deploy/README.md](./deploy/README.md)** - Deployment guide for development and production
 - **[public/README.md](./public/README.md)** - Guide for replacing placeholder assets
 
@@ -210,6 +232,19 @@ See `package.json` for all available scripts.
 - [Docker Compose Documentation](https://docs.docker.com/compose/)
 
 ## 🎨 Customization
+
+### Add New Content Types
+
+Want to add products, events, team members, or any other type of content?
+
+**👉 See [directus/README.md](./directus/README.md) for the complete guide**
+
+Quick summary:
+1. Edit `directus/schemas/content-types.ts` (copy the posts template)
+2. Run `yarn schemas:generate`
+3. Restart: `yarn dev:clean && yarn start`
+
+Your new content type will be available in Directus CMS!
 
 ### Replace Placeholder Content
 

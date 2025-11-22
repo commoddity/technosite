@@ -1,9 +1,9 @@
 ---
 description: Directus SDK integration patterns and data fetching conventions
 globs:
+  - "directus/**/*"
   - "src/lib/directus.ts"
   - "src/**/*directus*"
-  - "scripts/**/*directus*"
 alwaysApply: true
 ---
 # @owner: @technosite-team
@@ -12,43 +12,67 @@ alwaysApply: true
 
 # Directus Integration
 
-**Reference Implementation:** See @src/lib/directus.ts for complete Directus integration patterns.
+## Folder Organization
+
+**Separation of Concerns:**
+- `directus/` folder = CMS content management (what content exists)
+- `src/` folder = Website presentation (how content is displayed)
+
+**directus/ Structure:**
+```
+directus/
+├── schemas/
+│   ├── content-types.ts    # ✏️ Edit here to add new content types
+│   ├── content-types.json  # Auto-generated, committed to git
+│   └── generator.cjs       # TypeScript → JSON generator
+├── client/
+│   └── index.ts            # Centralized Directus SDK client
+├── helpers/
+│   └── content-types.ts    # Runtime helpers for content type configs
+├── setup/
+│   └── entrypoint.sh       # Auto-creates collections from JSON
+└── README.md               # User guide for adding content types
+```
+
+## Content Type Registry
+
+**Reference:** See `.cursor/rules/directus-content-types.md` for complete LLM guide on creating content types.
+
+- All content types defined in `directus/schemas/content-types.ts` (TypeScript)
+- Run `yarn schemas:generate` to generate `directus/schemas/content-types.json`
+- Setup script automatically creates/updates collections from JSON
+- Use `directus/helpers/content-types.ts` for runtime access to configs
+
+**For LLMs creating content types:**
+- See `.cursor/rules/directus-content-types.md` for complete field mapping guide
+- Use command: `@.cursor/commands/directus_add_content_type.md`
+- Always include all 5 system fields (id, status, sort, date_created, date_updated)
+- Copy `posts` definition as template
 
 ## Directus SDK (v20+)
 
+**Reference:** `directus/client/index.ts` for centralized client implementation.
+
+- Centralized client in `directus/client/index.ts` with dynamic schema typing
 - Use composable functions: `readItems()`, `readItem()`, `readSingleton()`
 - Always call with `.request()` method pattern
 - Use `fields` array: `['*', 'relation.id', 'relation.filename_disk']`
 - Use `filter` object: `{ status: { _eq: 'published' } }`
 - Use `sort` array: `['order', '-date_created']`
-- Handle 403/FORBIDDEN errors gracefully (return empty data, don't throw)
-- All helpers return empty arrays/null on error (no throwing)
+- Use `isDirectusError` type guard for error detection
 
-**Why:** The Directus SDK uses composable functions that must be called with `.request()`. Error handling returns empty data to prevent build failures when collections don't exist yet.
-
-**Example from @src/lib/directus.ts:**
+**Importing:**
 ```typescript
-export async function getPosts(): Promise<Post[]> {
-    try {
-        const posts = await directus.request(
-            readItems('posts', {
-                sort: ['order'],
-                fields: ['*', 'header_image.id', 'header_image.filename_disk'],
-            })
-        );
-        return posts || [];
-    } catch (error: any) {
-        if (error?.extensions?.code === 'FORBIDDEN' || error?.status === 403) {
-            console.warn('Posts collection not found or not accessible.');
-            return [];
-        }
-        console.error('Error fetching posts:', error?.message || error);
-        return [];
-    }
-}
+// From centralized client
+import { directus, readItems, isDirectusError, getAssetUrl } from '../../directus/client';
+
+// Or from data fetching helpers
+import { getPosts, getPostBySlug } from '@/lib/directus';
 ```
 
 ## Fetching Data
+
+**Reference:** See `src/lib/directus.ts` for data fetching patterns.
 
 ```typescript
 import { getPosts, getPostBySlug } from '@/lib/directus';
@@ -58,21 +82,36 @@ const post = await getPostBySlug(slug);
 
 ## Asset URLs
 
-- Use `getAssetUrl(fileId)` to generate correct asset paths
+- Use `getAssetUrl(fileId)` from `directus/client/index.ts`
 - Dev: Returns full Directus URL for live preview
 - Build: Returns local path to downloaded assets
 
 ## Error Handling
 
 - All Directus helpers return empty arrays/null on error (no throwing)
+- Use `isDirectusError` type guard from SDK for proper error detection
 - 403/FORBIDDEN errors are expected on fresh installs (return empty data)
 - Log errors but don't crash builds
 
+**Example:**
+```typescript
+import { directus, readItems, isDirectusError } from '../../directus/client';
+
+try {
+  const posts = await directus.request(readItems('posts'));
+  return posts || [];
+} catch (error: any) {
+  if (isDirectusError(error)) {
+    if (error?.extensions?.code === 'FORBIDDEN' || error?.status === 403) {
+      console.warn('Collection not found or not accessible.');
+      return [];
+    }
+    console.error('Directus API error:', error?.message || error);
+  } else {
+    console.error('Error:', error);
+  }
+  return [];
+}
+```
+
 **Why:** Build-time static generation must not fail if Directus collections don't exist. Graceful degradation ensures the site builds successfully even with empty or missing collections.
-
-## Adding a new Directus collection
-
-1. Create collection in Directus CMS
-2. Add TypeScript interface to @src/lib/directus.ts
-3. Add collection to `DirectusSchema` interface
-4. Create helper functions for fetching (follow patterns in @src/lib/directus.ts)
