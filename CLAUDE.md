@@ -17,19 +17,31 @@ This file provides Claude Code with project-specific context for effective pair 
 
 ```
 technosite/
+├── directus/                # Content management (CMS schema & configuration)
+│   ├── schemas/             # Content type definitions
+│   │   ├── content-types.ts # TypeScript schema definitions (edit to add content types)
+│   │   ├── content-types.json # Generated JSON schema (committed to git)
+│   │   └── generator.cjs    # Schema generator (TypeScript → JSON)
+│   ├── client/              # Directus SDK client singleton
+│   │   └── index.ts         # Centralized client with dynamic schema typing
+│   ├── helpers/             # Runtime content type helpers
+│   │   └── content-types.ts # Helper functions for accessing content type configs
+│   ├── setup/               # Automatic Directus setup
+│   │   └── entrypoint.sh    # Dynamic collection/field/permission setup from JSON
+│   └── README.md            # User guide for adding content types
 ├── src/
-│   ├── pages/           # Astro pages (routes) - auto-routing based on file structure
-│   │   └── posts/        # Post content type routes
-│   ├── components/      # Reusable UI components (.astro files)
-│   ├── layouts/         # Page layouts (BaseLayout.astro is primary)
-│   ├── lib/             # Core utilities
-│   │   └── directus.ts  # Directus SDK client & data fetching helpers
-│   └── styles/          # Global CSS (no component-specific styles)
-├── public/              # Static assets (fonts, icons, images)
-├── scripts/             # Build & setup scripts (Node.js)
-├── deploy/              # Docker deployment configs (dev & prod)
-├── PLAN.md              # Detailed implementation plans for all features
-└── docs/                # Documentation (to be created per phase)
+│   ├── pages/               # Astro pages (routes) - auto-routing based on file structure
+│   │   └── posts/           # Post content type routes
+│   ├── components/          # Reusable UI components (.astro files)
+│   ├── layouts/             # Page layouts (BaseLayout.astro is primary)
+│   ├── lib/                 # Core utilities
+│   │   └── directus.ts      # Data fetching helpers (uses centralized client)
+│   └── styles/              # Global CSS (no component-specific styles)
+├── public/                  # Static assets (fonts, icons, images)
+├── scripts/                 # Build & setup scripts (Node.js)
+├── deploy/                  # Docker deployment configs (dev & prod)
+├── PLAN.md                  # Detailed implementation plans for all features
+└── docs/                    # Documentation (to be created per phase)
 ```
 
 ## Key Commands
@@ -39,6 +51,7 @@ technosite/
 - `yarn stop` - Stop all services
 - `yarn dev` - Start only Astro dev server (if services already running)
 - `yarn setup` - Initialize Directus schema (run after first `yarn start`)
+- `yarn schemas:generate` - Generate JSON schema from TypeScript content type definitions
 
 **Build:**
 - `yarn build` - Build static site (downloads assets, builds Astro, indexes search, generates sitemap)
@@ -97,11 +110,21 @@ technosite/
 
 ## Directus Integration
 
+**Content Type Registry:**
+- All content types defined in `directus/schemas/content-types.ts` (TypeScript)
+- Run `yarn schemas:generate` to generate `directus/schemas/content-types.json`
+- Setup script (`directus/setup/entrypoint.sh`) automatically creates collections from JSON
+- Centralized client in `directus/client/index.ts` with dynamic schema typing
+
 **Current Collections:**
 - `posts` - Main content type with fields: title, slug, content, order, header_image, status
 
 **Fetching Data:**
 ```typescript
+// Import from centralized client
+import { directus, readItems, readItem, isDirectusError } from '../../directus/client';
+
+// Or use helper functions from src/lib/directus.ts
 import { getPosts, getPostBySlug } from '@/lib/directus';
 
 // Fetch all posts
@@ -119,6 +142,7 @@ const post = await getPostBySlug(slug);
 **Error Handling:**
 - All Directus helpers return empty arrays/null on error (no throwing)
 - 403/FORBIDDEN errors are expected on fresh installs (return empty data)
+- Use `isDirectusError` type guard from SDK for proper error detection
 - Log errors but don't crash builds
 
 ## Development Workflow
@@ -232,9 +256,11 @@ const post = await getPostBySlug(slug);
 
 **Phase 1: Dynamic Content Types** - Transform hardcoded posts into flexible content type system
 **Phase 2: CSS Centralization** - Centralize ALL styles in theme.css + global.css
-**Phase 3: Dark Mode** - Light/dark/auto theme system with smooth transitions
-**Phase 4: i18n Support** - Multi-language sites with Directus translations
-**Phase 5: Font Selection** - Configure fonts via Directus CMS
+**Phase 3: Component Development** - Astrobook component playground with stories
+**Phase 4: Dark Mode** - Light/dark/auto theme system with smooth transitions
+**Phase 5: Auto-Generate Pages** - Automatic Astro page and helper generation for content types
+**Phase 6: i18n Support** - Multi-language sites with Directus translations
+**Phase 7: Font Selection** - Configure fonts via Directus CMS
 
 **For implementation details, code examples, and best practices:**
 - Read PLAN.md thoroughly before implementing any phase
@@ -297,7 +323,7 @@ const post = await getPostBySlug(slug);
 - PLAN.md - Detailed implementation plans for all features
 - deploy/README.md - Docker deployment guide
 - public/README.md - Asset replacement guide
-
+****
 ## Common Tasks
 
 **Adding a new page:**
@@ -307,11 +333,31 @@ const post = await getPostBySlug(slug);
 4. Test with `yarn dev`
 
 **Adding a new Directus collection:**
-1. Create collection in Directus CMS
-2. Add TypeScript interface to `src/lib/directus.ts`
-3. Add collection to `DirectusSchema` interface
-4. Create helper functions for fetching
-5. Use in pages/components
+1. Edit `directus/schemas/content-types.ts` to add new content type definition
+2. Run `yarn schemas:generate` (generates JSON schema AND creates page templates)
+3. Restart services: `yarn dev:clean && yarn start`
+4. Collections are automatically created by setup script from JSON
+5. Pages are automatically generated at `src/pages/[content-type]/[slug].astro`
+6. Helper functions automatically added to `src/lib/directus.ts`
+7. See [directus/README.md](./directus/README.md) for detailed guide
+
+**Example:**
+```typescript
+// In directus/schemas/content-types.ts, add a new content type:
+resources: {
+  config: { /* ... */ },
+  directusSchema: { /* ... */ }
+}
+
+// Then:
+yarn schemas:generate    # Generates JSON AND pages
+yarn dev:clean && yarn start
+
+// Result:
+// ✅ Directus collection created
+// ✅ Page template created at src/pages/resources/[slug].astro
+// ✅ Helper functions created (getResources, getResourceBySlug, etc.)
+```
 
 **Modifying styles:**
 1. Edit `src/styles/global.css` only

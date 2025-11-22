@@ -71,8 +71,21 @@ Add complete dark mode system with smooth transitions and system preference dete
 - No flash of wrong theme (FOUC prevention)
 - WCAG AA contrast compliance
 
-### Phase 5: Comprehensive i18n Support
-**[View Plan](./phase-5-comprehensive-i18n-support.md)**
+### Phase 5: Auto-Generate Page Templates for Content Types
+**[View Plan](./phase-5-auto-generate-page-templates.md)**
+
+Automate creation of Astro page templates and data fetching helpers whenever a new content type is added. Eliminates boilerplate and ensures consistency across all content types.
+
+**Key Features:**
+- Auto-generates `src/pages/[content-type]/[slug].astro` templates
+- Auto-creates data fetching helper functions
+- TypeScript interfaces generated automatically
+- Supports images, navigation, metadata extraction
+- Uses centralized CSS and theme system
+- Idempotent (safe to re-run)
+
+### Phase 6: Comprehensive i18n Support
+**[View Plan](./phase-6-comprehensive-i18n-support.md)**
 
 Add full internationalization support using Astro's built-in i18n routing. Support multiple languages with UI translations and Directus content translations.
 
@@ -83,8 +96,8 @@ Add full internationalization support using Astro's built-in i18n routing. Suppo
 - Locale detection middleware
 - SEO-friendly hreflang tags
 
-### Phase 6: Font Selection via Directus
-**[View Plan](./phase-6-font-selection-via-directus.md)**
+### Phase 7: Font Selection via Directus
+**[View Plan](./phase-7-font-selection-via-directus.md)**
 
 Enable administrators to select and configure fonts directly from Directus CMS. Support Google Fonts, custom fonts, or system fonts.
 
@@ -103,8 +116,9 @@ Enable administrators to select and configure fonts directly from Directus CMS. 
 | Phase 2 | Medium     | 1-2 hours  | None                         |
 | Phase 3 | Low        | 30-60 min  | Phase 2 (for testing styles) |
 | Phase 4 | Medium     | 1-2 hours  | Phase 2 (CSS centralization) |
-| Phase 5 | High       | 2-3 hours  | Phase 1 (content types)      |
-| Phase 6 | Medium     | 1-2 hours  | Phase 2 (theme variables)    |
+| Phase 5 | High       | 2-3 hours  | Phase 1,2,4 (all previous)   |
+| Phase 6 | High       | 2-3 hours  | Phase 1 (content types)      |
+| Phase 7 | Medium     | 1-2 hours  | Phase 2 (theme variables)    |
 
 ## 🚀 Getting Started
 

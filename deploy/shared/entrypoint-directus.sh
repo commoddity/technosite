@@ -114,12 +114,26 @@ if [ -z "$TOKEN" ]; then
   exit 1
 fi
 
-# Check if posts collection exists (indicates setup already done)
+# Check if any registered collections exist (indicates setup already done)
+# We check the first collection in the schema file
+FIRST_COLLECTION=$(node -e "
+  const fs = require('fs');
+  try {
+    const schemas = JSON.parse(fs.readFileSync('/app/directus/schemas/content-types.json', 'utf-8'));
+    const firstKey = Object.keys(schemas)[0];
+    if (firstKey) {
+      process.stdout.write(schemas[firstKey].directusSchema.collection.collection);
+    }
+  } catch (e) {
+    process.stdout.write('posts');  // Fallback to posts
+  }
+" 2>/dev/null || echo "posts")
+
 COLLECTION_CHECK=$(node -e "
   require('http').get({
     hostname: 'localhost',
     port: 8055,
-    path: '/collections/posts',
+    path: '/collections/${FIRST_COLLECTION}',
     headers: { 'Authorization': 'Bearer ${TOKEN}' }
   }, (r) => {
     let data = '';
@@ -128,20 +142,23 @@ COLLECTION_CHECK=$(node -e "
   }).on('error', () => process.stdout.write(''));
 " 2>/dev/null || echo "")
 
-if echo "$COLLECTION_CHECK" | grep -q '"collection":"posts"'; then
-  echo "ℹ️  Posts collection already exists. Skipping all setup."
+if echo "$COLLECTION_CHECK" | grep -q '"collection":"'${FIRST_COLLECTION}'"'; then
+  echo "ℹ️  Collection '${FIRST_COLLECTION}' already exists. Skipping all setup."
 else
   echo "🔧 Setting up fresh Directus instance..."
   
   # ========================================
   # Step 5: Create Schema (Collections, Fields, Permissions)
   # ========================================
-  # This only runs on fresh database (idempotent)
-  # Creates:
-  #   - posts collection
-  #   - Fields: title, slug, content, header_image, order
-  #   - Public read permissions
-  #   - File read permissions
+  # Call centralized setup script that reads from JSON schema
+  TOKEN="${TOKEN}" WEBHOOK_SECRET="${WEBHOOK_SECRET}" WEBHOOK_URL="${WEBHOOK_URL}" /app/directus/setup/entrypoint.sh || {
+    echo "❌ Schema setup failed"
+    exit 1
+  }
+fi
+
+# Skip old hardcoded setup (replaced by centralized script above)
+if false; then
   node -e "
     const http = require('http');
     
@@ -340,145 +357,9 @@ else
     echo "❌ Schema setup failed"
     exit 1
   }
+fi  # End of "if false" block - old hardcoded setup is now disabled
 
-  # ========================================
-  # Step 6: Setup Flow for Automatic Rebuilds
-  # ========================================
-  # Creates Directus Flow that triggers webhook on content changes
-  # Flow listens for: items.create, items.update, items.delete on 'posts' collection
-  # Webhook operation sends POST to webhook-rebuild service
-  echo "🔧 Setting up Flow for automatic rebuilds..."
-  echo "🔗 Creating Flow with Event Hook and Webhook operation..."
-  
-  # Create temporary Node.js script to avoid shell escaping issues
-  # Heredoc with 'FLOWSCRIPT' delimiter prevents variable expansion
-  cat > /tmp/setup-flow.js << 'FLOWSCRIPT'
-const http = require('http');
-
-function httpRequest(path, method, data, token) {
-  return new Promise((resolve, reject) => {
-    const postData = JSON.stringify(data);
-    const req = http.request({
-      hostname: 'localhost',
-      port: 8055,
-      path: path,
-      method: method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + token,
-        'Content-Length': Buffer.byteLength(postData)
-      }
-    }, (res) => {
-      let body = '';
-      res.on('data', d => body += d);
-      res.on('end', () => {
-        try {
-          resolve(JSON.parse(body));
-        } catch (e) {
-          resolve({});
-        }
-      });
-    });
-    req.on('error', reject);
-    req.write(postData);
-    req.end();
-  });
-}
-
-async function setupFlow() {
-  const token = process.env.FLOW_TOKEN;
-  const webhookSecret = process.env.WEBHOOK_SECRET;
-  const webhookUrl = process.env.WEBHOOK_URL || 'http://webhook-rebuild-dev:3001/webhook/rebuild';
-  
-  // Create the Flow
-  const flowRes = await httpRequest('/flows', 'POST', {
-    name: 'Auto Rebuild Site',
-    status: 'active',
-    trigger: 'event',
-    accountability: 'all',
-    options: {
-      type: 'action',
-      scope: ['items.create', 'items.update', 'items.delete'],
-      collections: ['posts']
-    }
-  }, token);
-  
-  if (flowRes.errors) {
-    console.log('⚠️  Flow creation failed:', flowRes.errors[0].message);
-    console.log('   Manual rebuilds: yarn dev:rebuild');
-    return;
-  }
-  
-  const flowId = flowRes.data.id;
-  console.log('✅ Created Flow:', flowId);
-  
-  // Create the Webhook operation (Request type sends HTTP requests)
-  const operationRes = await httpRequest('/operations', 'POST', {
-    key: 'trigger_rebuild',
-    flow: flowId,
-    name: 'Trigger Rebuild',
-    type: 'request',
-    position_x: 19,
-    position_y: 1,
-    options: {
-      url: webhookUrl,
-      method: 'POST',
-      body: JSON.stringify({
-        event: '{{ $trigger }}',
-        collection: '{{ $trigger.payload.collection }}',
-        key: '{{ $trigger.payload.key }}'
-      }),
-      headers: [
-        {
-          header: 'Content-Type',
-          value: 'application/json'
-        },
-        {
-          header: 'X-Directus-Signature',
-          value: webhookSecret
-        }
-      ]
-    }
-  }, token);
-  
-  if (operationRes.errors) {
-    console.log('⚠️  Operation creation failed:', operationRes.errors[0].message);
-    console.log('   Manual rebuilds: yarn dev:rebuild');
-    return;
-  }
-  
-  const operationId = operationRes.data.id;
-  console.log('✅ Created Webhook operation:', operationId);
-  
-  // CRITICAL: Link the operation to the Flow by updating the Flow's operation field
-  const updateFlowRes = await httpRequest('/flows/' + flowId, 'PATCH', {
-    operation: operationId
-  }, token);
-  
-  if (updateFlowRes.errors) {
-    console.log('⚠️  Failed to link operation to Flow:', updateFlowRes.errors[0].message);
-    console.log('   Manual rebuilds: yarn dev:rebuild');
-  } else {
-    console.log('✅ Linked operation to Flow');
-    console.log('✅ Automatic rebuilds configured via Flows!');
-  }
-}
-
-setupFlow().catch(err => {
-  console.log('⚠️  Flow setup failed:', err.message);
-  console.log('   Manual rebuilds: yarn dev:rebuild');
-});
-FLOWSCRIPT
-
-  FLOW_TOKEN="$TOKEN" WEBHOOK_SECRET="$WEBHOOK_SECRET" WEBHOOK_URL="$WEBHOOK_URL" node /tmp/setup-flow.js 2>/dev/null || {
-    echo "⚠️  Flow setup failed (non-critical, continuing...)"
-    echo "   Manual rebuilds available: yarn dev:rebuild"
-  }
-  rm -f /tmp/setup-flow.js
-  
-  echo "✅ Fresh Directus setup complete!"
-fi
-
+# Old Flow setup code is also disabled - now handled by directus/setup/entrypoint.sh
 # ========================================
 # Step 7: Run Directus Server
 # ========================================

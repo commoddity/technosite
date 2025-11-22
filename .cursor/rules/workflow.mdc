@@ -58,6 +58,10 @@ alwaysApply: true
 - Make changes outside explicit task scope
 - Create files outside defined PBI/task/source structures without approval
 - Commit without running tests defined in task's Test Plan
+- **Create summary documents or markdown files describing completed work UNLESS EXPLICITLY ASKED**
+  - No auto-generated documentation about what was just done
+  - No implementation recaps or change logs without user request
+  - No summary of changes made
 
 ## Principles
 

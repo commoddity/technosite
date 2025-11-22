@@ -6,11 +6,13 @@
   "description": "A generic template for building content-driven websites with Astro and Directus CMS",
   "scripts": {
     "dev": "astro dev --host",
+    "prebuild": "yarn schemas:generate",
     "build:dev": "yarn download-assets && astro build && yarn index-search && yarn generate-sitemap",
     "build": "yarn download-assets && astro build && yarn index-search && yarn generate-sitemap",
     "download-assets": "node scripts/download-directus-assets.js",
     "index-search": "pagefind --site dist --output-subdir _pagefind",
     "generate-sitemap": "node scripts/generate-sitemap.js",
+    "schemas:generate": "node directus/schemas/generator.cjs",
     "start": "./scripts/start-services.sh",
     "stop": "./scripts/stop-services.sh",
     "setup": "./scripts/setup-directus.sh",
@@ -44,6 +46,7 @@
     "@types/node": "^24.10.1",
     "concurrently": "^9.2.1",
     "pagefind": "^1.4.0",
+    "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   },
   "packageManager": "yarn@4.11.0"
