@@ -11,6 +11,7 @@ This file provides Claude Code with project-specific context for effective pair 
 - **Package Manager**: Yarn 4.11.0
 - **Search**: Pagefind 1.4.0 (client-side search indexing)
 - **SDK**: @directus/sdk 20.2.0 (TypeScript Directus client)
+- **Component Development**: Astrobook for isolated component testing and documentation
 - **Containerization**: Docker & Docker Compose
 
 ## Project Structure
@@ -34,6 +35,7 @@ technosite/
 │   ├── pages/               # Astro pages (routes) - auto-routing based on file structure
 │   │   └── posts/           # Post content type routes
 │   ├── components/          # Reusable UI components (.astro files)
+│   │   └── *.stories.ts     # Component story files for Astrobook playground
 │   ├── layouts/             # Page layouts (BaseLayout.astro is primary)
 │   ├── lib/                 # Core utilities
 │   │   └── directus.ts      # Data fetching helpers (uses centralized client)
@@ -43,8 +45,9 @@ technosite/
 ├── public/                  # Static assets (fonts, icons, images)
 ├── scripts/                 # Build & setup scripts (Node.js)
 ├── deploy/                  # Docker deployment configs (dev & prod)
+├── docs/                    # Documentation
+│   └── COMPONENT_DEVELOPMENT.md  # Component story development guide
 ├── PLAN.md                  # Detailed implementation plans for all features
-└── docs/                    # Documentation (to be created per phase)
 ```
 
 ## Key Commands
@@ -89,6 +92,16 @@ technosite/
 - Access params via `Astro.params`, props via `Astro.props`
 - Use `set:html` for rendering HTML content from Directus
 - Use `class:list` for conditional CSS classes
+
+**Component Stories:**
+- Create `.stories.ts` files for components that need isolated testing
+- Use Component Story Format v3 (compatible with Storybook)
+- Export default config with component reference: `{ component: MyComponent }`
+- Export named story variants with `args` (component props): `export const Default = { args: { /* props */ } }`
+- Use mock data that matches Directus data structure exactly
+- Test edge cases (empty states, long content, many items)
+- Access stories at http://localhost:4321/playground (dev mode only)
+- See [src/README.md (Component Development section)](./src/README.md#component-development-with-astrobook-phase-3) for detailed patterns and examples
 
 **Directus SDK (v17+):**
 - Use composable functions: `readItems()`, `readItem()`, `readSingleton()`
@@ -323,10 +336,11 @@ const post = await getPostBySlug(slug);
 
 **Project Docs:**
 - README.md - Project overview, quick start, architecture
+- CLAUDE.md - This file - development guide for Claude AI
+- src/README.md - Astro framework guide, CSS architecture, component development with Astrobook
 - PLAN.md - Detailed implementation plans for all features
 - deploy/README.md - Docker deployment guide
 - public/README.md - Asset replacement guide
-****
 ## Common Tasks
 
 **Adding a new page:**
@@ -361,6 +375,19 @@ yarn dev:clean && yarn start
 // ✅ Page template created at src/pages/resources/[slug].astro
 // ✅ Helper functions created (getResources, getResourceBySlug, etc.)
 ```
+
+**Creating component stories:**
+1. Create `src/components/ComponentName.stories.ts`
+2. Import component and types needed for props
+3. Create mock data matching Directus interfaces (if component needs data)
+4. Export default config: `{ component: ComponentName }`
+5. Export named story variants with `args` (component props):
+   - `Default`: basic props
+   - `WithState`: component with specific state
+   - `Empty`: no data edge case
+   - `ManyItems`: performance test variant
+6. Test in Astrobook at http://localhost:4321/playground (dev mode only)
+7. See [src/README.md (Component Development section)](./src/README.md#component-development-with-astrobook-phase-3) for detailed patterns
 
 **Modifying styles:**
 1. Edit `src/styles/theme.css` for CSS variables (colors, spacing, typography)

@@ -23,6 +23,7 @@ alwaysApply: true
 - **Package Manager**: Yarn 4.11.0
 - **SDK**: @directus/sdk 20.2.0
 - **Search**: Pagefind 1.4.0 (client-side)
+- **Component Development**: Astrobook for isolated component testing and documentation
 
 ## Project Structure
 
@@ -49,11 +50,14 @@ technosite/
 ├── src/                   # Presentation layer
 │   ├── pages/             # Astro routes (auto-routing)
 │   ├── components/        # Reusable .astro components
+│   │   └── *.stories.ts   # Component story files for Astrobook playground
 │   ├── layouts/           # Page layouts (BaseLayout.astro)
 │   ├── lib/               # Data fetching helpers
 │   │   └── directus.ts    # Uses centralized client
 │   └── styles/            # Global CSS ONLY (no component styles)
 │
+├── docs/                  # Documentation
+│   └── COMPONENT_DEVELOPMENT.md  # Component story development guide
 ├── public/                # Static assets
 ├── scripts/               # Build & utility scripts
 └── deploy/                # Docker configs

@@ -87,6 +87,7 @@ When you first access Directus at http://localhost:8055, you'll see a screen ask
   - [CSS Customization](#css-customization)
   - [Replace Placeholder Content](#replace-placeholder-content)
   - [Add Content](#add-content)
+  - [Component Development](#component-development)
   - [Docker Development](#docker-development)
 - [🚧 Implementation Plan](#-implementation-plan)
   - [📋 Implementation Guidelines](#-implementation-guidelines)
@@ -144,6 +145,7 @@ This template gives you a **complete, production-ready foundation** for building
 **Current Features**:
 - 📝 **Flexible Content Types**: Add new content types (blog posts, products, events) by editing a single TypeScript file ([learn how](./directus/README.md))
 - 🎨 **CSS Centralization**: All styles centralized in theme.css + global.css with CSS variables ([learn how](./src/README.md))
+- 📚 **Component development playground with Astrobook**: Isolated component testing and development
 - 🔍 Built-in search with Pagefind
 - 📱 Responsive design with mobile-first approach
 - 🎨 Clean, minimal UI with semantic CSS classes
@@ -151,7 +153,6 @@ This template gives you a **complete, production-ready foundation** for building
 - 🎯 **Automatic Directus Setup**: Collections, fields, and permissions created automatically from schema
 
 **Planned Features** (see [plan](./plan) folder for more details):
-- 📚 Component development playground with Astrobook
 - 🌙 Dark mode with system preference detection
 - 🎯 Auto-generate page templates for content types
 - 🌍 Full i18n support (multi-language sites)
@@ -192,10 +193,13 @@ technosite/
 ├── src/                   # 🎨 PRESENTATION (How content is displayed)
 │   ├── pages/             # Astro pages (routes)
 │   ├── components/        # Reusable UI components
+│   │   └── *.stories.ts   # Component story files for Astrobook
 │   ├── layouts/           # Page layouts
 │   ├── lib/               # Data fetching helpers
 │   └── styles/            # Global styles
 │
+├── docs/                  # Documentation
+│   └── COMPONENT_DEVELOPMENT.md  # Component story development guide
 ├── public/                # Static assets (favicons, fonts, etc.)
 ├── scripts/               # Build & utility scripts
 ├── deploy/                # Docker deployment configs
@@ -212,7 +216,7 @@ technosite/
 | ----------------------- | --------------------------------------------------------------------------- |
 | `yarn start`            | Start all services (Postgres + Directus + Astro) with hot reloading enabled |
 | `yarn stop`             | Stop all services                                                           |
-| `yarn dev`              | Used internally by Docker container (users don't run this manually)         |
+| `yarn dev`              | Used internally by Docker container; includes Astrobook at /playground      |
 | `yarn setup`            | Initialize Directus schema                                                  |
 | `yarn build`            | Build static site                                                           |
 | `yarn env:init`         | Generate `.env` file                                                        |
@@ -222,7 +226,7 @@ See `package.json` for all available scripts.
 
 ## 📚 Documentation
 
-- **[🎨 src/README.md](./src/README.md)** - **START HERE** - Astro framework guide, CSS architecture, and public assets
+- **[🎨 src/README.md](./src/README.md)** - **START HERE** - Astro framework guide, CSS architecture, component development with Astrobook, and public assets
 - **[📦 directus/README.md](./directus/README.md)** - Adding new content types (products, events, team members, etc.)
 - **[🚀 deploy/README.md](./deploy/README.md)** - Deployment guide for development and production
 - **[📑 Implementation Phases](./plan/)** - Detailed implementation plans for extending functionality
@@ -268,6 +272,17 @@ All site styling is centralized for easy modification:
 2. Navigate to **Content → Posts**
 3. Create your first post
 4. It appears automatically at `http://localhost:4321/posts/[slug]`
+
+### Component Development
+
+The project uses Astrobook for isolated component development:
+
+- Access component playground at `http://localhost:4321/playground` (dev mode only)
+- Create `.stories.ts` files for components to test different states
+- Components automatically use centralized CSS from `global.css`
+- Test components in isolation without full page context
+
+See [src/README.md (Component Development with Astrobook section)](./src/README.md#component-development-with-astrobook-phase-3) for complete guide.
 
 ### Docker Development
 

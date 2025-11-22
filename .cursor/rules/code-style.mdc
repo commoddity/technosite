@@ -38,6 +38,18 @@ alwaysApply: true
 
 **Configuration:** See @astro.config.mjs for Astro settings.
 
+## Component Stories
+
+**Reference:** See @docs/COMPONENT_DEVELOPMENT.md for complete component story guide.
+
+- Create `.stories.ts` files for components that need isolated testing
+- Use Component Story Format v3 (compatible with Storybook)
+- Export default config with component reference: `{ component: ComponentName }`
+- Export named story variants with `args` (component props)
+- Use mock data that matches Directus data structure exactly
+- Test edge cases (empty states, long content, many items)
+- Access Astrobook at http://localhost:4321/playground (dev mode only)
+
 ## Naming Conventions
 
 - Files: kebab-case (`post-list.astro`)
@@ -76,3 +88,12 @@ alwaysApply: true
 2. DO NOT add a `<style>` block
 3. Add styles to `src/styles/global.css` using CSS variables
 4. Use class names from global.css in your component
+
+**Creating component stories:**
+1. Create `src/components/ComponentName.stories.ts`
+2. Import component and types needed for props
+3. Create mock data matching Directus interfaces
+4. Export default config: `{ component: ComponentName }`
+5. Export named story variants with `args` (Default, WithState, Empty, ManyItems)
+6. Test in Astrobook at http://localhost:4321/playground (dev mode only)
+7. See @docs/COMPONENT_DEVELOPMENT.md for detailed patterns
