@@ -1,9 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getPosts } from "../lib/directus";
+import { getPosts, getResources, getFeaturedResources } from "../lib/directus";
+import FeaturedBanner from "../components/FeaturedBanner.astro";
+import BlogGrid from "../components/blog/BlogGrid.astro";
+import ResourceGrid from "../components/resources/ResourceGrid.astro";
 
 const posts = await getPosts();
+const resources = await getResources();
+const featuredResources = await getFeaturedResources(3);
+
 const firstPost = posts.length > 0 ? posts[0] : null;
+const featuredPost = firstPost;
 
 // TODO: Replace these default values with your site-specific information
 // These can also be configured via environment variables (PUBLIC_SITE_NAME, PUBLIC_SITE_DESCRIPTION)
@@ -19,20 +26,53 @@ const DEFAULT_DESCRIPTION = "TODO: Replace with your site description"; // TODO:
     <article>
         <header>
             <h1>{DEFAULT_SITE_NAME}</h1>
+            <p>{DEFAULT_DESCRIPTION}</p>
         </header>
 
         {
-            posts.length > 0 ? (
+            posts.length > 0 || resources.length > 0 ? (
                 <div>
-                    <p>
-                        Welcome to your site. Content is available in the
-                        sidebar.
-                    </p>
-                    <p>
-                        <a href={`/posts/${firstPost!.slug}`}>
-                            Start reading: {firstPost!.title}
-                        </a>
-                    </p>
+                    {featuredPost && (
+                        <div>
+                            <h2>Latest Post</h2>
+                            <FeaturedBanner
+                                item={featuredPost}
+                                label="Featured"
+                                imageSize="medium"
+                            />
+                        </div>
+                    )}
+
+                    {posts.length > 1 && (
+                        <div>
+                            <h2>More Posts</h2>
+                            <BlogGrid
+                                posts={posts.slice(1, 4)}
+                                showExcerpt={true}
+                                showImage={false}
+                            />
+                            <div style="text-align: center; margin-top: var(--spacing-2xl);">
+                                <a href="/posts" style="display: inline-block; padding: var(--spacing-md) var(--spacing-xl); background-color: var(--color-text); color: var(--color-bg); text-decoration: none; border-radius: var(--border-radius-md); font-weight: 500; transition: transform var(--transition-base), box-shadow var(--transition-base);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">View All Posts →</a>
+                            </div>
+                        </div>
+                    )}
+
+                    {featuredResources.length > 0 && (
+                        <div>
+                            <h2>Featured Resources</h2>
+                            <ResourceGrid
+                                resources={featuredResources}
+                                showSummary={true}
+                                showImage={false}
+                            />
+                        </div>
+                    )}
+
+                    {resources.length > featuredResources.length && (
+                        <div style="text-align: center; margin-top: var(--spacing-2xl);">
+                            <a href="/resources" style="display: inline-block; padding: var(--spacing-md) var(--spacing-xl); background-color: var(--color-text); color: var(--color-bg); text-decoration: none; border-radius: var(--border-radius-md); font-weight: 500; transition: transform var(--transition-base), box-shadow var(--transition-base);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-md)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">Explore All Resources →</a>
+                        </div>
+                    )}
                 </div>
             ) : (
                 <div>
@@ -64,3 +104,38 @@ const DEFAULT_DESCRIPTION = "TODO: Replace with your site description"; // TODO:
         }
     </article>
 </BaseLayout>
+
+<style is:global>
+    article {
+        max-width: var(--content-max-width);
+        margin: 0 auto;
+        padding: var(--spacing-lg);
+    }
+
+    article > header {
+        margin-bottom: var(--spacing-2xl);
+        text-align: center;
+    }
+
+    article > header h1 {
+        font-size: var(--font-size-4xl);
+        margin: 0 0 var(--spacing-md) 0;
+    }
+
+    article > header p {
+        font-size: var(--font-size-lg);
+        color: var(--color-text-muted);
+        line-height: var(--line-height-base);
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    article > div > div {
+        margin: var(--spacing-2xl) 0;
+    }
+
+    article > div h2 {
+        font-size: var(--font-size-2xl);
+        margin: var(--spacing-2xl) 0 var(--spacing-lg) 0;
+    }
+</style>

@@ -1,0 +1,31 @@
+---
+import type { Post } from '../../lib/directus';
+import BlogCard from './BlogCard.astro';
+
+interface Props {
+    posts: Post[];
+    showExcerpt?: boolean;
+    showImage?: boolean;
+}
+
+const { posts, showExcerpt = true, showImage = true } = Astro.props;
+---
+
+<div class="blog-grid">
+    {
+        posts.length > 0 ? (
+            posts.map((post) => (
+                <BlogCard
+                    post={post}
+                    showExcerpt={showExcerpt}
+                    showImage={showImage}
+                />
+            ))
+        ) : (
+            <p style="grid-column: 1 / -1; text-align: center; color: var(--color-text-muted);">
+                No posts found.
+            </p>
+        )
+    }
+</div>
+

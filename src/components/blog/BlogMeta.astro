@@ -1,0 +1,58 @@
+---
+import type { Post } from '../../lib/directus';
+
+interface Props {
+    post: Post;
+    showAuthor?: boolean;
+    showTags?: boolean;
+    showReadTime?: boolean;
+}
+
+const { post, showAuthor = true, showTags = false, showReadTime = true } = Astro.props;
+
+// Estimate read time (200 words per minute)
+function estimateReadTime(html: string): number {
+    if (!html) return 1;
+    const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const wordCount = text.split(/\s+/).length;
+    return Math.max(1, Math.round(wordCount / 200));
+}
+
+const readTime = estimateReadTime(post.content);
+const publishDate = new Date(post.date_created).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+});
+---
+
+<div class="blog-meta">
+    <div class="blog-meta-item">
+        <span class="blog-meta-label">Published:</span>
+        <time datetime={post.date_created}>{publishDate}</time>
+    </div>
+
+    {showReadTime && (
+        <div class="blog-meta-item">
+            <span class="blog-meta-label">Read Time:</span>
+            <span>{readTime} min read</span>
+        </div>
+    )}
+
+    {post.order && (
+        <div class="blog-meta-item">
+            <span class="blog-meta-label">Post:</span>
+            <span>#{post.order}</span>
+        </div>
+    )}
+
+    {post.status && (
+        <div class="blog-meta-item">
+            <span class="blog-meta-label">Status:</span>
+            <span class="tag" class:list={{'active': post.status === 'published'}}>
+                {post.status}
+            </span>
+        </div>
+    )}
+</div>
+

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getResources } from '../../lib/directus';
+import ResourceGrid from '../../components/resources/ResourceGrid.astro';
+import ResourceFilter from '../../components/resources/ResourceFilter.astro';
+
+const resources = await getResources();
+const resourceTypes = [...new Set(resources.map(r => r.resource_type))].sort();
+
+// TODO: Add client-side filtering with Alpine.js or similar
+// For now, show all resources
+---
+
+<BaseLayout
+    title="Resources"
+    description="Curated collection of articles, guides, videos, podcasts, and tools for web development and programming."
+>
+    <article>
+        <header>
+            <h1>Resources</h1>
+            <p>
+                Explore our curated collection of articles, guides, videos, podcasts, and tools
+                to help you learn and stay updated on web development best practices.
+            </p>
+        </header>
+
+        <ResourceFilter selectedType="all" />
+
+        <ResourceGrid
+            resources={resources}
+            showSummary={true}
+            showImage={false}
+        />
+    </article>
+</BaseLayout>
+
+<style is:global>
+    article {
+        max-width: var(--content-max-width);
+        margin: 0 auto;
+        padding: var(--spacing-lg);
+    }
+
+    article > header {
+        margin-bottom: var(--spacing-2xl);
+    }
+
+    article > header h1 {
+        font-size: var(--font-size-4xl);
+        margin: 0 0 var(--spacing-md) 0;
+    }
+
+    article > header p {
+        font-size: var(--font-size-lg);
+        color: var(--color-text-muted);
+        line-height: var(--line-height-base);
+    }
+</style>
+
