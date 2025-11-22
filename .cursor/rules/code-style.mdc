@@ -46,9 +46,33 @@ alwaysApply: true
 - Constants: UPPER_SNAKE_CASE
 - CSS classes: kebab-case
 
+## CSS (Centralized Architecture - Phase 2)
+
+**Reference:** See @src/README.md for complete CSS architecture guide.
+
+- **All theme variables in @src/styles/theme.css** (colors, spacing, typography, layout, transitions, z-index)
+- **All component styles in @src/styles/global.css** - use CSS variables, organized alphabetically
+- **NO component-specific `<style>` blocks** - all styling goes in global.css
+- Use CSS variables: `var(--color-text)`, `var(--spacing-md)`, `var(--font-family)`
+- Replace hardcoded values: `#000000` → `var(--color-text)`, `1rem` → `var(--spacing-md)`
+- Use semantic CSS class names: `.sidebar`, `.button`, not `.blue-box`
+- Use semantic variable names: `--color-text` not `--color-black` (supports theming)
+
+**When modifying styles:**
+1. Edit `src/styles/theme.css` for variable changes (colors, spacing, typography)
+2. Edit `src/styles/global.css` for component style changes
+3. Use CSS variables instead of hardcoded values
+4. See @src/README.md CSS Architecture section for details
+
 ## Common Patterns
 
 **Adding a new page:**
 1. Create `src/pages/your-page.astro`
 2. Use BaseLayout for consistent structure (see @src/layouts/BaseLayout.astro)
 3. Fetch data in frontmatter if needed
+
+**Adding a new component:**
+1. Create `src/components/YourComponent.astro`
+2. DO NOT add a `<style>` block
+3. Add styles to `src/styles/global.css` using CSS variables
+4. Use class names from global.css in your component

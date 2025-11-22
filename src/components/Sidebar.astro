@@ -36,9 +36,7 @@ const { posts, currentSlug } = Astro.props;
                         class={currentSlug === post.slug ? "current" : ""}
                     >
                         <a href={`/posts/${post.slug}`}>
-                            <span class="post-number">
-                                Post {post.order}
-                            </span>
+                            <span class="post-number">Post {post.order}</span>
                             <span class="post-title">{post.title}</span>
                         </a>
                     </li>
@@ -47,299 +45,6 @@ const { posts, currentSlug } = Astro.props;
         </ul>
     </nav>
 </aside>
-
-<style>
-    .sidebar {
-        position: fixed;
-        left: 0;
-        top: 0;
-        height: 100vh;
-        width: 280px;
-        background-color: rgba(255, 255, 255, 0.6);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        border-right: 1px solid #000000;
-        transform: translateX(-100%);
-        transition: none; /* No transition initially to prevent animation on page load */
-        z-index: 1001;
-        overflow-y: auto;
-        overflow-x: visible;
-        padding: 0;
-        box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
-        /* Sidebar overlays content, doesn't push it */
-        display: flex;
-        flex-direction: column;
-        /* Ensure backdrop-filter works on all platforms */
-        will-change: transform;
-        /* Ensure sidebar stays in its own stacking context below toggle */
-        isolation: isolate;
-    }
-
-    .sidebar.ready {
-        transition: transform 0.3s ease; /* Enable transition only after initial setup */
-    }
-
-    .sidebar.open {
-        transform: translateX(0);
-    }
-
-    .sidebar-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background-color: rgba(0, 0, 0, 0.2);
-        z-index: 999;
-        display: none;
-        pointer-events: auto;
-        transition: opacity 0.3s ease;
-    }
-
-    .sidebar-overlay.active {
-        display: block;
-    }
-
-    /* Hide overlay on desktop - sidebar doesn't cover content */
-    @media (min-width: 769px) {
-        .sidebar-overlay {
-            display: none !important;
-            pointer-events: none;
-        }
-    }
-
-    .sidebar-toggle {
-        position: fixed;
-        left: 0;
-        top: 0;
-        min-width: 40px;
-        height: 40px;
-        background-color: #ffffff;
-        border-top: 1px solid #000000;
-        border-bottom: 1px solid #000000;
-        border-right: 1px solid #000000;
-        border-left: none;
-        border-radius: 0;
-        cursor: pointer;
-        z-index: 1002;
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 0.5rem;
-        font-size: 1rem;
-        color: #000000;
-        padding: 0 0.75rem;
-        margin: 0;
-        font-weight: normal;
-        white-space: nowrap;
-        box-sizing: border-box;
-        line-height: 1;
-        /* Force stacking context for mobile browsers */
-        transform: translateZ(0);
-        -webkit-transform: translateZ(0);
-        isolation: isolate;
-    }
-
-    @media (max-width: 768px) {
-        .sidebar-header {
-            /* Fix header below toggle button on mobile to prevent z-index issues */
-            position: fixed;
-            top: 40px;
-            left: 0;
-            width: 280px;
-            z-index: 1001;
-        }
-
-        .sidebar-nav {
-            /* Add padding to account for fixed header */
-            padding-top: 78.5px;
-        }
-
-        .sidebar-toggle {
-            font-size: 0.85rem;
-            padding: 0 0.5rem;
-            position: fixed;
-            left: 0;
-            top: 0;
-            height: 40px;
-            min-width: auto;
-            border: none;
-            border-right: 1px solid #000000;
-            background-color: transparent;
-            flex-shrink: 0;
-            box-sizing: border-box;
-            align-items: center;
-            display: flex;
-            z-index: 1002;
-            /* Force stacking context for mobile browsers (Safari, Brave) */
-            transform: translateZ(0);
-            -webkit-transform: translateZ(0);
-            isolation: isolate;
-            /* Ensure background creates stacking context */
-            background-color: rgba(255, 255, 255, 0.01);
-        }
-
-        .toggle-label {
-            font-size: 0.75rem;
-            line-height: 1;
-        }
-    }
-
-    .sidebar-toggle:active {
-        background-color: #e0e0e0;
-    }
-
-    @media (min-width: 769px) {
-        .sidebar-toggle:hover {
-            background-color: #f0f0f0;
-        }
-    }
-
-    .toggle-icon {
-        width: 30px;
-        height: 30px;
-        display: block;
-        object-fit: contain;
-        flex-shrink: 0;
-        -webkit-filter: brightness(0);
-        filter: brightness(0);
-    }
-
-    .toggle-label {
-        font-size: 0.9rem;
-    }
-
-    .sidebar-header {
-        position: sticky;
-        top: 0;
-        background-color: rgba(255, 255, 255, 0.95);
-        z-index: 1;
-        padding: 0;
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        border-bottom: 1px solid #e0e0e0;
-        flex-shrink: 0;
-        height: 38.5px;
-    }
-
-    .sidebar.open .sidebar-header {
-        border-top: 1px solid #000000;
-        border-bottom: 1px solid #000000;
-    }
-
-    .sidebar-close {
-        background: none;
-        border: none;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.5rem;
-        margin: 0;
-        height: 60px;
-    }
-
-    .sidebar-close:hover {
-        opacity: 0.7;
-    }
-
-    .close-icon {
-        width: 25px;
-        height: 25px;
-        display: block;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-
-    .sidebar.open .close-icon {
-        opacity: 1;
-    }
-
-    .sidebar-nav {
-        flex: 1;
-        overflow-y: auto;
-        overflow-x: visible;
-        padding: 1rem;
-        padding-top: 0;
-    }
-
-    .sidebar-title {
-        font-size: 1.25rem;
-        font-weight: bold;
-        margin: 0 0 1rem 0;
-        color: #000000;
-    }
-
-    .post-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-
-    .post-list li {
-        margin: 0.5rem 0;
-    }
-
-    .post-list a {
-        display: block;
-        padding: 0.5rem;
-        text-decoration: none;
-        color: #000000;
-        border-left: 2px solid transparent;
-        padding-left: 0.75rem;
-        margin-right: -1rem;
-        padding-right: 1rem;
-    }
-
-    .post-list a:hover {
-        background-color: #f0f0f0;
-        border-left-color: #000000;
-    }
-
-    .post-list li.current a {
-        background-color: #f0f0f0;
-        border: 1px solid #cccccc;
-        border-left: 2px solid #000000;
-        font-weight: bold;
-        margin-right: -1rem;
-        padding-right: 1rem;
-    }
-
-    .post-list li.current a .post-number,
-    .post-list li.current a .post-title {
-        font-weight: bold;
-    }
-
-    .post-number {
-        display: block;
-        font-size: 0.85rem;
-        margin-bottom: 0.25rem;
-    }
-
-    .post-title {
-        display: block;
-        font-size: 0.95rem;
-    }
-
-    .sidebar-footer {
-        margin-top: 2rem;
-        padding-top: 1rem;
-        border-top: 1px solid #000000;
-    }
-
-    .sidebar-footer a {
-        color: #000000;
-        text-decoration: underline;
-    }
-
-    /* On desktop, show sidebar open by default but still allow collapsing */
-    @media (min-width: 768px) {
-        .sidebar-toggle {
-            display: flex;
-        }
-    }
-</style>
 
 <script>
     const sidebar = document.getElementById("sidebar");
@@ -466,8 +171,7 @@ const { posts, currentSlug } = Astro.props;
     // Update current post highlight on initial load and navigation
     function updateCurrentPost() {
         const currentPath = window.location.pathname;
-        const postSlug =
-            currentPath.split("/posts/")[1]?.split("/")[0] || null;
+        const postSlug = currentPath.split("/posts/")[1]?.split("/")[0] || null;
         const listItems = sidebar?.querySelectorAll(".post-list li");
 
         if (listItems) {
@@ -496,9 +200,7 @@ const { posts, currentSlug } = Astro.props;
     function scrollCurrentPostToCenter() {
         if (!sidebar) return;
 
-        const currentPost = sidebar.querySelector(
-            ".post-list li.current",
-        );
+        const currentPost = sidebar.querySelector(".post-list li.current");
         if (!currentPost) return;
 
         const sidebarNav = sidebar.querySelector(".sidebar-nav");
@@ -510,8 +212,7 @@ const { posts, currentSlug } = Astro.props;
         const sidebarHeight = sidebarNav.clientHeight;
 
         // Center position: scroll to post position minus half the visible height, plus half the post height
-        const scrollPosition =
-            postTop - sidebarHeight / 2 + postHeight / 2;
+        const scrollPosition = postTop - sidebarHeight / 2 + postHeight / 2;
 
         sidebarNav.scrollTop = scrollPosition;
     }

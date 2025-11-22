@@ -84,6 +84,7 @@ When you first access Directus at http://localhost:8055, you'll see a screen ask
   - [External Documentation](#external-documentation)
 - [🎨 Customization](#-customization)
   - [Add New Content Types](#add-new-content-types)
+  - [CSS Customization](#css-customization)
   - [Replace Placeholder Content](#replace-placeholder-content)
   - [Add Content](#add-content)
   - [Docker Development](#docker-development)
@@ -142,19 +143,20 @@ This template gives you a **complete, production-ready foundation** for building
 
 **Current Features**:
 - 📝 **Flexible Content Types**: Add new content types (blog posts, products, events) by editing a single TypeScript file ([learn how](./directus/README.md))
+- 🎨 **CSS Centralization**: All styles centralized in theme.css + global.css with CSS variables ([learn how](./src/README.md))
 - 🔍 Built-in search with Pagefind
 - 📱 Responsive design with mobile-first approach
-- 🎨 Clean, minimal UI
+- 🎨 Clean, minimal UI with semantic CSS classes
 - 🐳 Docker-based local development
 - 🎯 **Automatic Directus Setup**: Collections, fields, and permissions created automatically from schema
 
 **Planned Features** (see [plan](./plan) folder for more details):
-- 🎨 CSS centralization (single source of truth for all styling)
 - 📚 Component development playground with Astrobook
 - 🌙 Dark mode with system preference detection
 - 🎯 Auto-generate page templates for content types
 - 🌍 Full i18n support (multi-language sites)
 - 🔤 Font selection via Directus CMS
+- 🎨 **Phase 2.5**: Manage theme colors from Directus CMS
 
 ## 📦 Tech Stack & Versions
 
@@ -220,10 +222,10 @@ See `package.json` for all available scripts.
 
 ## 📚 Documentation
 
-- **[📦 Adding Content Types](./directus/README.md)** - **START HERE** - User-friendly guide for adding new content types (products, events, etc.)
-- **[Implementation Phases](./plan/)** - Detailed implementation plans for extending functionality
-- **[deploy/README.md](./deploy/README.md)** - Deployment guide for development and production
-- **[public/README.md](./public/README.md)** - Guide for replacing placeholder assets
+- **[🎨 src/README.md](./src/README.md)** - **START HERE** - Astro framework guide, CSS architecture, and public assets
+- **[📦 directus/README.md](./directus/README.md)** - Adding new content types (products, events, team members, etc.)
+- **[🚀 deploy/README.md](./deploy/README.md)** - Deployment guide for development and production
+- **[📑 Implementation Phases](./plan/)** - Detailed implementation plans for extending functionality
 
 ### External Documentation
 
@@ -247,10 +249,17 @@ Quick summary:
 
 Your new content type will be available in Directus CMS!
 
+### CSS Customization
+
+All site styling is centralized for easy modification:
+- Edit `src/styles/theme.css` to change colors, spacing, and typography
+- Edit `src/styles/global.css` to modify component styles
+- See [src/README.md](./src/README.md) for complete CSS architecture guide
+
 ### Replace Placeholder Content
 
 1. **Site Metadata**: Update defaults in `src/layouts/BaseLayout.astro` and `src/pages/index.astro`
-2. **Assets**: Replace files in `public/` (see [public/README.md](./public/README.md))
+2. **Assets**: Replace files in `public/` (see updated references in [src/README.md](./src/README.md))
 3. **Environment Variables**: Set `PUBLIC_SITE_NAME`, `PUBLIC_SITE_DESCRIPTION`, etc. in `.env`
 
 ### Add Content
