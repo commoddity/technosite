@@ -13,21 +13,21 @@ import type { DirectusFieldDefinition } from './content-types';
  * @returns Complete slug field definition ready to include in schema
  */
 export function generateSlugField(slugFieldName: string = 'slug'): DirectusFieldDefinition {
-  return {
-    field: slugFieldName,
-    type: 'string',
-    meta: {
-      interface: 'input',
-      required: true,
-      note: "URL-friendly identifier (e.g., 'my-resource-name'). Auto-generated from title if not set.",
-      translations: [{ language: 'en-US', translation: 'Slug' }],
-    },
-    schema: {
-      is_nullable: false,
-      is_unique: true, // CRITICAL: prevents duplicate URLs
-      max_length: 255,
-    },
-  };
+    return {
+        field: slugFieldName,
+        type: 'string',
+        meta: {
+            interface: 'input',
+            required: true,
+            note: "URL-friendly identifier (e.g., 'my-resource-name'). Auto-generated from title if not set.",
+            translations: [{ language: 'en-US', translation: 'Slug' }],
+        },
+        schema: {
+            is_nullable: false,
+            is_unique: true, // CRITICAL: prevents duplicate URLs
+            max_length: 255,
+        },
+    };
 }
 
 /**
@@ -38,10 +38,10 @@ export function generateSlugField(slugFieldName: string = 'slug'): DirectusField
  * @returns true if slug field exists, false otherwise
  */
 export function hasSlugField(
-  fields: DirectusFieldDefinition[],
-  slugFieldName: string = 'slug'
+    fields: DirectusFieldDefinition[],
+    slugFieldName: string = 'slug'
 ): boolean {
-  return fields.some((f) => f.field === slugFieldName);
+    return fields.some((f) => f.field === slugFieldName);
 }
 
 /**
@@ -53,13 +53,13 @@ export function hasSlugField(
  * @returns Updated fields array (same reference, mutated)
  */
 export function ensureSlugField(
-  fields: DirectusFieldDefinition[],
-  slugFieldName: string = 'slug'
+    fields: DirectusFieldDefinition[],
+    slugFieldName: string = 'slug'
 ): DirectusFieldDefinition[] {
-  if (!hasSlugField(fields, slugFieldName)) {
-    fields.push(generateSlugField(slugFieldName));
-  }
-  return fields;
+    if (!hasSlugField(fields, slugFieldName)) {
+        fields.push(generateSlugField(slugFieldName));
+    }
+    return fields;
 }
 
 /**
@@ -70,32 +70,32 @@ export function ensureSlugField(
  * @returns Schemas object with slug fields ensured (mutates input)
  */
 export function ensureAllSlugs(
-  schemas: Record<
-    string,
-    {
-      config: { fields?: Record<string, string> };
-      directusSchema: { fields: DirectusFieldDefinition[] };
-    }
-  >
+    schemas: Record<
+        string,
+        {
+            config: { fields?: Record<string, string> };
+            directusSchema: { fields: DirectusFieldDefinition[] };
+        }
+    >
 ): typeof schemas {
-  for (const [name, schema] of Object.entries(schemas)) {
-    try {
-      // Ensure slug field exists in fields array
-      ensureSlugField(schema.directusSchema.fields);
+    for (const [name, schema] of Object.entries(schemas)) {
+        try {
+            // Ensure slug field exists in fields array
+            ensureSlugField(schema.directusSchema.fields);
 
-      // Ensure config maps to slug (create fields object if missing)
-      if (!schema.config.fields) {
-        schema.config.fields = {};
-      }
-      if (!schema.config.fields.slug) {
-        schema.config.fields.slug = 'slug';
-      }
-    } catch (error) {
-      console.warn(
-        `⚠️  Warning: Could not ensure slug field for "${name}": ${error instanceof Error ? error.message : String(error)}`
-      );
+            // Ensure config maps to slug (create fields object if missing)
+            if (!schema.config.fields) {
+                schema.config.fields = {};
+            }
+            if (!schema.config.fields.slug) {
+                schema.config.fields.slug = 'slug';
+            }
+        } catch (error) {
+            console.warn(
+                `⚠️  Warning: Could not ensure slug field for "${name}": ${error instanceof Error ? error.message : String(error)}`
+            );
+        }
     }
-  }
-  return schemas;
+    return schemas;
 }
 

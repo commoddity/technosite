@@ -48,8 +48,9 @@ directus/
 - See `.cursor/rules/directus-content-types.md` for complete field mapping guide
 - Use command: `@.cursor/commands/directus_add_content_type.md`
 - Always include all 5 system fields (id, status, sort, date_created, date_updated)
-- **DO NOT manually define slug field** - generator auto-injects it with correct config
-- Reference slug in config as `slug: "slug"` (maps to auto-generated field)
+- **Slug field**: Define manually if needed, otherwise generator auto-injects it
+- Reference slug in config as `slug: "slug"` (or your custom field name)
+- If manually defining slug: always include `is_unique: true` to prevent duplicate URLs
 - Copy `posts` definition as template
 
 ## Directus SDK (v20+)

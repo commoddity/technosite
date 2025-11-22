@@ -737,13 +737,26 @@ export const contentTypeSchemas: Record<string, ContentTypeSchema> = {
     // 1. Copy the entire "posts" definition above
     // 2. Change "posts" to your content type name (e.g., "products")
     // 3. Customize the fields to match your needs
-    // 4. Run: yarn schemas:generate
-    // 5. Restart services: yarn dev:clean && yarn start
+    // 4. DO NOT manually define a slug field - it will be auto-injected by the generator
+    // 5. Run: yarn schemas:generate
+    // 6. Restart services: yarn dev:clean && yarn start
     // 
-    // Example:
+    // Example (with auto-injected slug):
     // products: {
-    //   config: { ... },
-    //   directusSchema: { ... }
+    //   config: { 
+    //     fields: { 
+    //       slug: 'slug',  // References auto-generated slug field
+    //       ... other fields
+    //     }
+    //   },
+    //   directusSchema: { 
+    //     fields: [
+    //       // Do NOT include slug field - generator adds it
+    //       { field: "name", ... },
+    //       { field: "description", ... }
+    //       // Slug will be auto-injected here
+    //     ]
+    //   }
     // }
 };
 

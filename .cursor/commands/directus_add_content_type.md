@@ -11,7 +11,7 @@ Describe the content type you want to create. Include:
 - Fields needed (e.g., "name, description, price, image, category")
 - Any special requirements (e.g., "dropdown for categories", "date field for events")
 
-**Important**: You don't need to define a slug field - the generator automatically adds and configures it.
+**Note on Slug**: Define a slug field if you want custom configuration, or omit it and the generator will add one automatically with `is_unique: true`.
 
 ## Example Requests
 
@@ -24,10 +24,11 @@ Describe the content type you want to create. Include:
 1. **Parse** your natural language description
 2. **Map** fields to appropriate Directus types (see guide)
 3. **Create** TypeScript schema definition in `directus/schemas/content-types.ts`
-   - **DO NOT manually define slug field** - just reference `slug: "slug"` in config
+   - **Slug**: Define manually if you want custom config, or omit it for auto-generation
+   - If omitting: Just reference `slug: "slug"` in config
    - Include all 5 system fields (id, status, sort, date_created, date_updated)
 4. **Generate** JSON schema: `yarn schemas:generate`
-   - Generator automatically injects slug fields and validates configuration
+   - Generator auto-adds slug fields if missing and validates configuration
 5. **Restart** services: `yarn dev:clean && yarn start` (or just `yarn dev` if already running)
 
 ## What The Generator Does Automatically

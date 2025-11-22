@@ -20,12 +20,12 @@ Paste it below the posts section and change:
 - `posts` to your content type name (e.g., `products`, `events`, `team`)
 - Update the `name`, `collection`, `routePrefix`, and `displayName`
 - Add, remove, or modify fields to match your needs
-- **⚠️ DO NOT manually define a slug field** - the generator adds it automatically!
+- **Slug field**: Define one if you want custom config, or omit it and the generator will add one
 
 ### Step 3: Generate and Restart
 
 ```bash
-# Generate the JSON file (auto-adds slug fields)
+# Generate the JSON file
 yarn schemas:generate
 
 # Restart your site (this creates the new content type in Directus)
@@ -36,7 +36,7 @@ yarn start
 That's it! Your new content type will be available in Directus CMS at http://localhost:8055
 
 **What happens automatically:**
-- ✅ Slug field is auto-generated with correct config (unique, max 255 chars)
+- ✅ Slug field is auto-added if you omitted it (with `is_unique: true`)
 - ✅ JSON schema is generated from your TypeScript
 - ✅ Docker setup script creates your collection in Directus
 
@@ -109,7 +109,9 @@ products: {
         }
       },
       
-      // ⚠️ Slug field is auto-generated! DON'T include it here.
+      // Slug field is optional:
+      // - Omit it: generator auto-adds one with is_unique: true
+      // - Define it: custom configuration for your slug
       // Just reference it in config: fields: { slug: 'slug', ... }
       
       // Description
@@ -384,8 +386,9 @@ These are required for all content types.
 
 ## ⚡ Quick Tips
 
-1. **Never manually define slug** - The generator automatically adds it with the right config
-2. **Always copy system fields**: Every content type needs id, status, sort, date_created, date_updated
+1. **Slug is optional** - Define it for custom config, or let the generator add one
+2. **If you define slug manually** - Always add `is_unique: true` to prevent duplicate URLs
+3. **Always copy system fields**: Every content type needs id, status, sort, date_created, date_updated
 3. **Use semantic names**: `name` not `product_name`, `description` not `product_description`
 4. **Add helpful notes**: The `note:` field shows help text in Directus CMS
 5. **Test incrementally**: Add one content type, test it, then add another
