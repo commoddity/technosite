@@ -152,6 +152,7 @@ This template gives you a **complete, production-ready foundation** for building
 - 🎨 CSS centralization (single source of truth for all styling)
 - 📚 Component development playground with Astrobook
 - 🌙 Dark mode with system preference detection
+- 🎯 Auto-generate page templates for content types
 - 🌍 Full i18n support (multi-language sites)
 - 🔤 Font selection via Directus CMS
 
@@ -307,10 +308,13 @@ This template includes detailed, LLM-optimized implementation plans for extendin
 - **[Phase 4: Generic UI with Light/Dark Mode](./plan/phase-4-generic-ui-with-light-dark-mode.md)**  
   Complete dark mode system with system preference detection
   
-- **[Phase 5: Comprehensive i18n Support](./plan/phase-5-comprehensive-i18n-support.md)**  
+- **[Phase 5: Auto-Generate Page Templates for Content Types](./plan/phase-5-auto-generate-page-templates.md)**  
+  Automatic Astro page and helper function generation for content types
+  
+- **[Phase 6: Comprehensive i18n Support](./plan/phase-6-comprehensive-i18n-support.md)**  
   Full internationalization with Astro's built-in i18n routing
   
-- **[Phase 6: Font Selection via Directus](./plan/phase-6-font-selection-via-directus.md)**  
+- **[Phase 7: Font Selection via Directus](./plan/phase-7-font-selection-via-directus.md)**  
   Dynamic font loading (Google Fonts, custom fonts, or system fonts)
 
 ## 🤝 Contributing

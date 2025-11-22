@@ -256,9 +256,11 @@ const post = await getPostBySlug(slug);
 
 **Phase 1: Dynamic Content Types** - Transform hardcoded posts into flexible content type system
 **Phase 2: CSS Centralization** - Centralize ALL styles in theme.css + global.css
-**Phase 3: Dark Mode** - Light/dark/auto theme system with smooth transitions
-**Phase 4: i18n Support** - Multi-language sites with Directus translations
-**Phase 5: Font Selection** - Configure fonts via Directus CMS
+**Phase 3: Component Development** - Astrobook component playground with stories
+**Phase 4: Dark Mode** - Light/dark/auto theme system with smooth transitions
+**Phase 5: Auto-Generate Pages** - Automatic Astro page and helper generation for content types
+**Phase 6: i18n Support** - Multi-language sites with Directus translations
+**Phase 7: Font Selection** - Configure fonts via Directus CMS
 
 **For implementation details, code examples, and best practices:**
 - Read PLAN.md thoroughly before implementing any phase
@@ -321,7 +323,7 @@ const post = await getPostBySlug(slug);
 - PLAN.md - Detailed implementation plans for all features
 - deploy/README.md - Docker deployment guide
 - public/README.md - Asset replacement guide
-
+****
 ## Common Tasks
 
 **Adding a new page:**
@@ -332,22 +334,29 @@ const post = await getPostBySlug(slug);
 
 **Adding a new Directus collection:**
 1. Edit `directus/schemas/content-types.ts` to add new content type definition
-2. Run `yarn schemas:generate` to generate JSON schema
+2. Run `yarn schemas:generate` (generates JSON schema AND creates page templates)
 3. Restart services: `yarn dev:clean && yarn start`
 4. Collections are automatically created by setup script from JSON
-5. See [directus/README.md](./directus/README.md) for detailed guide
+5. Pages are automatically generated at `src/pages/[content-type]/[slug].astro`
+6. Helper functions automatically added to `src/lib/directus.ts`
+7. See [directus/README.md](./directus/README.md) for detailed guide
 
 **Example:**
 ```typescript
 // In directus/schemas/content-types.ts, add a new content type:
-products: {
+resources: {
   config: { /* ... */ },
   directusSchema: { /* ... */ }
 }
 
 // Then:
-yarn schemas:generate
+yarn schemas:generate    # Generates JSON AND pages
 yarn dev:clean && yarn start
+
+// Result:
+// ✅ Directus collection created
+// ✅ Page template created at src/pages/resources/[slug].astro
+// ✅ Helper functions created (getResources, getResourceBySlug, etc.)
 ```
 
 **Modifying styles:**
