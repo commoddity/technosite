@@ -3,126 +3,27 @@
 // @ts-expect-error - Astro provides import.meta.env at runtime
 const pdfUrl = import.meta.env.PUBLIC_PDF_DOWNLOAD_URL;
 // @ts-expect-error - Astro provides import.meta.env at runtime
-const pdfFilename = import.meta.env.PUBLIC_PDF_DOWNLOAD_FILENAME || "document.pdf";
+const pdfFilename =
+    import.meta.env.PUBLIC_PDF_DOWNLOAD_FILENAME || "document.pdf";
 ---
 
 <!-- TODO: Configure PDF download link via environment variable or Directus settings -->
 <div id="top-right-actions" class="top-right-actions">
-    {pdfUrl && (
-        <a
-            href={pdfUrl}
-            download={pdfFilename}
-            class="action-button"
-            aria-label="Download PDF"
-        >
-            <span class="action-label">Download PDF</span>
-            <img src="/icons/download.svg" alt="Download" class="action-icon" />
-        </a>
-    )}
+    {
+        pdfUrl && (
+            <a
+                href={pdfUrl}
+                download={pdfFilename}
+                class="action-button"
+                aria-label="Download PDF"
+            >
+                <span class="action-label">Download PDF</span>
+                <img
+                    src="/icons/download.svg"
+                    alt="Download"
+                    class="action-icon"
+                />
+            </a>
+        )
+    }
 </div>
-
-<style>
-    .top-right-actions {
-        position: fixed;
-        top: 0;
-        right: 0;
-        z-index: 1000;
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        padding: 0;
-        margin: 0;
-        align-items: flex-end;
-        box-sizing: border-box;
-        line-height: 0;
-    }
-
-    .action-button {
-        position: fixed;
-        top: -1px;
-        right: 0;
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        min-width: 40px;
-        height: 40px;
-        background-color: #ffffff;
-        border-top: 1px solid #000000;
-        border-bottom: 1px solid #000000;
-        border-left: 1px solid #000000;
-        border-right: none;
-        border-radius: 0;
-        cursor: pointer;
-        text-decoration: none;
-        color: #000000;
-        padding: 0 0.75rem;
-        margin: 0;
-        font-weight: normal;
-        gap: 0.5rem;
-        white-space: nowrap;
-        transition: background-color 0.2s ease;
-        box-sizing: border-box;
-        line-height: 1;
-        z-index: 1001;
-    }
-
-    .action-button:active {
-        background-color: #e0e0e0;
-    }
-
-    @media (min-width: 769px) {
-        .action-button:hover {
-            background-color: #f0f0f0;
-        }
-    }
-
-    .action-icon {
-        width: 27px;
-        height: 27px;
-        display: block;
-        object-fit: contain;
-        flex-shrink: 0;
-    }
-
-    .action-label {
-        font-size: 1rem;
-    }
-
-    /* Mobile: Create unified top bar */
-    @media (max-width: 768px) {
-        .top-right-actions {
-            position: relative;
-            top: auto;
-            right: auto;
-            flex-direction: row;
-            gap: 0;
-        }
-
-        .action-button {
-            position: fixed;
-            top: -1px;
-            right: 0;
-            width: 167px;
-            height: 40px;
-            border-top: 1px solid #000000;
-            border-bottom: 1px solid #000000;
-            border-left: 1px solid #000000;
-            border-right: none;
-            background-color: transparent;
-            font-size: 0.85rem;
-            padding: 0 0.5rem;
-            flex-shrink: 0;
-            box-sizing: border-box;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .action-label {
-            font-size: 0.85rem;
-        }
-
-        .action-button:active {
-            background-color: #e0e0e0;
-        }
-    }
-</style>

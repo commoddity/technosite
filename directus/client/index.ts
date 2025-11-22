@@ -83,7 +83,7 @@ export type { RestCommand };
  * Get the Directus assets URL for uploaded files.
  * Strategy:
  * - Build time: Returns Directus URL so images can be downloaded
- * - Dev server: Returns full Directus URL for live previews
+ * - Dev server: Returns full Directus URL for live previews (localhost for browser access)
  * - Production static site: Returns relative path to downloaded images in /directus-assets/
  */
 export function getAssetUrl(fileId: string): string {
@@ -91,7 +91,9 @@ export function getAssetUrl(fileId: string): string {
 
     if (isDevServer) {
         // Development server: use full Directus URL for live preview
-        return `${DIRECTUS_URL}/assets/${fileId}`;
+        // Replace internal container hostname (directus) with localhost for browser access
+        const url = DIRECTUS_URL.replace('http://directus:', 'http://localhost:');
+        return `${url}/assets/${fileId}`;
     }
 
     // Build time and production: use local path

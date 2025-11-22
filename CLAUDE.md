@@ -30,13 +30,16 @@ technosite/
 │   │   └── entrypoint.sh    # Dynamic collection/field/permission setup from JSON
 │   └── README.md            # User guide for adding content types
 ├── src/
+│   ├── README.md            # Astro framework guide, CSS architecture, and public assets
 │   ├── pages/               # Astro pages (routes) - auto-routing based on file structure
 │   │   └── posts/           # Post content type routes
 │   ├── components/          # Reusable UI components (.astro files)
 │   ├── layouts/             # Page layouts (BaseLayout.astro is primary)
 │   ├── lib/                 # Core utilities
 │   │   └── directus.ts      # Data fetching helpers (uses centralized client)
-│   └── styles/              # Global CSS (no component-specific styles)
+│   └── styles/              # Global CSS (centralized CSS architecture)
+│       ├── theme.css        # CSS variables (colors, spacing, typography, layout)
+│       └── global.css       # Component styles using CSS variables
 ├── public/                  # Static assets (fonts, icons, images)
 ├── scripts/                 # Build & setup scripts (Node.js)
 ├── deploy/                  # Docker deployment configs (dev & prod)
@@ -360,10 +363,13 @@ yarn dev:clean && yarn start
 ```
 
 **Modifying styles:**
-1. Edit `src/styles/global.css` only
-2. Use semantic class names
-3. Test in both dev and build modes
-4. Ensure changes work with existing components
+1. Edit `src/styles/theme.css` for CSS variables (colors, spacing, typography)
+2. Edit `src/styles/global.css` for component styles
+3. Use CSS variables: `var(--color-text)`, `var(--spacing-md)`, `var(--font-family)`
+4. Use semantic class names (`.sidebar`, `.button`, not `.blue-box`)
+5. **DO NOT** add style blocks to components - all CSS goes in global.css
+6. Test in both dev and build modes
+7. See [src/README.md](./src/README.md) for complete CSS architecture guide
 
 **Debugging build errors:**
 1. Check TypeScript errors first: `yarn build`

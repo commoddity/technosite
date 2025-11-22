@@ -15,61 +15,6 @@
     </div>
 </div>
 
-<style>
-    .search-container {
-        position: sticky;
-        top: 0;
-        background-color: #f0f0f0;
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        margin: 0 -1rem 1rem -1rem;
-        padding: 1rem;
-        z-index: 10;
-        border-bottom: 1px solid #cccccc;
-    }
-
-    .search-input-wrapper {
-        position: relative;
-        display: flex;
-        align-items: center;
-    }
-
-    .search-icon {
-        position: absolute;
-        left: 0.75rem;
-        width: 18px;
-        height: 18px;
-        z-index: 1;
-        pointer-events: none;
-        opacity: 0.6;
-        -webkit-filter: brightness(0);
-        filter: brightness(0);
-    }
-
-    .search-input {
-        width: 100%;
-        padding: 0.5rem 0.5rem 0.5rem 2.5rem;
-        border: 1px solid #000000;
-        background-color: #ffffff;
-        color: #000000;
-        font-family: "Arial MT", Arial, "Helvetica Neue", Helvetica, sans-serif;
-        font-size: 0.95rem;
-        box-sizing: border-box;
-    }
-
-    .search-input:focus {
-        outline: none;
-        border-color: #000000;
-        background-color: #ffffff;
-    }
-
-    .search-input::placeholder {
-        color: #666666;
-    }
-
-    /* Note: Search results styles are in global.css since the results container is appended to body */
-</style>
-
 <script is:inline>
     let pagefindSearch = null;
     let searchTimeout = null;
