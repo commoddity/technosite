@@ -5,6 +5,51 @@ __metadata:
   version: 8
   cacheKey: 10c0
 
+"@astrobook/core@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@astrobook/core@npm:0.11.2"
+  dependencies:
+    "@astrobook/types": "npm:0.11.2"
+    "@sveltejs/acorn-typescript": "npm:^1.0.6"
+    acorn: "npm:^8.15.0"
+    fdir: "npm:^6.5.0"
+    picomatch: "npm:^4.0.3"
+    slash: "npm:^5.1.0"
+    valibot: "npm:^1.1.0"
+    yoctocolors: "npm:^2.1.2"
+  checksum: 10c0/7e65107f490a7059185f2c71f8aedf0929ff42f369850357101f3e38f0ce67ddbfa62a9ba12c5e46cd1f5f54c6e1f4d7e72e31dfc56d82807ca9b0a80ac514da
+  languageName: node
+  linkType: hard
+
+"@astrobook/types@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@astrobook/types@npm:0.11.2"
+  peerDependencies:
+    astro: ">=4.0.0"
+  peerDependenciesMeta:
+    astro:
+      optional: true
+  checksum: 10c0/8ef1fb59c92d561c3bf0cdf084fda72963ced908b16c9732060ffb5454de77ffb1081fb8093cddb0de090fedd593e42c2342b0fe5a5ddec33bb7e36a8bb8749e
+  languageName: node
+  linkType: hard
+
+"@astrobook/ui@npm:0.11.2":
+  version: 0.11.2
+  resolution: "@astrobook/ui@npm:0.11.2"
+  dependencies:
+    "@astrobook/core": "npm:0.11.2"
+    "@astrobook/types": "npm:0.11.2"
+    astro-theme-toggle: "npm:^0.8.0"
+    just-group-by: "npm:^2.2.0"
+  peerDependencies:
+    astro: ">=5.0.0"
+  peerDependenciesMeta:
+    astro:
+      optional: true
+  checksum: 10c0/513da45e38da4c1f94adba55647411e2246aefc95fa65fe8ecaf8229c68d2292a9992f3813755c172d57e4953e1c1dc18344a34abb46415bde368f1ea82d8f4f
+  languageName: node
+  linkType: hard
+
 "@astrojs/compiler@npm:^2.13.0":
   version: 2.13.0
   resolution: "@astrojs/compiler@npm:2.13.0"
@@ -1184,6 +1229,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sveltejs/acorn-typescript@npm:^1.0.6":
+  version: 1.0.7
+  resolution: "@sveltejs/acorn-typescript@npm:1.0.7"
+  peerDependencies:
+    acorn: ^8.9.0
+  checksum: 10c0/0927a6ca5cfbdfb9da7aa258301e09dd6ef03cc61482e13f85c0a65dacb022569f23c5dd2445307bb3a10cb7d77403c0e3a0d4a536d99afa824b13c4c245e388
+  languageName: node
+  linkType: hard
+
 "@swc/helpers@npm:^0.5.12":
   version: 0.5.17
   resolution: "@swc/helpers@npm:0.5.17"
@@ -1428,6 +1482,7 @@ __metadata:
     "@directus/sdk": "npm:^20.2.0"
     "@types/node": "npm:^24.10.1"
     astro: "npm:^5.16.0"
+    astrobook: "npm:^0.11.2"
     concurrently: "npm:^9.2.1"
     pagefind: "npm:^1.4.0"
     sharp: "npm:^0.34.5"
@@ -1435,6 +1490,13 @@ __metadata:
     typescript: "npm:^5.9.3"
   languageName: unknown
   linkType: soft
+
+"astro-theme-toggle@npm:^0.8.0":
+  version: 0.8.0
+  resolution: "astro-theme-toggle@npm:0.8.0"
+  checksum: 10c0/3a9057605c9841f37b897b29ff40f3473d701bd3f60fcfa0021e2ba6c7c664b47abdb86cb796d78e5e8fea4acc68dd1f1e3fde5c95e1b287f9b3dac550868963
+  languageName: node
+  linkType: hard
 
 "astro@npm:^5.16.0":
   version: 5.16.0
@@ -1510,6 +1572,22 @@ __metadata:
   bin:
     astro: astro.js
   checksum: 10c0/cad288106bfdb4875b666aeb1d03c245832de0cde348e57767cd6abea767a49284e2690fbaaba8bed2e9987c3b091271226ad830956e0199922b6a57eb7e5646
+  languageName: node
+  linkType: hard
+
+"astrobook@npm:^0.11.2":
+  version: 0.11.2
+  resolution: "astrobook@npm:0.11.2"
+  dependencies:
+    "@astrobook/core": "npm:0.11.2"
+    "@astrobook/types": "npm:0.11.2"
+    "@astrobook/ui": "npm:0.11.2"
+  peerDependencies:
+    astro: ">=4.0.0"
+  peerDependenciesMeta:
+    astro:
+      optional: true
+  checksum: 10c0/77a905df4d10c2d8f510298af123dde6eb068df64c51a760350d2d54420ee04fbbe89984b0d4d5ede745da1e86e2e73e1645831e9fd3348d322b7f96086308b8
   languageName: node
   linkType: hard
 
@@ -2691,6 +2769,13 @@ __metadata:
   bin:
     js-yaml: bin/js-yaml.js
   checksum: 10c0/561c7d7088c40a9bb53cc75becbfb1df6ae49b34b5e6e5a81744b14ae8667ec564ad2527709d1a6e7d5e5fa6d483aa0f373a50ad98d42fde368ec4a190d4fae7
+  languageName: node
+  linkType: hard
+
+"just-group-by@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "just-group-by@npm:2.2.0"
+  checksum: 10c0/58485c2d03080edc93440f7dee7a49ef3785bea4d55ce26a2fa4df2fa648d8ff2ac16d71e09aa611a8145b8ad7fbf92fc5e4f68b0b39d9eac51a2d9f7ccf91ae
   languageName: node
   linkType: hard
 
@@ -4278,6 +4363,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"slash@npm:^5.1.0":
+  version: 5.1.0
+  resolution: "slash@npm:5.1.0"
+  checksum: 10c0/eb48b815caf0bdc390d0519d41b9e0556a14380f6799c72ba35caf03544d501d18befdeeef074bc9c052acf69654bc9e0d79d7f1de0866284137a40805299eb3
+  languageName: node
+  linkType: hard
+
 "smart-buffer@npm:^4.2.0":
   version: 4.2.0
   resolution: "smart-buffer@npm:4.2.0"
@@ -4846,6 +4938,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"valibot@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "valibot@npm:1.1.0"
+  peerDependencies:
+    typescript: ">=5"
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  checksum: 10c0/39580b4e4683cc44398fb775e88c03639dbaa7e6f587df416125916cb6307292d45df18f656054e8846093ced13a2d2fdc98659da6dd104d1d20180edcbd99d4
+  languageName: node
+  linkType: hard
+
 "vfile-location@npm:^5.0.0":
   version: 5.0.3
   resolution: "vfile-location@npm:5.0.3"
@@ -5094,7 +5198,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yoctocolors@npm:^2.1.1":
+"yoctocolors@npm:^2.1.1, yoctocolors@npm:^2.1.2":
   version: 2.1.2
   resolution: "yoctocolors@npm:2.1.2"
   checksum: 10c0/b220f30f53ebc2167330c3adc86a3c7f158bcba0236f6c67e25644c3188e2571a6014ffc1321943bb619460259d3d27eb4c9cc58c2d884c1b195805883ec7066

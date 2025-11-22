@@ -17,6 +17,7 @@ src/
 
 - **Add a new page**: Create `src/pages/your-page.astro`
 - **Add a component**: Create `src/components/YourComponent.astro`
+- **Create component story**: Create `src/components/ComponentName.stories.ts` and test at `/playground`
 - **Modify styles**: Edit `src/styles/theme.css` or `src/styles/global.css`
 - **Fetch content**: Use helpers from `src/lib/directus.ts`
 
@@ -140,6 +141,251 @@ Use semantic, hierarchical names:
 
 **Good**: `--color-text`, `--color-sidebar-bg`, `--spacing-md`  
 **Avoid**: `--color-black`, `--margin-16px`, `--size-large`
+
+---
+
+## Component Development with Astrobook (Phase 3)
+
+### Accessing the Component Playground
+
+During development, access the isolated component playground at:
+
+```
+http://localhost:4321/playground
+```
+
+Astrobook is only available in development mode (`yarn start` or `yarn dev`). It is automatically excluded from production builds.
+
+### Creating Component Stories
+
+Component stories use the **Component Story Format v3** (CSF v3), compatible with Storybook. Create `.stories.ts` files alongside your components:
+
+```typescript
+// src/components/MyComponent.astro
+// → src/components/MyComponent.stories.ts
+
+import MyComponent from './MyComponent.astro';
+import type { Post } from '../lib/directus';
+
+// Mock data matching your data structure
+const mockPosts: Post[] = [
+  {
+    id: 1,
+    slug: 'intro',
+    title: 'Introduction',
+    order: 1,
+    sort: 1,
+    content: 'Welcome',
+    date_created: '2024-01-01T00:00:00Z',
+    date_updated: '2024-01-01T00:00:00Z',
+    status: 'published',
+  },
+  // ... more mock data
+];
+
+// Export component configuration
+export default {
+  component: MyComponent,
+};
+
+// Export story variants
+export const Default = {
+  args: {
+    posts: mockPosts,
+    currentSlug: undefined,
+  },
+};
+
+export const WithSelection = {
+  args: {
+    posts: mockPosts,
+    currentSlug: 'intro',
+  },
+};
+
+export const Empty = {
+  args: {
+    posts: [],
+  },
+};
+
+export const ManyItems = {
+  args: {
+    posts: Array.from({ length: 50 }, (_, i) => ({
+      id: i + 1,
+      slug: `post-${i + 1}`,
+      title: `Post ${i + 1}`,
+      // ... rest of Post interface
+    })),
+  },
+};
+```
+
+### Story Variants Guide
+
+Create multiple variants to test different states:
+
+| Variant       | Purpose                              | Example                            |
+| ------------- | ------------------------------------ | ---------------------------------- |
+| **Default**   | Basic component with typical data    | List with 3 items                  |
+| **WithState** | Component with specific state active | Current item highlighted           |
+| **Empty**     | Component with no data               | Empty list                         |
+| **Loading**   | Component in loading state           | Skeleton/spinner                   |
+| **Error**     | Component in error state             | Error message displayed            |
+| **ManyItems** | Component with large dataset         | 50+ items for performance testing  |
+| **EdgeCases** | Extreme scenarios                    | Very long text, special characters |
+
+### Mock Data Best Practices
+
+1. **Match Real Data Structure**: Mock data should exactly match your Directus interfaces
+
+```typescript
+// ✓ Good: Matches Post interface from src/lib/directus.ts
+const mockPost: Post = {
+  id: 1,
+  slug: 'test',
+  title: 'Test',
+  order: 1,
+  sort: 1,
+  content: 'Content',
+  date_created: '2024-01-01T00:00:00Z',
+  date_updated: '2024-01-01T00:00:00Z',
+  status: 'published',
+};
+```
+
+2. **Use Realistic Content**: Make mock data look like real-world data
+
+```typescript
+// ✓ Good: Realistic content
+title: 'Understanding Component Architecture'
+
+// ✗ Bad: Generic placeholder
+title: 'Title'
+```
+
+3. **Test Edge Cases**: Include data that exposes potential issues
+
+```typescript
+// ✓ Good: Tests edge cases
+{
+  id: 1,
+  title: 'Very long title that might wrap or cause layout issues in the UI component',
+  slug: 'post-with-special-chars-éàü',
+  // ...
+}
+```
+
+### Existing Component Stories
+
+The following components have stories defined:
+
+- **Sidebar.stories.ts**: Navigation sidebar with 4 variants
+  - `Default`: Basic sidebar with 3 posts
+  - `WithCurrentPost`: Sidebar with one post highlighted
+  - `Empty`: Sidebar with no posts (edge case)
+  - `ManyPosts`: 20 posts for performance testing with scrolling
+  
+- **SearchInput.stories.ts**: Search input component with 1 variant
+  - `Default`: Basic search input state
+
+- **TopRightActions.stories.ts**: Top-right action buttons with 2 variants
+  - `Default`: No PDF button (no `PUBLIC_PDF_DOWNLOAD_URL` env var set)
+  - `WithPdfUrl`: Documents what happens when PDF URL is configured (requires `PUBLIC_PDF_DOWNLOAD_URL` in `.env`)
+
+### Common Patterns
+
+**Lists/Collections:**
+```typescript
+export const Default = {
+  args: {
+    items: [
+      { id: 1, name: 'Item 1' },
+      { id: 2, name: 'Item 2' },
+      { id: 3, name: 'Item 3' },
+    ],
+  },
+};
+
+export const Empty = {
+  args: { items: [] },
+};
+```
+
+**Forms:**
+```typescript
+export const Default = {
+  args: {
+    value: '',
+    placeholder: 'Enter text...',
+  },
+};
+
+export const WithValue = {
+  args: {
+    value: 'Pre-filled text',
+    placeholder: 'Enter text...',
+  },
+};
+
+export const Disabled = {
+  args: {
+    value: '',
+    placeholder: 'Enter text...',
+    disabled: true,
+  },
+};
+```
+
+**Modals/Overlays:**
+```typescript
+export const Closed = {
+  args: {
+    isOpen: false,
+    title: 'Modal Title',
+  },
+};
+
+export const Open = {
+  args: {
+    isOpen: true,
+    title: 'Modal Title',
+  },
+};
+```
+
+### CSS and Styling in Stories
+
+Component stories automatically include the centralized CSS from `src/styles/global.css`. This means:
+
+- All CSS variables from `src/styles/theme.css` are available
+- Components render with the same styles as in production
+- You can test how components look with different CSS variable values
+
+Edit `src/styles/theme.css` or `src/styles/global.css` and changes reflect in Astrobook instantly.
+
+### Troubleshooting
+
+**Story isn't showing up:**
+- File name must be `ComponentName.stories.ts`
+- Must be in `src/components/` directory
+- Reload Astrobook at http://localhost:4321/playground
+
+**Component not rendering correctly:**
+- Check that all required props are passed in `args`
+- Verify mock data matches the component's interface
+- Check browser console for errors
+
+**Styling looks wrong:**
+- Ensure `src/styles/global.css` is included in astro.config.mjs
+- Verify CSS variables are correctly defined in `src/styles/theme.css`
+- Check that component classes match those in global.css
+
+### Resources
+
+- [Astrobook GitHub](https://github.com/ocavue/astrobook)
+- [Component Story Format v3](https://storybook.js.org/docs/api/csf)
+- [Directus Data Structure](../directus/README.md)
 
 ---
 
@@ -416,9 +662,9 @@ const posts: Post[] = await getPosts();
 
 ## Next Steps
 
-- [Phase 3: Component Development with Astrobook](../plan/phase-3-component-development-with-astrobook.md)
 - [Phase 4: Dark Mode & Light/Dark Theme](../plan/phase-4-generic-ui-with-light-dark-mode.md)
 - [Phase 5: Auto-Generate Page Templates](../plan/phase-5-auto-generate-page-templates.md)
+- [Phase 6: Comprehensive i18n Support](../plan/phase-6-comprehensive-i18n-support.md)
 
 ---
 

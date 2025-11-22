@@ -1,0 +1,125 @@
+---
+// Decorator to ensure sidebar is visible and contained within Astrobook story display area
+---
+<div class="sidebar-story-wrapper" id="sidebar-story-container">
+    <slot />
+</div>
+
+<script>
+    let initialized = false;
+    
+    // Initialize sidebar to be open and contained within story wrapper
+    // Only runs once to set initial state, then lets user control it
+    function initializeSidebar() {
+        if (initialized) return;
+        
+        const container = document.getElementById('sidebar-story-container');
+        const sidebar = document.getElementById('sidebar');
+        const toggle = document.getElementById('sidebar-toggle');
+        const overlay = document.getElementById('sidebar-overlay');
+        
+        if (container && sidebar) {
+            // Ensure sidebar and related elements are children of the container
+            // (They should be, but just in case they're not)
+            if (!container.contains(sidebar) && sidebar.parentNode) {
+                container.appendChild(sidebar);
+            }
+            if (toggle && !container.contains(toggle) && toggle.parentNode) {
+                container.appendChild(toggle);
+            }
+            if (overlay && !container.contains(overlay) && overlay.parentNode) {
+                container.appendChild(overlay);
+            }
+            
+            // Only set initial state if sidebar isn't already initialized
+            if (!sidebar.classList.contains('ready')) {
+                // Set initial state: open by default in stories
+                sidebar.classList.add('open');
+                sidebar.classList.add('ready');
+                
+                if (overlay) {
+                    overlay.classList.add('active');
+                }
+                
+                // Update body class
+                document.body.classList.add('sidebar-open');
+                document.body.classList.remove('sidebar-closed');
+            }
+            
+            initialized = true;
+        }
+    }
+    
+    // Try to initialize
+    initializeSidebar();
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeSidebar);
+    }
+    
+    // Also try after delays to catch late-loading components
+    setTimeout(initializeSidebar, 50);
+    setTimeout(initializeSidebar, 200);
+    setTimeout(initializeSidebar, 500);
+</script>
+
+<style is:global>
+    /* Force containment - these styles must override global.css */
+    #sidebar-story-container {
+        position: relative !important;
+        width: 100% !important;
+        min-height: 600px !important;
+        height: 600px !important;
+        background-color: var(--color-bg) !important;
+        overflow: hidden !important;
+        border: 1px solid var(--color-border) !important;
+        isolation: isolate !important;
+        contain: layout style paint !important;
+        z-index: 1 !important;
+    }
+    
+    /* Change sidebar from fixed to absolute positioning within story wrapper */
+    /* Only override positioning, NOT transform - let normal CSS classes handle animation */
+    #sidebar-story-container #sidebar {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        height: 100% !important;
+        width: var(--sidebar-width) !important;
+        z-index: 1 !important;
+        max-width: 100% !important;
+        /* Don't override transform - let .sidebar and .sidebar.open handle it */
+    }
+    
+    /* Change toggle button from fixed to absolute */
+    #sidebar-story-container #sidebar-toggle {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        z-index: 2 !important;
+    }
+    
+    /* Change overlay from fixed to absolute */
+    #sidebar-story-container #sidebar-overlay {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        z-index: 0 !important;
+    }
+    
+    #sidebar-story-container #sidebar-overlay.active {
+        display: block !important;
+    }
+    
+    /* Ensure sidebar header and nav are properly positioned */
+    #sidebar-story-container .sidebar-header {
+        position: relative !important;
+    }
+    
+    #sidebar-story-container .sidebar-nav {
+        position: relative !important;
+    }
+</style>
+
