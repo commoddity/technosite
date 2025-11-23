@@ -21,6 +21,14 @@ export default defineConfig({
             : null,
     ],
     vite: {
+        resolve: {
+            alias: {
+                '@blocks': '/src/blocks',
+                '@templates': '/src/templates',
+                '@components': '/src/components',
+                '@img': '/public/img',
+            },
+        },
         define: {
             'import.meta.env.PUBLIC_DIRECTUS_URL': JSON.stringify(
                 process.env.PUBLIC_DIRECTUS_URL || 'http://localhost:8055'

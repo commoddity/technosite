@@ -1,0 +1,18 @@
+@use 'webcoreui/styles' as *;
+@use 'webcoreui/config' as *;
+@include setup((fontRegular: '/fonts/Inter-Regular.woff2',
+        fontBold: '/fonts/Inter-Bold.woff2',
+        themes: (light: '.theme-light',
+            dark: '.theme-dark'
+        )));
+
+.container {
+    @include spacing(auto-default);
+}
+
+// Theme switcher positioning in menu
+:global(:is(.theme-switcher-wrapper)) {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+}

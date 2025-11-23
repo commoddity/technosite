@@ -1,30 +1,42 @@
 ---
-import Blog from "../components/templates/Blog.astro";
-import { getPosts, getResources, getAssetUrl } from "../lib/directus";
-import type { Post, Resource } from "../lib/directus";
+import { Icon, ThemeSwitcher } from "webcoreui/astro";
+
+import logo from "/icons/logo.svg?raw";
+
+import type { BlogProps } from "@templates/Blog/blog";
+import Blog from "@templates/Blog/Blog.astro";
+
+// Import Directus data fetching
+import { getPosts, getResources, getAssetUrl } from "@/lib/directus";
+import type { Post, Resource } from "@/lib/directus";
 
 // Fetch data from Directus
-const posts = await getPosts();
+const allPosts = await getPosts();
 const resources = await getResources();
 
-// Site configuration
+// Site configuration from environment variables
 const SITE_NAME = import.meta.env.PUBLIC_SITE_NAME || "TechnoSite";
 const SITE_DESCRIPTION =
     import.meta.env.PUBLIC_SITE_DESCRIPTION ||
     "A technical knowledge base and resource collection";
+const SITE_URL = import.meta.env.PUBLIC_SITE_URL || "http://localhost:4321";
+
+// Theme configuration for ThemeSwitcher
+const THEMES = {
+    "#DDD": "theme-light",
+    "#252525": "theme-dark",
+};
 
 // Helper functions
 function extractText(html: string, maxLength: number = 150): string {
     if (!html) return "";
-    const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-    return text.length <= maxLength ? text : text.substring(0, maxLength) + "...";
-}
-
-function formatResourceType(type: string): string {
-    return type
-        .split("_")
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(" ");
+    const text = html
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    return text.length <= maxLength
+        ? text
+        : text.substring(0, maxLength) + "...";
 }
 
 function getFileId(file: any): string | null {
@@ -32,30 +44,76 @@ function getFileId(file: any): string | null {
     if (typeof file === "string") return file;
     if (file?.id) return file.id;
     if (file.directus_files_id?.id) return file.directus_files_id.id;
-    if (typeof file.directus_files_id === "string") return file.directus_files_id;
+    if (typeof file.directus_files_id === "string")
+        return file.directus_files_id;
     return null;
 }
 
 function calculateReadTime(content: string): number {
-    const words = content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).length;
+    const words = content
+        .replace(/<[^>]*>/g, " ")
+        .trim()
+        .split(/\s+/).length;
     return Math.max(1, Math.ceil(words / 200)); // 200 words per minute
 }
 
-// Map Directus Post to Hero
-const featuredPost = posts.length > 0 ? posts[0] : null;
-const hero = featuredPost
+// Layout configuration
+const layout: BlogProps["layout"] = {
+    seo: {
+        title: SITE_NAME,
+        url: SITE_URL,
+        description: SITE_DESCRIPTION,
+        faviconUrl: "/icons/logo.svg",
+    },
+    menu: {
+        logo: {
+            html: logo,
+        },
+        items: [{ name: "Posts", href: "/posts" }],
+    },
+    footer: {
+        logo: {
+            html: logo,
+        },
+        columns: [
+            {
+                title: "Sitemap",
+                items: [
+                    { name: "Home", href: "/" },
+                    { name: "Posts", href: "/posts" },
+                    { name: "Resources", href: "/resources" },
+                ],
+            },
+            {
+                title: "About",
+                items: [
+                    { name: "Directus CMS", href: "http://localhost:8055" },
+                    { name: "GitHub", href: "https://github.com" },
+                ],
+            },
+        ],
+        subText: `© ${new Date().getFullYear()} ${SITE_NAME}. All Rights Reserved.`,
+    },
+};
+
+// Map featured post to hero section
+const featuredPost = allPosts.length > 0 ? allPosts[0] : null;
+const hero: BlogProps["hero"] = featuredPost
     ? {
           heading: featuredPost.title,
           subHeading: extractText(featuredPost.content, 120),
-          buttons: [{ text: "Read Article", href: `/posts/${featuredPost.slug}` }],
+          buttons: [
+              { text: "Read Article", href: `/posts/${featuredPost.slug}` },
+          ],
           badge: {
               rounded: true,
               theme: "secondary",
-              text: `Post ${featuredPost.order}`,
+              text: "Featured Post",
           },
           image: featuredPost.header_image
               ? {
-                    src: getAssetUrl(getFileId(featuredPost.header_image)) || "",
+                    src:
+                        getAssetUrl(getFileId(featuredPost.header_image)) || "",
                     alt: featuredPost.title,
                     width: 600,
                     height: 400,
@@ -64,34 +122,23 @@ const hero = featuredPost
       }
     : undefined;
 
-// Map Resource types to Tiles
-const resourceTypes = [...new Set(resources.map((r) => r.resource_type))].sort();
-const tiles =
-    resourceTypes.length > 0
-        ? {
-              columns: 3,
-              items: resourceTypes.map((type) => ({
-                  label: formatResourceType(type),
-                  href: `/resources?type=${type}`,
-              })),
-          }
-        : {
-              // Mock tiles if no resources exist yet
-              columns: 3,
-              items: [
-                  { label: "Articles", href: "/posts" },
-                  { label: "Tutorials", href: "/posts" },
-                  { label: "Guides", href: "/posts" },
-                  { label: "Resources", href: "/resources" },
-                  { label: "Tools", href: "/resources" },
-                  { label: "Community", href: "/" },
-              ],
-          };
+// Category tiles (mock if no resources)
+const tiles: BlogProps["tiles"] = {
+    columns: 3,
+    items: [
+        { label: "Tutorials", href: "/posts" },
+        { label: "Guides", href: "/posts" },
+        { label: "Articles", href: "/posts" },
+        { label: "Resources", href: "/resources" },
+        { label: "Tools", href: "/resources" },
+        { label: "Community", href: "/" },
+    ],
+};
 
-// Map Posts to Latest Articles - show all posts (even if just 1)
-const latestPosts =
-    posts.length > 0
-        ? posts.slice(0, 6).map((post) => ({
+// Map posts to latest articles (up to 6)
+const posts: BlogProps["posts"] =
+    allPosts.length > 0
+        ? allPosts.slice(0, 6).map((post) => ({
               href: `/posts/${post.slug}`,
               img: post.header_image
                   ? {
@@ -106,52 +153,69 @@ const latestPosts =
           }))
         : undefined;
 
-// Map Featured Resources to Recommended
+// Map featured resources to recommended section
 const featuredResources = resources.filter((r) => r.featured).slice(0, 6);
-const recommended = featuredResources.length > 0
-    ? featuredResources.map((resource) => ({
-          href: resource.external_url || `/resources/${resource.slug}`,
-          img: resource.featured_image
-              ? {
-                    src: getAssetUrl(getFileId(resource.featured_image)) || "",
-                    alt: resource.title,
-                    width: 400,
-                    height: 250,
-                }
-              : undefined,
-          title: resource.title,
-          text: resource.summary || extractText(resource.description, 80),
-          secondary: true,
-      }))
-    : undefined;
+const recommended: BlogProps["recommended"] =
+    featuredResources.length > 0
+        ? featuredResources.map((resource) => ({
+              href: resource.external_url || `/resources/${resource.slug}`,
+              img: resource.featured_image
+                  ? {
+                        src:
+                            getAssetUrl(getFileId(resource.featured_image)) ||
+                            "",
+                        alt: resource.title,
+                        width: 400,
+                        height: 250,
+                    }
+                  : undefined,
+              title: resource.title,
+              text: resource.summary || extractText(resource.description, 80),
+              secondary: true,
+          }))
+        : undefined;
 
-// Optional: Author section (can be configured or removed)
-const author = undefined; // Set to null to hide, or configure with author details
+// Author section (optional)
+const author = undefined;
 ---
 
 <Blog
-    title={SITE_NAME}
-    description={SITE_DESCRIPTION}
+    layout={layout}
     hero={hero}
     tilesTitle="Browse by Category"
     tiles={tiles}
     postsTitle="Latest Articles"
-    posts={latestPosts}
+    posts={posts}
     recommendedTitle="Recommended Resources"
     recommended={recommended}
     authorTitle="About the Author"
     author={author}
 >
-    {/* Additional content can go here */}
-    {posts.length === 0 && resources.length === 0 && (
-        <section class="empty-state">
-            <h2>Welcome to {SITE_NAME}</h2>
-            <p>Your site is working correctly! Add content in Directus to get started.</p>
-            <p>
-                <a href="http://localhost:8055" target="_blank" class="cta-button"
-                    >Open Directus CMS</a
-                >
-            </p>
-        </section>
-    )}
+    <div slot="menu" class="theme-switcher-wrapper">
+        <ThemeSwitcher themes={THEMES} toggle={true}>
+            <Icon type="moon" slot="primaryIcon" size={18} />
+            <Icon type="sun" slot="secondaryIcon" size={18} />
+        </ThemeSwitcher>
+    </div>
+
+    {
+        allPosts.length === 0 && resources.length === 0 && (
+            <section class="empty-state">
+                <h2>Welcome to {SITE_NAME}</h2>
+                <p>
+                    Your site is working correctly! Add content in Directus to
+                    get started.
+                </p>
+                <p>
+                    <a
+                        href="http://localhost:8055"
+                        target="_blank"
+                        class="cta-button"
+                    >
+                        Open Directus CMS
+                    </a>
+                </p>
+            </section>
+        )
+    }
 </Blog>

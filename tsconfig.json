@@ -18,6 +18,18 @@
     "paths": {
       "@/*": [
         "src/*"
+      ],
+      "@blocks/*": [
+        "src/blocks/*"
+      ],
+      "@templates/*": [
+        "src/templates/*"
+      ],
+      "@components/*": [
+        "src/components/*"
+      ],
+      "@img/*": [
+        "public/img/*"
       ]
     }
   },
