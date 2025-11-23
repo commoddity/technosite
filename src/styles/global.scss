@@ -1,0 +1,1749 @@
+/* ========================================
+   WebCore UI Integration
+   WebCore UI styles are imported automatically via astro.config.mjs integration
+   This file contains custom app-specific styles
+   ======================================== */
+
+/* ========================================
+   CSS Custom Properties (Runtime Theme Variables)
+   These work alongside WebCore UI variables for dynamic theming
+   ======================================== */
+:root {
+    /* Colors - Backgrounds */
+    --color-bg: #ffffff;
+    --color-bg-secondary: #f8f8f8;
+    --color-sidebar-bg: rgba(255, 255, 255, 0.6);
+    --color-header-bg: rgba(255, 255, 255, 0.5);
+    --color-search-container-bg: #f0f0f0;
+    --color-overlay: rgba(0, 0, 0, 0.2);
+
+    /* Colors - Text */
+    --color-text: #000000;
+    --color-text-muted: #666666;
+    --color-text-link: #000000;
+    --color-text-link-hover: #000000;
+
+    /* Colors - UI Elements */
+    --color-border: #000000;
+    --color-border-light: #e0e0e0;
+    --color-border-lighter: #cccccc;
+    --color-hover: #f0f0f0;
+    --color-active: #f0f0f0;
+    --color-active-border: #cccccc;
+    --color-focus: #0066cc;
+    --color-shadow: rgba(0, 0, 0, 0.2);
+    --color-shadow-light: rgba(0, 0, 0, 0.15);
+
+    /* Colors - Search */
+    --color-search-highlight-bg: #fff9c4;
+    --color-search-highlight-text: #000000;
+    --color-search-result-hover: #f5f5f5;
+
+    /* Spacing */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+
+    /* Typography */
+    --font-family: "Arial MT", Arial, "Helvetica Neue", Helvetica, sans-serif;
+    --font-family-mono: "Courier New", Courier, monospace;
+    --font-size-base: 1rem;
+    --font-size-sm: 0.875rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 2rem;
+    --font-size-4xl: 2.3rem;
+    --line-height-base: 1.5;
+    --line-height-heading: 1.2;
+
+    /* Layout */
+    --sidebar-width: 280px;
+    --header-height: 40px;
+    --content-max-width: 900px;
+    --content-max-width-narrow: 800px;
+
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-base: 250ms ease;
+    --transition-slow: 350ms ease;
+    --transition-instant: none;
+
+    /* Border Radius */
+    --border-radius-sm: 4px;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --border-radius-xl: 16px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+    /* Z-index layers */
+    --z-sidebar-overlay: 999;
+    --z-sidebar: 1001;
+    --z-sidebar-header: 1001;
+    --z-sidebar-toggle: 1002;
+    --z-header: 1000;
+    --z-header-wrapper: 1000;
+    --z-search-results: 1003;
+    --z-search-highlight-button: 1000;
+    --z-modal: 300;
+    --z-tooltip: 400;
+
+    /* Icon & Image sizing */
+    --icon-size-sm: 18px;
+    --icon-size-md: 25px;
+    --icon-size-lg: 27px;
+    --icon-size-xl: 30px;
+}
+
+/* Dark mode variables (will be set via data-theme attribute by WebCore UI) */
+[data-theme="dark"] {
+    --color-bg: #1a1a1a;
+    --color-bg-secondary: #2a2a2a;
+    --color-sidebar-bg: rgba(26, 26, 26, 0.9);
+    --color-header-bg: rgba(26, 26, 26, 0.8);
+    --color-search-container-bg: #2a2a2a;
+    --color-overlay: rgba(0, 0, 0, 0.5);
+
+    --color-text: #ffffff;
+    --color-text-muted: #999999;
+    --color-text-link: #ffffff;
+    --color-text-link-hover: #cccccc;
+
+    --color-border: #3a3a3a;
+    --color-border-light: #3a3a3a;
+    --color-border-lighter: #4a4a4a;
+    --color-hover: #2a2a2a;
+    --color-active: #333333;
+    --color-active-border: #4a4a4a;
+    --color-focus: #4d9fff;
+    --color-shadow: rgba(0, 0, 0, 0.5);
+    --color-shadow-light: rgba(0, 0, 0, 0.3);
+
+    --color-search-highlight-bg: #4a4a00;
+    --color-search-highlight-text: #ffffff;
+    --color-search-result-hover: #333333;
+}
+
+/* ========================================
+   Global PDF-style styling - Black and White ArialMT
+   ======================================== */
+
+/* Load Arial MT fonts from WOFF files */
+@font-face {
+    font-family: "Arial MT";
+    src: url("/fonts/ArialMT.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Arial MT";
+    src: url("/fonts/ArialMT-Bold.woff") format("woff");
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Arial MT";
+    src: url("/fonts/ArialMT-Italic.woff") format("woff");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Arial MT";
+    src: url("/fonts/ArialMT-BoldItalic.woff") format("woff");
+    font-weight: bold;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ========================================
+   Reset & Base Styles
+   ======================================== */
+
+/* Font family - ArialMT with fallbacks */
+* {
+    font-family: var(--font-family);
+    font-weight: 400;
+}
+
+html {
+    /* Prevent bounce/rubber-band scrolling on mobile */
+    overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
+    overscroll-behavior: none;
+    /* Fix height on mobile to prevent scroll jumping */
+    height: 100%;
+    /* Prevent iOS Safari address bar from causing layout shifts */
+    min-height: 100%;
+    /* Disable iOS scroll momentum completely to prevent jitter */
+    -webkit-overflow-scrolling: auto;
+}
+
+body {
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    font-weight: 400;
+    font-style: normal;
+    max-width: 100%;
+    /* Prevent scroll jumping and improve mobile scrolling */
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: none;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    body {
+        padding: 0;
+    }
+}
+
+/* Remove decorative elements but preserve functional borders */
+div,
+section,
+article,
+header,
+footer,
+nav,
+aside {
+    box-shadow: none;
+    text-shadow: none;
+}
+
+/* Remove background colors except white */
+body,
+html {
+    background: var(--color-bg);
+}
+
+/* Default to sharp corners, override with component classes */
+* {
+    border-radius: 0;
+}
+
+/* Modern minimal rounded corners for components - override defaults */
+.blog-card,
+.blog-grid-item,
+.resource-card,
+.resource-grid-item,
+.featured-banner,
+.card,
+.component-container {
+    border-radius: var(--border-radius-lg);
+}
+
+/* ========================================
+   Typography
+   ======================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-weight: bold;
+    color: var(--color-text);
+    margin-top: 1em;
+    margin-bottom: var(--spacing-md);
+    line-height: var(--line-height-heading);
+}
+
+h1 {
+    font-size: var(--font-size-3xl);
+}
+
+h2 {
+    font-size: var(--font-size-2xl);
+}
+
+h3 {
+    font-size: var(--font-size-xl);
+}
+
+h4,
+h5,
+h6 {
+    font-size: var(--font-size-base);
+}
+
+/* Bold text */
+strong,
+b {
+    font-weight: bold;
+}
+
+/* Italic text */
+em,
+i {
+    font-style: italic !important;
+    font-weight: 400 !important;
+}
+
+/* Bold Italic */
+strong em,
+em strong,
+b i,
+i b {
+    font-weight: bold !important;
+    font-style: italic !important;
+}
+
+/* Paragraphs */
+p {
+    margin: 0 0 1em 0;
+    text-align: left;
+    color: var(--color-text);
+    font-weight: 400;
+}
+
+/* Support text alignment from WYSIWYG editor */
+/* Works with inline styles or HTML editor */
+p[style*="text-align: center"],
+div[style*="text-align: center"],
+span[style*="text-align: center"],
+*[style*="text-align: center"] {
+    text-align: center !important;
+}
+
+p[style*="text-align: right"],
+div[style*="text-align: right"],
+span[style*="text-align: right"],
+*[style*="text-align: right"] {
+    text-align: right !important;
+}
+
+p[style*="text-align: justify"],
+div[style*="text-align: justify"],
+span[style*="text-align: justify"],
+*[style*="text-align: justify"] {
+    text-align: justify !important;
+}
+
+/* Support for CSS classes that might be added by editor */
+.text-center,
+.align-center {
+    text-align: center !important;
+}
+
+.text-right,
+.align-right {
+    text-align: right !important;
+}
+
+.text-justify,
+.align-justify {
+    text-align: justify !important;
+}
+
+/* Links - keep black but underline */
+a {
+    color: var(--color-text-link);
+    text-decoration: underline;
+}
+
+a:hover {
+    color: var(--color-text-link-hover);
+}
+
+/* ========================================
+   Lists
+   ======================================== */
+
+ul,
+ol {
+    margin: 1em 0;
+    padding-left: 2em;
+}
+
+li {
+    margin: var(--spacing-sm) 0;
+}
+
+ul {
+    list-style-type: disc;
+}
+
+ol {
+    list-style-type: decimal;
+}
+
+/* ========================================
+   Images & Figures
+   ======================================== */
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1em 0;
+}
+
+/* Image captions - typically placed below images */
+figure {
+    margin: 1em 0;
+}
+
+figure img {
+    margin: 0;
+}
+
+figcaption {
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    text-align: left;
+}
+
+/* ========================================
+   Code Elements
+   ======================================== */
+
+code,
+pre {
+    font-family: var(--font-family-mono);
+    background: var(--color-bg);
+    color: var(--color-text);
+    padding: 0;
+    border: none;
+}
+
+pre {
+    margin: 1em 0;
+    padding: 0;
+}
+
+/* ========================================
+   Blockquotes & Horizontal Rules
+   ======================================== */
+
+blockquote {
+    margin: 1em 2em;
+    padding: 0;
+    border-left: none;
+    font-style: normal;
+    color: var(--color-text);
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--color-border);
+    margin: 2em 0;
+}
+
+/* ========================================
+   Tables
+   ======================================== */
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+}
+
+td,
+th {
+    border: 1px solid var(--color-border);
+    padding: var(--spacing-sm);
+    text-align: left;
+}
+
+th {
+    font-weight: bold;
+}
+
+/* ========================================
+   Pagefind Search Highlighting
+   ======================================== */
+
+.pagefind-highlight {
+    background-color: var(--color-search-highlight-bg) !important;
+    color: var(--color-search-highlight-text) !important;
+    padding: 0.1em 0.3em !important;
+    border-radius: var(--border-radius-sm) !important;
+    font-weight: normal !important;
+}
+
+/* ========================================
+   Search Results Popup
+   ======================================== */
+
+/* Search results popup - must be global since it's appended to body */
+.search-results {
+    position: fixed;
+    /* top and left will be set dynamically via JS */
+    width: 700px;
+    min-width: 450px;
+    background-color: var(--color-header-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    max-height: 500px;
+    overflow-y: auto;
+    z-index: var(--z-search-results);
+    display: none;
+    box-shadow: var(--shadow-lg);
+    margin-top: 0;
+    padding-top: 48px;
+}
+
+/* Mobile: Ensure search results fit on screen with margins */
+@media (max-width: 768px) {
+    .search-results {
+        left: 20px !important;
+        right: 20px;
+        width: auto;
+        min-width: auto;
+        max-width: calc(100vw - 40px);
+    }
+}
+
+.search-results-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    z-index: 1;
+}
+
+.search-results-close:hover {
+    color: var(--color-text);
+}
+
+.search-results.has-results {
+    display: block;
+}
+
+.search-result-item {
+    padding: 1.25rem 1.5rem;
+    border-bottom: none;
+    cursor: pointer;
+    text-decoration: none !important;
+    color: var(--color-text);
+    display: block;
+    transition: background-color var(--transition-fast);
+    background-color: transparent;
+    position: relative;
+}
+
+.search-result-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 12.5%;
+    width: 75%;
+    height: 1px;
+    background-color: var(--color-border);
+}
+
+.search-result-item:hover {
+    background-color: var(--color-search-result-hover);
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.search-result-item * {
+    text-decoration: none !important;
+}
+
+.search-result-title {
+    font-weight: 600;
+    font-size: var(--font-size-base);
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-text);
+    line-height: var(--line-height-base);
+    text-decoration: none !important;
+}
+
+.search-result-snippet {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin: 0;
+    text-decoration: none !important;
+}
+
+.search-result-snippet mark {
+    background-color: var(--color-search-highlight-bg);
+    color: var(--color-search-highlight-text);
+    font-weight: 500;
+    padding: 0.1em 0.2em;
+    border-radius: 2px;
+}
+
+.search-no-results {
+    padding: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-align: center;
+    font-style: italic;
+}
+
+/* ========================================
+   Post Navigation
+   ======================================== */
+
+.post-nav-top,
+.post-nav-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin: 2em 0;
+    width: 100%;
+    gap: var(--spacing-md);
+}
+
+.nav-link {
+    color: var(--color-text);
+    text-decoration: underline;
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 35%;
+}
+
+.nav-link-prev {
+    margin-right: auto;
+}
+
+.nav-link-next {
+    margin-left: auto;
+    align-items: flex-end;
+    text-align: right;
+}
+
+/* When there's only a next button (no previous), keep it on the right */
+.post-nav-top:has(.nav-link-next):not(:has(.nav-link-prev)),
+.post-nav-bottom:has(.nav-link-next):not(:has(.nav-link-prev)) {
+    justify-content: flex-end;
+}
+
+.nav-direction {
+    font-weight: bold;
+    margin-bottom: 0.25em;
+    white-space: nowrap;
+    position: relative;
+}
+
+/* Add arrow before "Previous" */
+.nav-link-prev .nav-direction::before {
+    content: "←";
+    margin-right: 0.25em;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Helvetica Neue", Helvetica, sans-serif;
+    display: inline-block;
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* Add arrow after "Next" */
+.nav-link-next .nav-direction::after {
+    content: "→";
+    margin-left: 0.25em;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Helvetica Neue", Helvetica, sans-serif;
+    display: inline-block;
+    font-weight: normal;
+    font-style: normal;
+}
+
+.nav-title {
+    word-break: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+/* Mobile navigation optimizations */
+@media (max-width: 768px) {
+
+    .post-nav-top,
+    .post-nav-bottom {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin: 1.5em 0;
+    }
+
+    .post-nav-top {
+        margin-top: 2em;
+    }
+
+    .nav-link {
+        font-size: 0.85rem;
+        line-height: 1.4;
+        padding: 0;
+        flex: 1;
+        min-width: 0;
+        max-width: 40%;
+    }
+
+    .nav-link-prev {
+        margin: 0;
+        align-items: flex-start;
+    }
+
+    .nav-link-next {
+        margin: 0;
+        align-items: flex-end;
+        text-align: right;
+    }
+
+    .nav-direction {
+        font-size: 0.9em;
+        margin-bottom: 0.5em;
+        white-space: nowrap;
+    }
+
+    .nav-title {
+        line-height: 1.3;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+}
+
+/* ========================================
+   Post Header & Content
+   ======================================== */
+
+.post-header-banner {
+    margin: 2em 0;
+    text-align: center;
+}
+
+.post-header-banner img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.post-header-text {
+    text-align: center;
+    margin: 2em 0;
+}
+
+.post-header-text h1 {
+    margin-top: 0;
+}
+
+.content-images {
+    margin: 2em 0;
+}
+
+.content-images img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1em auto;
+}
+
+/* Responsive: stack images above/below header on small screens */
+@media (max-width: 768px) {
+    .post-header {
+        flex-direction: column;
+    }
+
+    .header-image-left,
+    .header-image-right {
+        order: 0;
+    }
+
+    .header-image img {
+        max-width: 150px;
+    }
+}
+
+/* ========================================
+   Site Header
+   ======================================== */
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    gap: 10px;
+}
+
+.site-header img {
+    flex-shrink: 0;
+    width: 133px;
+    height: auto;
+    margin: 0;
+}
+
+.site-header h2 {
+    text-align: center;
+    flex: 1;
+    font-size: var(--font-size-4xl);
+    margin: 0 10px;
+    line-height: var(--line-height-heading);
+    max-width: 400px;
+}
+
+.site-author {
+    max-width: 600px;
+    margin: 1.5em auto;
+}
+
+.site-author h3 {
+    text-align: center;
+    margin-top: 0;
+}
+
+/* Mobile responsive styles for site header */
+@media (max-width: 768px) {
+    .site-header img {
+        width: 80px !important;
+        height: auto !important;
+    }
+
+    .site-header h2 {
+        font-size: 1.15em !important;
+        max-width: 200px;
+        margin: 0 0px;
+    }
+
+    .site-author {
+        margin: 1.2em auto;
+    }
+
+    .site-author h3 {
+        font-size: 0.9em !important;
+    }
+}
+
+/* ========================================
+   Layout Components (from BaseLayout)
+   ======================================== */
+
+/* Theme Switcher - positioned top right */
+.theme-switcher-container {
+    position: fixed;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    z-index: var(--z-header);
+    background-color: var(--color-header-bg);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-sm);
+    box-shadow: var(--shadow-md);
+}
+
+/* Header wrapper - top bar with blur */
+.header-wrapper {
+    position: fixed;
+    top: var(--spacing-md);
+    left: var(--spacing-md);
+    right: var(--spacing-md);
+    width: calc(100% - var(--spacing-md) * 2);
+    height: var(--header-height);
+    background-color: var(--color-header-bg);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    box-sizing: border-box;
+    z-index: var(--z-header-wrapper);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0;
+}
+
+.main-content {
+    margin: 0 auto;
+    padding: 2rem 3rem;
+    max-width: var(--content-max-width-narrow);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .main-content {
+        padding: 1rem 1.25rem;
+        max-width: 100%;
+        padding-top: calc(var(--spacing-md) * 2 + var(--header-height) + 1rem);
+    }
+}
+
+/* Desktop optimizations */
+@media (min-width: 769px) {
+    .main-content {
+        padding-top: calc(var(--spacing-md) * 2 + var(--header-height) + 2rem);
+    }
+}
+
+/* On larger screens with sidebar open, ensure content isn't obscured */
+@media (min-width: 1120px) {
+    body.sidebar-open .main-content {
+        /* Sidebar is 280px, so we ensure content is centered accounting for it */
+        /* Content naturally stays centered in remaining space */
+    }
+}
+
+/* ========================================
+   Sidebar Component
+   ======================================== */
+
+.sidebar {
+    position: fixed;
+    left: var(--spacing-md);
+    top: calc(var(--header-height) + var(--spacing-md) * 2);
+    height: calc(100vh - var(--header-height) - var(--spacing-md) * 3);
+    width: var(--sidebar-width);
+    background-color: var(--color-sidebar-bg);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 2px solid var(--color-text);
+    border-radius: var(--border-radius-lg);
+    transform: translateX(calc(-100% - var(--spacing-md)));
+    transition: var(--transition-instant);
+    z-index: var(--z-sidebar);
+    overflow-y: auto;
+    overflow-x: visible;
+    padding: 0;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+    isolation: isolate;
+}
+
+.sidebar.ready {
+    transition: transform var(--transition-base);
+}
+
+.sidebar.open {
+    transform: translateX(0);
+}
+
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--color-overlay);
+    z-index: var(--z-sidebar-overlay);
+    display: none;
+    pointer-events: auto;
+    transition: opacity var(--transition-base);
+}
+
+.sidebar-overlay.active {
+    display: block;
+}
+
+/* Hide overlay on desktop - sidebar doesn't cover content */
+@media (min-width: 769px) {
+    .sidebar-overlay {
+        display: none !important;
+        pointer-events: none;
+    }
+}
+
+.sidebar-toggle {
+    position: absolute;
+    right: var(--spacing-md);
+    top: var(--spacing-md);
+    min-width: 40px;
+    height: 40px;
+    width: 40px;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: var(--z-sidebar-toggle);
+    display: flex;
+    box-shadow: none;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-sm);
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    padding: 0 0.75rem;
+    margin: 0;
+    font-weight: normal;
+    white-space: nowrap;
+    box-sizing: border-box;
+    line-height: 1;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    isolation: isolate;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        left: 0;
+        top: calc(var(--header-height) + var(--spacing-md) * 2);
+        height: calc(100vh - var(--header-height) - var(--spacing-md) * 2);
+        width: var(--sidebar-width);
+        border-radius: 0 var(--border-radius-lg) var(--border-radius-lg) 0;
+        margin-left: var(--spacing-md);
+        transform: translateX(calc(-100% - var(--spacing-md)));
+    }
+
+    .sidebar-header {
+        position: sticky;
+        top: 0;
+        left: 0;
+        width: auto;
+        z-index: var(--z-sidebar-header);
+    }
+
+    .sidebar-nav {
+        padding-top: 0;
+    }
+
+    .sidebar-toggle {
+        font-size: 0.85rem;
+        padding: 0;
+        position: absolute;
+        left: auto;
+        right: var(--spacing-md);
+        top: var(--spacing-md);
+        height: 40px;
+        width: 40px;
+        min-width: auto;
+        border: none;
+        background-color: transparent;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        align-items: center;
+        display: flex;
+        z-index: var(--z-sidebar-toggle);
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+        isolation: isolate;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .toggle-label {
+        font-size: 0.75rem;
+        line-height: 1;
+    }
+}
+
+.sidebar-toggle:active {
+    background-color: var(--color-active);
+}
+
+@media (min-width: 769px) {
+    .sidebar-toggle:hover {
+        background-color: var(--color-hover);
+    }
+}
+
+.toggle-icon {
+    width: 30px;
+    height: 30px;
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
+    -webkit-filter: brightness(0);
+    filter: brightness(0);
+}
+
+.toggle-label {
+    font-size: 0.9rem;
+}
+
+.sidebar-header {
+    position: sticky;
+    top: 0;
+    background-color: rgba(255, 255, 255, 0.95);
+    z-index: 1;
+    padding: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    border-bottom: 1px solid var(--color-border-light);
+    flex-shrink: 0;
+    height: 38.5px;
+}
+
+.sidebar.open .sidebar-header {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.sidebar-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+    margin: 0;
+    height: 60px;
+}
+
+.sidebar-close:hover {
+    opacity: 0.7;
+}
+
+.close-icon {
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+    display: block;
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+.sidebar.open .close-icon {
+    opacity: 1;
+}
+
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: visible;
+    padding: var(--spacing-md);
+    padding-top: 0;
+}
+
+.sidebar-title {
+    font-size: var(--font-size-xl);
+    font-weight: bold;
+    margin: 0 0 var(--spacing-md) 0;
+    color: var(--color-text);
+}
+
+.post-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.post-list li {
+    margin: var(--spacing-sm) 0;
+}
+
+.post-list a {
+    display: block;
+    padding: var(--spacing-sm);
+    text-decoration: none;
+    color: var(--color-text);
+    border-left: 2px solid transparent;
+    padding-left: 0.75rem;
+    margin-right: -1rem;
+    padding-right: 1rem;
+}
+
+.post-list a:hover {
+    background-color: var(--color-hover);
+    border-left-color: var(--color-border);
+}
+
+.post-list li.current a {
+    background-color: var(--color-active);
+    border: 1px solid var(--color-border-lighter);
+    border-radius: var(--border-radius-md);
+    border-left: 2px solid var(--color-border);
+    font-weight: bold;
+    margin-right: -1rem;
+    padding-right: 1rem;
+}
+
+.post-list li.current a .post-number,
+.post-list li.current a .post-title {
+    font-weight: bold;
+}
+
+.post-number {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.post-title {
+    display: block;
+    font-size: 0.95rem;
+}
+
+.sidebar-footer {
+    margin-top: 2rem;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.sidebar-footer a {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+/* On desktop, show sidebar open by default but still allow collapsing */
+@media (min-width: 768px) {
+    .sidebar-toggle {
+        display: flex;
+    }
+}
+
+/* ========================================
+   Search Input Component
+   ======================================== */
+
+.search-container {
+    position: sticky;
+    top: 0;
+    background-color: var(--color-search-container-bg);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    margin: 0 -1rem 1rem -1rem;
+    padding: 1rem;
+    z-index: 10;
+    border-bottom: 1px solid var(--color-border-lighter);
+    border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
+}
+
+.search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 0.75rem;
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.6;
+    -webkit-filter: brightness(0);
+    filter: brightness(0);
+}
+
+.search-input {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 2.5rem;
+    border: 1px solid var(--color-border-light);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-family);
+    font-size: 0.95rem;
+    box-sizing: border-box;
+    border-radius: var(--border-radius-md);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--color-border);
+    background-color: var(--color-bg);
+}
+
+.search-input::placeholder {
+    color: var(--color-text-muted);
+}
+
+/* ========================================
+   Top Right Actions Component
+   ======================================== */
+
+.top-right-actions {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: var(--z-header);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    align-items: flex-end;
+    box-sizing: border-box;
+    line-height: 0;
+}
+
+.action-button {
+    position: fixed;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 40px;
+    height: var(--header-height);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--color-text);
+    padding: 0 var(--spacing-md);
+    margin: 0;
+    font-weight: normal;
+    gap: var(--spacing-sm);
+    white-space: nowrap;
+    transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+    box-sizing: border-box;
+    line-height: 1;
+    z-index: var(--z-sidebar);
+    box-shadow: var(--shadow-sm);
+}
+
+.action-button:active {
+    background-color: var(--color-active);
+}
+
+@media (min-width: 769px) {
+    .action-button:hover {
+        background-color: var(--color-hover);
+    }
+}
+
+.action-icon {
+    width: var(--icon-size-lg);
+    height: var(--icon-size-lg);
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.action-label {
+    font-size: var(--font-size-base);
+}
+
+/* Mobile: Create unified top bar */
+@media (max-width: 768px) {
+    .top-right-actions {
+        position: relative;
+        top: auto;
+        right: auto;
+        flex-direction: row;
+        gap: 0;
+    }
+
+    .action-button {
+        position: fixed;
+        top: var(--spacing-md);
+        right: var(--spacing-md);
+        width: auto;
+        height: var(--header-height);
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--border-radius-md);
+        background-color: var(--color-bg);
+        font-size: 0.85rem;
+        padding: 0 var(--spacing-md);
+        flex-shrink: 0;
+        box-sizing: border-box;
+        justify-content: center;
+        align-items: center;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .action-label {
+        font-size: 0.85rem;
+    }
+
+    .action-button:active {
+        background-color: var(--color-active);
+    }
+}
+
+/* ========================================
+   Blog Components - Modern Minimal Style
+   ======================================== */
+
+.blog-card {
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    transition: box-shadow var(--transition-base), transform var(--transition-base);
+    box-shadow: var(--shadow-sm);
+}
+
+.blog-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.blog-card-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-md);
+    display: block;
+}
+
+.blog-card-title {
+    font-size: var(--font-size-xl);
+    font-weight: bold;
+    margin: 0 0 var(--spacing-sm) 0;
+    color: var(--color-text);
+    line-height: var(--line-height-heading);
+}
+
+.blog-card-excerpt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--spacing-md) 0;
+    line-height: var(--line-height-base);
+}
+
+.blog-card-meta {
+    display: flex;
+    gap: var(--spacing-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.blog-card-date,
+.blog-card-author {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.blog-card-link {
+    display: inline-block;
+    margin-top: var(--spacing-md);
+    color: var(--color-text-link);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px solid var(--color-text-link);
+    transition: border-color var(--transition-fast);
+}
+
+.blog-card-link:hover {
+    border-bottom-color: var(--color-text-link-hover);
+}
+
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+    margin: var(--spacing-lg) 0;
+}
+
+.blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    align-items: center;
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid var(--color-border-light);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.blog-meta-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.blog-meta-label {
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin: var(--spacing-md) 0;
+}
+
+.tag {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.tag:hover {
+    background-color: var(--color-hover);
+    border-color: var(--color-text-muted);
+}
+
+.tag.active {
+    background-color: var(--color-text);
+    color: var(--color-bg);
+    border-color: var(--color-text);
+}
+
+/* ========================================
+   Resource Components - Modern Minimal Style
+   ======================================== */
+
+.resource-card {
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    transition: box-shadow var(--transition-base), transform var(--transition-base);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+}
+
+.resource-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.resource-card-type {
+    display: inline-block;
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    font-weight: 500;
+    margin-bottom: var(--spacing-md);
+    text-transform: capitalize;
+    width: fit-content;
+}
+
+.resource-card-image {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: var(--border-radius-md);
+    margin-bottom: var(--spacing-md);
+    display: block;
+}
+
+.resource-card-title {
+    font-size: var(--font-size-lg);
+    font-weight: bold;
+    margin: 0 0 var(--spacing-sm) 0;
+    color: var(--color-text);
+    line-height: var(--line-height-heading);
+}
+
+.resource-card-summary {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--spacing-md) 0;
+    line-height: var(--line-height-base);
+    flex-grow: 1;
+}
+
+.resource-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border-light);
+}
+
+.resource-card-author,
+.resource-card-date,
+.resource-card-source {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.resource-card-link {
+    display: inline-block;
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    color: var(--color-text-link);
+    text-decoration: none;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.resource-card-link:hover {
+    background-color: var(--color-hover);
+    border-color: var(--color-text-muted);
+}
+
+.resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--spacing-lg);
+    margin: var(--spacing-lg) 0;
+}
+
+.resource-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    padding: var(--spacing-lg);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    margin-bottom: var(--spacing-lg);
+}
+
+.resource-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.resource-filter-label {
+    font-weight: 500;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+}
+
+.resource-filter-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.resource-filter-checkbox input {
+    cursor: pointer;
+    accent-color: var(--color-text);
+}
+
+/* ========================================
+   Featured Banner - Hero Section
+   ======================================== */
+
+.featured-banner {
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-xl);
+    padding: var(--spacing-2xl);
+    margin: var(--spacing-2xl) 0;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.featured-banner-image {
+    flex-shrink: 0;
+    width: 300px;
+    height: 300px;
+    object-fit: cover;
+    border-radius: var(--border-radius-lg);
+}
+
+.featured-banner-content {
+    flex-grow: 1;
+}
+
+.featured-banner-label {
+    display: inline-block;
+    background-color: var(--color-text);
+    color: var(--color-bg);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    margin-bottom: var(--spacing-md);
+    text-transform: uppercase;
+}
+
+.featured-banner-title {
+    font-size: var(--font-size-3xl);
+    font-weight: bold;
+    margin: 0 0 var(--spacing-md) 0;
+    color: var(--color-text);
+    line-height: var(--line-height-heading);
+}
+
+.featured-banner-description {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--spacing-lg) 0;
+    line-height: var(--line-height-base);
+}
+
+.featured-banner-link {
+    display: inline-block;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background-color: var(--color-text);
+    color: var(--color-bg);
+    text-decoration: none;
+    border-radius: var(--border-radius-md);
+    font-weight: 500;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.featured-banner-link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Mobile: Stack featured banner vertically */
+@media (max-width: 768px) {
+    .featured-banner {
+        flex-direction: column;
+        padding: var(--spacing-lg);
+        gap: var(--spacing-lg);
+    }
+
+    .featured-banner-image {
+        width: 100%;
+        height: 200px;
+    }
+
+    .featured-banner-title {
+        font-size: var(--font-size-2xl);
+    }
+
+    .blog-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .resource-grid {
+        grid-template-columns: 1fr;
+    }
+}

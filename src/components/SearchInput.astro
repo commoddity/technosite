@@ -1,18 +1,14 @@
 ---
-
+import { Input } from 'webcoreui/astro';
 ---
 
 <div class="search-container">
-    <div class="search-input-wrapper">
-        <img src="/icons/search.svg" alt="Search" class="search-icon" />
-        <input
-            type="text"
-            id="search-input"
-            class="search-input"
-            placeholder="Search..."
-            autocomplete="off"
-        />
-    </div>
+    <Input
+        type="text"
+        id="search-input"
+        placeholder="Search..."
+        autocomplete="off"
+    />
 </div>
 
 <script is:inline>

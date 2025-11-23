@@ -1,4 +1,5 @@
 ---
+import { Card, Badge } from 'webcoreui/astro';
 import type { Resource } from '../../lib/directus';
 import { getAssetUrl } from '../../lib/directus';
 
@@ -42,18 +43,16 @@ const resourceUrl = resource.external_url || `/resources/${resource.slug}`;
 const isExternal = !!resource.external_url;
 ---
 
-<article class="resource-card">
-    <span class="resource-card-type">{formattedType}</span>
+<Card className="resource-card" hoverable={true}>
+    <Badge theme="info" className="resource-card-type">{formattedType}</Badge>
 
-    {
-        imageFileId && (
-            <img
-                src={getAssetUrl(imageFileId)}
-                alt={resource.title}
-                class="resource-card-image"
-            />
-        )
-    }
+    {imageFileId && (
+        <img
+            src={getAssetUrl(imageFileId)}
+            alt={resource.title}
+            class="resource-card-image"
+        />
+    )}
 
     <h3 class="resource-card-title">{resource.title}</h3>
 
@@ -82,5 +81,4 @@ const isExternal = !!resource.external_url;
     >
         {isExternal ? 'Visit Resource →' : 'View Details →'}
     </a>
-</article>
-
+</Card>

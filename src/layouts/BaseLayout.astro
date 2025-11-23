@@ -1,8 +1,8 @@
 ---
-import Sidebar from "../components/Sidebar.astro";
-import TopRightActions from "../components/TopRightActions.astro";
+import AppSidebar from "../components/AppSidebar.astro";
+import { ThemeSwitcher } from "webcoreui/astro";
 import { getPosts, type Post } from "../lib/directus";
-import "../styles/global.css";
+import "../styles/global.scss";
 
 interface Props {
     title: string;
@@ -326,10 +326,13 @@ if (type === "article") {
         <script src="/_pagefind/pagefind-ui.js" type="text/javascript"></script>
     </head>
     <body>
-        <Sidebar posts={posts} currentSlug={currentSlug} />
-        <div class="header-wrapper">
-            <TopRightActions />
+        <div class="theme-switcher-container">
+            <ThemeSwitcher
+                themes={{ light: "light", dark: "dark" }}
+                toggle={true}
+            />
         </div>
+        <AppSidebar posts={posts} currentSlug={currentSlug} />
         <main class="main-content">
             <slot />
         </main>

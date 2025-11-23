@@ -1,0 +1,213 @@
+---
+// AppSidebar.astro - Wrapper for WebCore UI Sidebar with custom app logic
+import { Sidebar } from 'webcoreui/astro';
+import SearchInput from './SearchInput.astro';
+import { type Post } from '../lib/directus';
+
+interface Props {
+    posts: Post[];
+    currentSlug?: string;
+}
+
+const { posts, currentSlug } = Astro.props;
+
+// Transform posts into WebCore UI Sidebar format
+const groups = [
+    {
+        items: posts.map((post) => ({
+            name: post.title,
+            href: `/posts/${post.slug}`,
+            active: currentSlug === post.slug,
+            badge: post.order ? `${post.order}` : undefined,
+        }))
+    }
+];
+---
+
+<button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle sidebar">
+    <img src="/icons/logo.svg" alt="Logo" class="toggle-icon" />
+    <span class="toggle-label">Table of Contents</span>
+</button>
+
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<aside id="sidebar" class="sidebar app-sidebar">
+    <div class="sidebar-header">
+        <button
+            id="sidebar-close"
+            class="sidebar-close"
+            aria-label="Close sidebar"
+        >
+            <img src="/icons/close.svg" alt="Close" class="close-icon" />
+        </button>
+    </div>
+    
+    <nav class="sidebar-nav">
+        <SearchInput />
+        <h2 class="sidebar-title">Table of Contents</h2>
+        <Sidebar groups={groups} />
+    </nav>
+</aside>
+
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const toggle = document.getElementById("sidebar-toggle");
+    const close = document.getElementById("sidebar-close");
+    const overlay = document.getElementById("sidebar-overlay");
+
+    // Load saved state from localStorage and set initial state WITHOUT animation
+    const savedState = localStorage.getItem("sidebar-open");
+    const shouldBeOpen =
+        savedState !== null ? savedState === "true" : window.innerWidth >= 768;
+
+    if (sidebar) {
+        // Set initial state immediately (no transition)
+        if (shouldBeOpen) {
+            sidebar.classList.add("open");
+            if (overlay) {
+                overlay.classList.add("active");
+            }
+        }
+        // After a brief delay, enable transitions for future interactions
+        setTimeout(() => {
+            sidebar.classList.add("ready");
+        }, 10);
+    }
+
+    function updateBodyClass(isOpen: boolean) {
+        if (isOpen) {
+            document.body.classList.add("sidebar-open");
+            document.body.classList.remove("sidebar-closed");
+            if (overlay) {
+                overlay.classList.add("active");
+            }
+        } else {
+            document.body.classList.add("sidebar-closed");
+            document.body.classList.remove("sidebar-open");
+            if (overlay) {
+                overlay.classList.remove("active");
+            }
+        }
+    }
+
+    function toggleSidebar() {
+        if (sidebar) {
+            const isOpen = sidebar.classList.contains("open");
+            if (isOpen) {
+                sidebar.classList.remove("open");
+                localStorage.setItem("sidebar-open", "false");
+                updateBodyClass(false);
+            } else {
+                sidebar.classList.add("open");
+                localStorage.setItem("sidebar-open", "true");
+                updateBodyClass(true);
+            }
+        }
+    }
+
+    if (toggle && sidebar) {
+        toggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleSidebar();
+        });
+    }
+
+    if (close && sidebar) {
+        close.addEventListener("click", (e) => {
+            e.stopPropagation();
+            sidebar.classList.remove("open");
+            localStorage.setItem("sidebar-open", "false");
+            updateBodyClass(false);
+        });
+    }
+
+    // Close sidebar when clicking on overlay
+    if (overlay && sidebar) {
+        overlay.addEventListener("click", () => {
+            sidebar.classList.remove("open");
+            localStorage.setItem("sidebar-open", "false");
+            updateBodyClass(false);
+        });
+    }
+
+    // Set initial body class
+    if (sidebar) {
+        updateBodyClass(sidebar.classList.contains("open"));
+    }
+
+    // Close sidebar when clicking outside on mobile (but not when clicking links)
+    document.addEventListener("click", (e) => {
+        if (window.innerWidth < 768 && sidebar && toggle) {
+            const target = e.target as HTMLElement | null;
+            if (!target) return;
+            const isLink = target.tagName === "A" || target.closest("a");
+            // Don't close if clicking inside sidebar, toggle button, or on a link
+            if (
+                !sidebar.contains(target) &&
+                !toggle.contains(target) &&
+                !isLink
+            ) {
+                sidebar.classList.remove("open");
+                localStorage.setItem("sidebar-open", "false");
+                updateBodyClass(false);
+            }
+        }
+    });
+
+    // Close sidebar when clicking post links on mobile
+    if (sidebar) {
+        const links = sidebar.querySelectorAll("a");
+        links.forEach((link) => {
+            link.addEventListener("click", (e) => {
+                // On mobile, close the sidebar when clicking a post link
+                if (window.innerWidth < 768) {
+                    sidebar.classList.remove("open");
+                    localStorage.setItem("sidebar-open", "false");
+                    updateBodyClass(false);
+                }
+                // Allow navigation to proceed
+                e.stopPropagation();
+            });
+        });
+    }
+
+    // Scroll current post to center of sidebar
+    function scrollCurrentPostToCenter() {
+        if (!sidebar) return;
+
+        const currentPost = sidebar.querySelector('a[href*="' + window.location.pathname + '"]');
+        if (!currentPost) return;
+
+        const sidebarNav = sidebar.querySelector(".sidebar-nav");
+        if (!sidebarNav) return;
+
+        // Calculate the position to center the current post
+        const postTop = (currentPost as HTMLElement).offsetTop;
+        const postHeight = (currentPost as HTMLElement).offsetHeight;
+        const sidebarHeight = sidebarNav.clientHeight;
+
+        // Center position: scroll to post position minus half the visible height, plus half the post height
+        const scrollPosition = postTop - sidebarHeight / 2 + postHeight / 2;
+
+        sidebarNav.scrollTop = scrollPosition;
+    }
+
+    // Scroll to current post when sidebar opens
+    if (sidebar && toggle) {
+        toggle.addEventListener("click", () => {
+            // Wait for sidebar to open (after transition)
+            setTimeout(() => {
+                if (sidebar.classList.contains("open")) {
+                    scrollCurrentPostToCenter();
+                }
+            }, 50); // Small delay to ensure DOM is ready
+        });
+    }
+
+    // Also scroll on initial load if sidebar is open
+    if (sidebar && sidebar.classList.contains("open")) {
+        setTimeout(() => {
+            scrollCurrentPostToCenter();
+        }, 100); // Delay to ensure layout is complete
+    }
+</script>

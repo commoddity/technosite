@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import astrobook from 'astrobook';
+import { webcore } from 'webcoreui/integration';
 
 export default defineConfig({
     // Static site generation (no adapter needed)
@@ -7,12 +8,14 @@ export default defineConfig({
     // TODO: Replace with your production site URL or use environment variable
     site: import.meta.env.PUBLIC_SITE_URL || undefined,
     integrations: [
+        // WebCore UI integration
+        webcore(),
         // Enable Astrobook only in development
         process.env.NODE_ENV === 'development'
             ? astrobook({
                 subpath: '/playground', // Access at http://localhost:4321/playground
                 directory: 'src/components', // Scan components directory
-                css: ['./src/styles/global.css'], // Include centralized CSS
+                css: ['./src/styles/global.scss'], // Include centralized Sass
                 title: 'TechnoSite Component Playground',
             })
             : null,

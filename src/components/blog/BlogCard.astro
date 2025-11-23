@@ -1,4 +1,5 @@
 ---
+import { Card } from 'webcoreui/astro';
 import type { Post } from '../../lib/directus';
 import { getAssetUrl } from '../../lib/directus';
 
@@ -44,16 +45,14 @@ const excerpt = showExcerpt ? extractText(post.content, 150) : '';
 const postUrl = `/posts/${post.slug}`;
 ---
 
-<article class="blog-card">
-    {
-        imageFileId && (
-            <img
-                src={getAssetUrl(imageFileId)}
-                alt={post.title}
-                class="blog-card-image"
-            />
-        )
-    }
+<Card className="blog-card" hoverable={true}>
+    {imageFileId && (
+        <img
+            src={getAssetUrl(imageFileId)}
+            alt={post.title}
+            class="blog-card-image"
+        />
+    )}
 
     <h3 class="blog-card-title">{post.title}</h3>
 
@@ -65,5 +64,4 @@ const postUrl = `/posts/${post.slug}`;
     </div>
 
     <a href={postUrl} class="blog-card-link">Read More →</a>
-</article>
-
+</Card>
