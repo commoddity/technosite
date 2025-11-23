@@ -1,36 +1,42 @@
 ---
-import { Button, Card, Icon } from 'webcoreui/astro'
+import { Button, Card, Icon } from "webcoreui/astro";
 
-import type { TilesProps } from './tiles'
-import styles from './tiles.module.scss'
+import type { TilesProps } from "./tiles";
 
 interface Props extends TilesProps {}
 
-const {
-    columns,
-    items
-} = Astro.props
+const { columns, items } = Astro.props;
 ---
 
-<div class:list={[
-    'grid sm',
-    columns && `xs-${columns}`,
-    (items.length > 1 && items.length !== 3 && !columns) && 'xs-2',
-    (items.length === 3 && !columns) && 'xs-3'
-]}>
-    {items.map(item => (
-        <Button theme="flat" className={styles.btn} href={item.href} target={item.target}>
-            <Card secondary={true} className={styles.card}>
-                {item.icon && (
-                    <Fragment>
-                        {item.icon.startsWith('<svg')
-                            ? <Fragment set:html={item.icon} />
-                            : <Icon type={item.icon} />
-                        }
-                    </Fragment>
-                )}
-                {item.label}
-            </Card>
-        </Button>
-    ))}
+<div
+    class:list={[
+        "grid sm",
+        columns && `xs-${columns}`,
+        items.length > 1 && items.length !== 3 && !columns && "xs-2",
+        items.length === 3 && !columns && "xs-3",
+    ]}
+>
+    {
+        items.map((item) => (
+            <Button
+                theme="flat"
+                className="tiles-btn"
+                href={item.href}
+                target={item.target}
+            >
+                <Card secondary={true} className="tiles-card">
+                    {item.icon && (
+                        <Fragment>
+                            {item.icon.startsWith("<svg") ? (
+                                <Fragment set:html={item.icon} />
+                            ) : (
+                                <Icon type={item.icon} />
+                            )}
+                        </Fragment>
+                    )}
+                    {item.label}
+                </Card>
+            </Button>
+        ))
+    }
 </div>

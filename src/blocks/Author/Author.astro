@@ -5,7 +5,6 @@ import { Avatar, Card } from 'webcoreui/astro'
 import Socials from '@blocks/Socials/Socials.astro'
 
 import type { AuthorProps } from './author'
-import styles from './author.module.scss'
 
 interface Props extends AuthorProps {}
 
@@ -26,7 +25,7 @@ const classes = classNames([
 ---
 
 <Card bodyClassName={classes} {...rest}>
-    <div class={styles.meta}>
+    <div class="author-meta">
         <Avatar img={img.src} {...img} />
         <div class="flex column xxs">
             <strong>{name}</strong>
@@ -34,5 +33,5 @@ const classes = classNames([
             {socials?.links?.length && <Socials {...socials} />}
         </div>
     </div>
-    <div class={styles.description} set:html={description} />
+    <div class="author-description" set:html={description} />
 </Card>

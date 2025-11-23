@@ -6,7 +6,6 @@ import {
 } from 'webcoreui/astro'
 
 import type { BlogCardProps } from './blogCard'
-import styles from './blog-card.module.scss'
 
 interface Props extends BlogCardProps {}
 
@@ -22,11 +21,11 @@ const {
 } = Astro.props
 ---
 
-<a href={href} target={target} class:list={[styles.link, className]}>
+<a href={href} target={target} class:list={['blog-card-link', className]}>
     <Card
         {...rest}
-        className={styles.card}
-        bodyClassName={classNames([styles.body, secondary && styles.secondary])}
+        className="blog-card-card"
+        bodyClassName={classNames(['blog-card-body', secondary && 'blog-card-body-secondary'])}
         secondary={true}
     >
         <img

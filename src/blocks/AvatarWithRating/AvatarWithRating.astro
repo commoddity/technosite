@@ -2,7 +2,6 @@
 import { Avatar, Rating } from 'webcoreui/astro'
 
 import type { AvatarWithRatingProps } from './avatarWithRating'
-import styles from './avatar-with-rating.module.scss'
 
 interface Props extends AvatarWithRatingProps {}
 
@@ -16,7 +15,7 @@ const {
 
 const classes = [
     'flex sm items-center',
-    styles.avatar,
+    'avatar-with-rating',
     className
 ]
 ---
@@ -24,7 +23,7 @@ const classes = [
 <div class:list={classes}>
     <Avatar {...avatar} />
     <div class:list={['flex xxs', reverse ? 'column-reverse' : 'column']}>
-        <Rating {...rating} className={styles.rating} />
+        <Rating {...rating} className="avatar-with-rating-rating" />
         {text && (
             <span class="muted" set:html={text} />
         )}

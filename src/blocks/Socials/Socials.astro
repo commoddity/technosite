@@ -3,7 +3,6 @@ import { Icon } from 'webcoreui/astro'
 
 import { iconMap } from './iconMap'
 import type { SocialsProps } from './socials'
-import styles from './socials.module.scss'
 
 interface Props extends SocialsProps {}
 
@@ -16,7 +15,7 @@ const {
 } = Astro.props
 
 const classes = [
-    styles.socials,
+    'socials',
     className
 ]
 

@@ -7,8 +7,6 @@ import Hero from '@blocks/Hero/Hero.astro'
 import Layout from '@blocks/Layout/Layout.astro'
 import Tiles from '@blocks/Tiles/Tiles.astro'
 
-import styles from './blog.module.scss'
-
 import { ConditionalWrapper } from 'webcoreui/astro'
 
 interface Props extends BlogProps {}
@@ -36,8 +34,8 @@ const {
     )}
 
     {hero && (
-        <div slot="atf" class={styles.hero}>
-            <Hero {...hero} className={styles.container} />
+        <div slot="atf" class="blog-layout-hero">
+            <Hero {...hero} className="blog-layout-container" />
         </div>
     )}
 
@@ -68,12 +66,12 @@ const {
             children
         </section>
         {Astro.slots.default && (
-            <section class={styles.main}>
+            <section class="blog-layout-main">
                 <slot />
             </section>
         )}
         {!!recommended?.length && (
-            <section class={styles.recommended}>
+            <section class="blog-layout-recommended">
                 <h2>{recommendedTitle}</h2>
                 <div class="grid">
                     {recommended.map(post => <BlogCard {...post} />)}
