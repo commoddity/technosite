@@ -1,7 +1,7 @@
 ---
-import { Card, Badge } from 'webcoreui/astro';
-import type { Resource } from '../../lib/directus';
-import { getAssetUrl } from '../../lib/directus';
+import { Card, Badge } from "webcoreui/astro";
+import type { Resource } from "../../lib/directus";
+import { getAssetUrl } from "../../lib/directus";
 
 interface Props {
     resource: Resource;
@@ -14,16 +14,16 @@ const { resource, showSummary = true, showImage = true } = Astro.props;
 // Helper to get file ID from various structures
 function getFileId(file: any): string | null {
     if (!file) return null;
-    if (file?.id && typeof file.id === 'string') {
+    if (file?.id && typeof file.id === "string") {
         return file.id;
     }
     if (file.directus_files_id?.id) {
         return file.directus_files_id.id;
     }
-    if (typeof file.directus_files_id === 'string') {
+    if (typeof file.directus_files_id === "string") {
         return file.directus_files_id;
     }
-    if (typeof file === 'string') {
+    if (typeof file === "string") {
         return file;
     }
     return null;
@@ -32,12 +32,15 @@ function getFileId(file: any): string | null {
 // Format resource type for display
 function formatResourceType(type: string): string {
     return type
-        .split('_')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
 }
 
-const imageFileId = showImage && resource.featured_image ? getFileId(resource.featured_image) : null;
+const imageFileId =
+    showImage && resource.featured_image
+        ? getFileId(resource.featured_image)
+        : null;
 const formattedType = formatResourceType(resource.resource_type);
 const resourceUrl = resource.external_url || `/resources/${resource.slug}`;
 const isExternal = !!resource.external_url;
@@ -46,39 +49,47 @@ const isExternal = !!resource.external_url;
 <Card className="resource-card" hoverable={true}>
     <Badge theme="info" className="resource-card-type">{formattedType}</Badge>
 
-    {imageFileId && (
-        <img
-            src={getAssetUrl(imageFileId)}
-            alt={resource.title}
-            class="resource-card-image"
-        />
-    )}
+    {
+        imageFileId && (
+            <img
+                src={getAssetUrl(imageFileId)}
+                alt={resource.title}
+                class="resource-card-image"
+            />
+        )
+    }
 
     <h3 class="resource-card-title">{resource.title}</h3>
 
-    {showSummary && resource.summary && (
-        <p class="resource-card-summary">{resource.summary}</p>
-    )}
+    {
+        showSummary && resource.summary && (
+            <p class="resource-card-summary">{resource.summary}</p>
+        )
+    }
 
     <div class="resource-card-meta">
-        {resource.author && (
-            <span class="resource-card-author">
-                <strong>By:</strong> {resource.author}
-            </span>
-        )}
-        {resource.publication_date && (
-            <time class="resource-card-date">
-                {new Date(resource.publication_date).toLocaleDateString()}
-            </time>
-        )}
+        {
+            resource.author && (
+                <span class="resource-card-author">
+                    <strong>By:</strong> {resource.author}
+                </span>
+            )
+        }
+        {
+            resource.publication_date && (
+                <time class="resource-card-date">
+                    {new Date(resource.publication_date).toLocaleDateString()}
+                </time>
+            )
+        }
     </div>
 
     <a
         href={resourceUrl}
         class="resource-card-link"
-        target={isExternal ? '_blank' : undefined}
-        rel={isExternal ? 'noopener noreferrer' : undefined}
+        target={isExternal ? "_blank" : undefined}
+        rel={isExternal ? "noopener noreferrer" : undefined}
     >
-        {isExternal ? 'Visit Resource →' : 'View Details →'}
+        {isExternal ? "Visit Resource →" : "View Details →"}
     </a>
 </Card>

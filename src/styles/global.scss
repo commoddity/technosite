@@ -1,8 +1,238 @@
 /* ========================================
-   WebCore UI Integration
-   WebCore UI styles are imported automatically via astro.config.mjs integration
-   This file contains custom app-specific styles
+   GLOBAL STYLES (global.scss)
+   
+   Purpose: Centralized styling for all app-specific components and layouts
+   
+   Architecture:
+   - WebCore UI styles are imported automatically via astro.config.mjs integration
+   - This file contains ONLY custom app-specific styles (no hardcoded colors)
+   - All theme variables (colors, spacing, typography) defined in theme variables section below
+   - Component-specific styles organized alphabetically by component name
+   
+   Dark Mode:
+   - Styles automatically adapt via CSS variables (--color-text, --color-bg, etc.)
+   - [data-theme="dark"] overrides handled in each component section
+   - ThemeSwitcher component (BaseLayout.astro) applies data-theme attribute
+   
+   Do NOT add component-specific <style> blocks in .astro files
+   All styles must use CSS variables from the theme
    ======================================== */
+
+/* ========================================
+   Top Navigation Bar
+   ======================================== */
+
+.top-navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background-color: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-light);
+    z-index: var(--z-header);
+    backdrop-filter: blur(10px);
+    background-color: rgba(255, 255, 255, 0.95);
+}
+
+.navbar-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1400px;
+    margin: 0 auto;
+    height: 100%;
+    padding: 0 var(--spacing-lg);
+}
+
+.navbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.sidebar-toggle-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    border-radius: var(--border-radius-sm);
+    transition: background-color var(--transition-fast);
+    padding: 0;
+}
+
+.sidebar-toggle-button:hover {
+    background-color: var(--color-hover);
+}
+
+[data-theme="dark"] .sidebar-toggle-button {
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .sidebar-toggle-button:hover {
+    background-color: var(--color-hover);
+}
+
+/* Dark mode sidebar */
+[data-theme="dark"] .app-sidebar {
+    background-color: var(--color-bg);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .sidebar-header {
+    border-bottom-color: var(--color-border);
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-decoration: none;
+    color: var(--color-text);
+}
+
+.navbar-logo {
+    width: 32px;
+    height: 32px;
+}
+
+.navbar-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+}
+
+.navbar-links {
+    display: flex;
+    gap: var(--spacing-lg);
+}
+
+.navbar-links a {
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    transition: color var(--transition-fast);
+}
+
+.navbar-links a:hover {
+    color: var(--color-text-link-hover);
+}
+
+.theme-switcher-container {
+    display: flex;
+    align-items: center;
+}
+
+/* Adjust main content and sidebar for top navbar */
+.app-sidebar {
+    position: fixed;
+    top: calc(60px + var(--spacing-lg));
+    left: -100%;
+    width: 280px;
+    height: calc(100vh - 120px - 2 * var(--spacing-lg));
+    margin: 0;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    display: flex;
+    flex-direction: column;
+    z-index: var(--z-sidebar);
+    transition: left var(--transition-base);
+    position: relative;
+}
+
+.app-sidebar.open {
+    left: var(--spacing-lg);
+}
+
+.app-sidebar.ready {
+    transition: left var(--transition-base);
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.sidebar-theme-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--spacing-md) var(--spacing-md);
+}
+
+/* Ensure WebCore UI Input in sidebar always shows border */
+.sidebar-nav :global(.w-input) {
+    border: 1px solid var(--color-border-light) !important;
+}
+
+.sidebar-nav :global(.w-input:focus) {
+    border-color: var(--color-border) !important;
+}
+
+[data-theme="dark"] .sidebar-nav :global(.w-input) {
+    border-color: var(--color-border) !important;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-base), visibility var(--transition-base);
+    z-index: calc(var(--z-sidebar) - 1);
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.main-content {
+    margin-top: 60px;
+}
+
+/* Dark mode navbar */
+[data-theme="dark"] .top-navbar {
+    background-color: rgba(26, 26, 26, 0.95);
+    border-bottom-color: var(--color-border);
+}
+
+[data-theme="dark"] .navbar-title {
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .sidebar-toggle-btn {
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .sidebar-toggle-btn:hover {
+    background-color: var(--color-hover);
+}
 
 /* ========================================
    CSS Custom Properties (Runtime Theme Variables)
@@ -1746,4 +1976,356 @@ th {
     .resource-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* ========================================
+   Blog Template - WebCore UI Structure
+   Hero, Tiles, Sections, Author Blocks
+   ======================================== */
+
+/* Blog Hero Block - Full Width Colored Background */
+.blog-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: var(--spacing-2xl) 0;
+    margin-bottom: var(--spacing-2xl);
+    width: 100%;
+}
+
+.hero-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-2xl);
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+}
+
+.hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.hero-heading {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #ffffff;
+    margin: var(--spacing-sm) 0;
+    line-height: 1.2;
+}
+
+.hero-subheading {
+    font-size: 1.25rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0 0 var(--spacing-md) 0;
+    line-height: 1.6;
+}
+
+.hero-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-md);
+}
+
+.hero-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-image img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--border-radius-lg);
+    object-fit: cover;
+    max-height: 400px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Blog Sections */
+.blog-section {
+    max-width: 1200px;
+    margin: var(--spacing-2xl) auto;
+    padding: 0 var(--spacing-lg);
+}
+
+.section-title {
+    font-size: var(--font-size-2xl);
+    font-weight: bold;
+    margin-bottom: var(--spacing-xl);
+    text-align: center;
+    color: var(--color-text);
+}
+
+/* Tiles Block */
+.tiles-block {
+    display: grid;
+    grid-template-columns: repeat(var(--tiles-columns, 3), 1fr);
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.tile-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-2xl) var(--spacing-lg);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    text-decoration: none;
+    transition: all var(--transition-base);
+    min-height: 120px;
+    gap: var(--spacing-sm);
+}
+
+.tile-item:hover {
+    background-color: var(--color-hover);
+    border-color: var(--color-border);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.tile-icon {
+    font-size: var(--icon-size-lg);
+    margin-bottom: var(--spacing-sm);
+}
+
+.tile-label {
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    color: var(--color-text);
+    text-align: center;
+}
+
+/* Blog Grid - Posts and Recommended */
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.blog-grid-small {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+
+/* Author Block */
+.author-block {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-xl);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-lg);
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.author-info {
+    flex: 1;
+}
+
+.author-name {
+    font-size: var(--font-size-xl);
+    font-weight: bold;
+    margin: 0 0 var(--spacing-xs) 0;
+    color: var(--color-text);
+}
+
+.author-role {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--spacing-sm) 0;
+}
+
+.author-description {
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    margin: 0 0 var(--spacing-md) 0;
+    line-height: var(--line-height-base);
+}
+
+.author-socials {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+.social-link {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-link);
+    text-decoration: none;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.social-link:hover {
+    background-color: var(--color-hover);
+    border-color: var(--color-border);
+}
+
+/* Empty State */
+.empty-state {
+    max-width: var(--content-max-width);
+    margin: var(--spacing-2xl) auto;
+    padding: var(--spacing-2xl) var(--spacing-lg);
+}
+
+.empty-state {
+    text-align: center;
+    padding: var(--spacing-2xl) var(--spacing-lg);
+}
+
+.empty-state h2 {
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--spacing-md);
+}
+
+.empty-state p {
+    margin-bottom: var(--spacing-md);
+}
+
+.empty-state a {
+    display: inline-block;
+    margin-top: var(--spacing-lg);
+    padding: var(--spacing-md) var(--spacing-xl);
+    background-color: var(--color-text);
+    color: var(--color-bg);
+    text-decoration: none;
+    border-radius: var(--border-radius-md);
+    font-weight: 500;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.empty-state a:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* View All Links */
+.view-all-link {
+    text-align: center;
+    margin-top: var(--spacing-2xl);
+}
+
+.view-all-link a {
+    display: inline-block;
+    padding: var(--spacing-md) var(--spacing-xl);
+    background-color: var(--color-text);
+    color: var(--color-bg);
+    text-decoration: none;
+    border-radius: var(--border-radius-md);
+    font-weight: 500;
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.view-all-link a:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* ========================================
+   Responsive Design - Blog Template
+   ======================================== */
+
+@media (max-width: 768px) {
+    .navbar-links {
+        display: none;
+    }
+
+    .navbar-title {
+        font-size: var(--font-size-base);
+    }
+
+    .app-sidebar {
+        width: 250px;
+        margin: var(--spacing-md);
+        height: calc(100vh - 100px);
+    }
+
+    .hero-block {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+    }
+
+    .hero-heading {
+        font-size: 2rem;
+    }
+
+    .hero-subheading {
+        font-size: var(--font-size-base);
+    }
+
+    .tiles-block {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: var(--spacing-md);
+    }
+
+    .tile-item {
+        padding: var(--spacing-lg) var(--spacing-md);
+        min-height: 100px;
+    }
+
+    .blog-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .author-block {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+}
+
+/* ========================================
+   Dark Mode - Blog Template
+   ======================================== */
+
+[data-theme="dark"] .blog-hero {
+    background: linear-gradient(135deg, #5568d3 0%, #653b8f 100%);
+}
+
+[data-theme="dark"] .hero-block {
+    /* Hero block uses white text by default, works in dark mode */
+}
+
+[data-theme="dark"] .hero-heading {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .hero-subheading {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="dark"] .tile-item {
+    background-color: var(--color-bg-secondary);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .tile-item:hover {
+    background-color: var(--color-active);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .tile-label {
+    color: var(--color-text);
+}
+
+[data-theme="dark"] .author-block {
+    background-color: var(--color-bg-secondary);
+    border-color: var(--color-border);
+}
+
+[data-theme="dark"] .social-link {
+    border-color: var(--color-border);
+    color: var(--color-text-link);
+}
+
+[data-theme="dark"] .social-link:hover {
+    background-color: var(--color-hover);
 }

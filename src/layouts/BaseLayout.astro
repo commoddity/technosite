@@ -1,5 +1,6 @@
 ---
 import AppSidebar from "../components/AppSidebar.astro";
+import SidebarToggle from "../components/SidebarToggle.astro";
 import { ThemeSwitcher } from "webcoreui/astro";
 import { getPosts, type Post } from "../lib/directus";
 import "../styles/global.scss";
@@ -326,12 +327,31 @@ if (type === "article") {
         <script src="/_pagefind/pagefind-ui.js" type="text/javascript"></script>
     </head>
     <body>
-        <div class="theme-switcher-container">
-            <ThemeSwitcher
-                themes={{ light: "light", dark: "dark" }}
-                toggle={true}
-            />
-        </div>
+        <!-- Top Navigation Bar -->
+        <nav class="top-navbar">
+            <div class="navbar-container">
+                <div class="navbar-left">
+                    <SidebarToggle />
+                    <a href="/" class="navbar-brand">
+                        <img src="/icons/logo.svg" alt={DEFAULT_SITE_NAME} class="navbar-logo" />
+                        <span class="navbar-title">{DEFAULT_SITE_NAME}</span>
+                    </a>
+                </div>
+                <div class="navbar-right">
+                    <nav class="navbar-links">
+                        <a href="/posts">Articles</a>
+                        <a href="/resources">Resources</a>
+                    </nav>
+                    <div class="theme-switcher-container">
+                        <ThemeSwitcher
+                            themes={{ light: "light", dark: "dark" }}
+                            toggle={true}
+                        />
+                    </div>
+                </div>
+            </div>
+        </nav>
+
         <AppSidebar posts={posts} currentSlug={currentSlug} />
         <main class="main-content">
             <slot />
@@ -341,9 +361,8 @@ if (type === "article") {
 
 <script is:inline>
     // Update body class when sidebar state changes
-    const sidebar = document.getElementById("sidebar");
-
     function updateBodyClass() {
+        const sidebar = document.querySelector('.app-sidebar');
         if (sidebar) {
             if (sidebar.classList.contains("open")) {
                 document.body.classList.add("sidebar-open");
@@ -358,6 +377,7 @@ if (type === "article") {
     // Set initial state
     updateBodyClass();
 
+    const sidebar = document.querySelector('.app-sidebar');
     if (sidebar) {
         const observer = new MutationObserver(() => {
             updateBodyClass();

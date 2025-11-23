@@ -1,6 +1,6 @@
 ---
 // AppSidebar.astro - Wrapper for WebCore UI Sidebar with custom app logic
-import { Sidebar } from 'webcoreui/astro';
+import { Sidebar, ThemeSwitcher } from 'webcoreui/astro';
 import SearchInput from './SearchInput.astro';
 import { type Post } from '../lib/directus';
 
@@ -24,190 +24,125 @@ const groups = [
 ];
 ---
 
-<button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle sidebar">
-    <img src="/icons/logo.svg" alt="Logo" class="toggle-icon" />
-    <span class="toggle-label">Table of Contents</span>
-</button>
-
 <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
 <aside id="sidebar" class="sidebar app-sidebar">
     <div class="sidebar-header">
-        <button
-            id="sidebar-close"
-            class="sidebar-close"
-            aria-label="Close sidebar"
-        >
-            <img src="/icons/close.svg" alt="Close" class="close-icon" />
-        </button>
+        <div class="sidebar-theme-switcher">
+            <ThemeSwitcher
+                themes={{ light: "light", dark: "dark" }}
+                toggle={true}
+            />
+        </div>
     </div>
-    
+
     <nav class="sidebar-nav">
         <SearchInput />
-        <h2 class="sidebar-title">Table of Contents</h2>
         <Sidebar groups={groups} />
     </nav>
 </aside>
 
 <script>
-    const sidebar = document.getElementById("sidebar");
-    const toggle = document.getElementById("sidebar-toggle");
-    const close = document.getElementById("sidebar-close");
-    const overlay = document.getElementById("sidebar-overlay");
+    function initSidebar() {
+        const sidebar = document.querySelector(".app-sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
 
-    // Load saved state from localStorage and set initial state WITHOUT animation
-    const savedState = localStorage.getItem("sidebar-open");
-    const shouldBeOpen =
-        savedState !== null ? savedState === "true" : window.innerWidth >= 768;
+        if (!sidebar) return;
 
-    if (sidebar) {
-        // Set initial state immediately (no transition)
+        // Load saved state from localStorage - start closed by default
+        const savedState = localStorage.getItem("sidebar-open");
+        const shouldBeOpen =
+            savedState !== null ? savedState === "true" : false;
+
+        // Set initial state
         if (shouldBeOpen) {
             sidebar.classList.add("open");
             if (overlay) {
                 overlay.classList.add("active");
             }
         }
-        // After a brief delay, enable transitions for future interactions
+
+        // Enable transitions after initial render
         setTimeout(() => {
             sidebar.classList.add("ready");
         }, 10);
-    }
 
-    function updateBodyClass(isOpen: boolean) {
-        if (isOpen) {
-            document.body.classList.add("sidebar-open");
-            document.body.classList.remove("sidebar-closed");
-            if (overlay) {
-                overlay.classList.add("active");
-            }
-        } else {
-            document.body.classList.add("sidebar-closed");
-            document.body.classList.remove("sidebar-open");
-            if (overlay) {
-                overlay.classList.remove("active");
-            }
-        }
-    }
-
-    function toggleSidebar() {
-        if (sidebar) {
-            const isOpen = sidebar.classList.contains("open");
+        function updateBodyClass(isOpen) {
             if (isOpen) {
-                sidebar.classList.remove("open");
-                localStorage.setItem("sidebar-open", "false");
-                updateBodyClass(false);
+                document.body.classList.add("sidebar-open");
+                document.body.classList.remove("sidebar-closed");
+                if (overlay) {
+                    overlay.classList.add("active");
+                }
             } else {
-                sidebar.classList.add("open");
-                localStorage.setItem("sidebar-open", "true");
-                updateBodyClass(true);
+                document.body.classList.add("sidebar-closed");
+                document.body.classList.remove("sidebar-open");
+                if (overlay) {
+                    overlay.classList.remove("active");
+                }
             }
         }
-    }
 
-    if (toggle && sidebar) {
-        toggle.addEventListener("click", (e) => {
-            e.stopPropagation();
-            toggleSidebar();
-        });
-    }
-
-    if (close && sidebar) {
-        close.addEventListener("click", (e) => {
-            e.stopPropagation();
-            sidebar.classList.remove("open");
-            localStorage.setItem("sidebar-open", "false");
-            updateBodyClass(false);
-        });
-    }
-
-    // Close sidebar when clicking on overlay
-    if (overlay && sidebar) {
-        overlay.addEventListener("click", () => {
-            sidebar.classList.remove("open");
-            localStorage.setItem("sidebar-open", "false");
-            updateBodyClass(false);
-        });
-    }
-
-    // Set initial body class
-    if (sidebar) {
-        updateBodyClass(sidebar.classList.contains("open"));
-    }
-
-    // Close sidebar when clicking outside on mobile (but not when clicking links)
-    document.addEventListener("click", (e) => {
-        if (window.innerWidth < 768 && sidebar && toggle) {
-            const target = e.target as HTMLElement | null;
-            if (!target) return;
-            const isLink = target.tagName === "A" || target.closest("a");
-            // Don't close if clicking inside sidebar, toggle button, or on a link
-            if (
-                !sidebar.contains(target) &&
-                !toggle.contains(target) &&
-                !isLink
-            ) {
+        // Close sidebar when clicking on overlay
+        if (overlay) {
+            overlay.addEventListener("click", () => {
                 sidebar.classList.remove("open");
                 localStorage.setItem("sidebar-open", "false");
-                updateBodyClass(false);
-            }
+            });
         }
-    });
 
-    // Close sidebar when clicking post links on mobile
-    if (sidebar) {
+        // Close sidebar when clicking post links on mobile
         const links = sidebar.querySelectorAll("a");
         links.forEach((link) => {
-            link.addEventListener("click", (e) => {
-                // On mobile, close the sidebar when clicking a post link
+            link.addEventListener("click", () => {
                 if (window.innerWidth < 768) {
                     sidebar.classList.remove("open");
                     localStorage.setItem("sidebar-open", "false");
-                    updateBodyClass(false);
                 }
-                // Allow navigation to proceed
-                e.stopPropagation();
             });
         });
-    }
 
-    // Scroll current post to center of sidebar
-    function scrollCurrentPostToCenter() {
-        if (!sidebar) return;
+        // Scroll current post to center of sidebar
+        function scrollCurrentPostToCenter() {
+            const currentPost = sidebar.querySelector('a[href*="' + window.location.pathname + '"]');
+            if (!currentPost) return;
 
-        const currentPost = sidebar.querySelector('a[href*="' + window.location.pathname + '"]');
-        if (!currentPost) return;
+            const sidebarNav = sidebar.querySelector(".sidebar-nav");
+            if (!sidebarNav) return;
 
-        const sidebarNav = sidebar.querySelector(".sidebar-nav");
-        if (!sidebarNav) return;
+            const postTop = (currentPost as HTMLElement).offsetTop;
+            const postHeight = (currentPost as HTMLElement).offsetHeight;
+            const sidebarHeight = sidebarNav.clientHeight;
+            const scrollPosition = postTop - sidebarHeight / 2 + postHeight / 2;
 
-        // Calculate the position to center the current post
-        const postTop = (currentPost as HTMLElement).offsetTop;
-        const postHeight = (currentPost as HTMLElement).offsetHeight;
-        const sidebarHeight = sidebarNav.clientHeight;
+            sidebarNav.scrollTop = scrollPosition;
+        }
 
-        // Center position: scroll to post position minus half the visible height, plus half the post height
-        const scrollPosition = postTop - sidebarHeight / 2 + postHeight / 2;
-
-        sidebarNav.scrollTop = scrollPosition;
-    }
-
-    // Scroll to current post when sidebar opens
-    if (sidebar && toggle) {
-        toggle.addEventListener("click", () => {
-            // Wait for sidebar to open (after transition)
-            setTimeout(() => {
-                if (sidebar.classList.contains("open")) {
+        // Scroll on sidebar open
+        const observer = new MutationObserver(() => {
+            if (sidebar.classList.contains("open")) {
+                setTimeout(() => {
                     scrollCurrentPostToCenter();
-                }
-            }, 50); // Small delay to ensure DOM is ready
+                }, 50);
+            }
         });
+
+        observer.observe(sidebar, {
+            attributes: true,
+            attributeFilter: ["class"],
+        });
+
+        // Set initial state
+        updateBodyClass(sidebar.classList.contains("open"));
+
+        // Scroll on initial load if open
+        if (sidebar.classList.contains("open")) {
+            setTimeout(() => {
+                scrollCurrentPostToCenter();
+            }, 100);
+        }
     }
 
-    // Also scroll on initial load if sidebar is open
-    if (sidebar && sidebar.classList.contains("open")) {
-        setTimeout(() => {
-            scrollCurrentPostToCenter();
-        }, 100); // Delay to ensure layout is complete
-    }
+    initSidebar();
+    document.addEventListener("astro:after-swap", initSidebar);
 </script>
