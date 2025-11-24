@@ -144,7 +144,7 @@ This template gives you a **complete, production-ready foundation** for building
 
 **Current Features**:
 - 📝 **Flexible Content Types**: Add new content types (blog posts, products, events) by editing a single TypeScript file ([learn how](./directus/README.md))
-- 🎨 **CSS Centralization**: All styles centralized in theme.css + global.css with CSS variables ([learn how](./src/README.md))
+- 🎨 **CSS Centralization**: All styles centralized in theme.scss + global.scss with CSS variables ([learn how](./src/README.md))
 - 📚 **Component development playground with Astrobook**: Isolated component testing and development
 - 🔍 Built-in search with Pagefind
 - 📱 Responsive design with mobile-first approach
@@ -256,8 +256,8 @@ Your new content type will be available in Directus CMS!
 ### CSS Customization
 
 All site styling is centralized for easy modification:
-- Edit `src/styles/theme.css` to change colors, spacing, and typography
-- Edit `src/styles/global.css` to modify component styles
+- Edit `src/styles/theme.scss` to change colors, spacing, and typography
+- Edit `src/styles/global.scss` to modify component styles
 - See [src/README.md](./src/README.md) for complete CSS architecture guide
 
 ### Replace Placeholder Content
@@ -279,7 +279,7 @@ The project uses Astrobook for isolated component development:
 
 - Access component playground at `http://localhost:4321/playground` (dev mode only)
 - Create `.stories.ts` files for components to test different states
-- Components automatically use centralized CSS from `global.css`
+- Components automatically use centralized CSS from `global.scss`
 - Test components in isolation without full page context
 
 See [src/README.md (Component Development with Astrobook section)](./src/README.md#component-development-with-astrobook-phase-3) for complete guide.
@@ -324,7 +324,7 @@ This template includes detailed, LLM-optimized implementation plans for extendin
   Transform hardcoded content system into flexible registry with automatic Directus setup
   
 - **[Phase 2: CSS Centralization](./plan/phase-2-css-centralization.md)**  
-  Centralize all styling into `theme.css` (variables) and `global.css` (component styles)
+  Centralize all styling into `theme.scss` (variables) and `global.scss` (component styles)
   
 - **[Phase 3: Component Development with Astrobook](./plan/phase-3-component-development-with-astrobook.md)**  
   Isolated component development and testing playground

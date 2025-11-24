@@ -1,66 +1,279 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { getPosts } from "../lib/directus";
+import { ConditionalWrapper } from "webcoreui/astro";
 
-const posts = await getPosts();
-const firstPost = posts.length > 0 ? posts[0] : null;
+import logo from "/icons/logo.svg?raw";
 
-// TODO: Replace these default values with your site-specific information
-// These can also be configured via environment variables (PUBLIC_SITE_NAME, PUBLIC_SITE_DESCRIPTION)
-const DEFAULT_SITE_NAME = "Your Site Name"; // TODO: Replace or set PUBLIC_SITE_NAME env var
-const DEFAULT_DESCRIPTION = "TODO: Replace with your site description"; // TODO: Replace or set PUBLIC_SITE_DESCRIPTION env var
+// Import components
+import Author from "@components/Author/Author.astro";
+import BlogCard from "@components/BlogCard/BlogCard.astro";
+import Hero from "@components/Hero/Hero.astro";
+import Layout from "@layouts/Layout.astro";
+import Tiles from "@components/Tiles/Tiles.astro";
+
+// Import types
+import type { LayoutProps } from "@layouts/layout";
+import type { AuthorProps } from "@components/Author/author";
+import type { BlogCardProps } from "@components/BlogCard/blogCard";
+import type { HeroProps } from "@components/Hero/hero";
+import type { TilesProps } from "@components/Tiles/tiles";
+
+// Import Directus data fetching
+import { getPosts, getResources, getAssetUrl } from "@/lib/directus";
+import type { Post, Resource } from "@/lib/directus";
+
+// Fetch data from Directus
+const allPosts = await getPosts();
+const resources = await getResources();
+
+// Site configuration from environment variables
+const SITE_NAME = import.meta.env.PUBLIC_SITE_NAME || "TechnoSite";
+const SITE_DESCRIPTION =
+    import.meta.env.PUBLIC_SITE_DESCRIPTION ||
+    "A technical knowledge base and resource collection";
+const SITE_URL = import.meta.env.PUBLIC_SITE_URL || "http://localhost:4321";
+
+// Helper functions
+function extractText(html: string, maxLength: number = 150): string {
+    if (!html) return "";
+    const text = html
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    return text.length <= maxLength
+        ? text
+        : text.substring(0, maxLength) + "...";
+}
+
+function getFileId(file: any): string | null {
+    if (!file) return null;
+    if (typeof file === "string") return file;
+    if (file?.id) return file.id;
+    if (file.directus_files_id?.id) return file.directus_files_id.id;
+    if (typeof file.directus_files_id === "string")
+        return file.directus_files_id;
+    return null;
+}
+
+function calculateReadTime(content: string): number {
+    const words = content
+        .replace(/<[^>]*>/g, " ")
+        .trim()
+        .split(/\s+/).length;
+    return Math.max(1, Math.ceil(words / 200)); // 200 words per minute
+}
+
+// Layout configuration
+const layout: LayoutProps = {
+    seo: {
+        title: SITE_NAME,
+        url: SITE_URL,
+        description: SITE_DESCRIPTION,
+        faviconUrl: "/icons/logo.svg",
+    },
+    menu: {
+        logo: {
+            html: logo,
+        },
+        items: [{ name: "Posts", href: "/posts" }],
+    },
+    footer: {
+        logo: {
+            html: logo,
+        },
+        columns: [
+            {
+                title: "Sitemap",
+                items: [
+                    { name: "Home", href: "/" },
+                    { name: "Posts", href: "/posts" },
+                    { name: "Resources", href: "/resources" },
+                ],
+            },
+            {
+                title: "About",
+                items: [
+                    { name: "Directus CMS", href: "http://localhost:8055" },
+                    { name: "GitHub", href: "https://github.com" },
+                ],
+            },
+        ],
+        subText: `© ${new Date().getFullYear()} ${SITE_NAME}. All Rights Reserved.`,
+    },
+};
+
+// Map featured post to hero section
+const featuredPost = allPosts.length > 0 ? allPosts[0] : null;
+const hero: HeroProps | undefined = featuredPost
+    ? {
+          heading: featuredPost.title,
+          subHeading: extractText(featuredPost.content, 120),
+          buttons: [
+              { text: "Read Article", href: `/posts/${featuredPost.slug}` },
+          ],
+          badge: {
+              rounded: true,
+              theme: "secondary",
+              text: "Featured Post",
+          },
+          image: (() => {
+              const fileId = getFileId(featuredPost.header_image);
+              return fileId
+                  ? {
+                        src: getAssetUrl(fileId),
+                        alt: featuredPost.title,
+                        width: 600,
+                        height: 400,
+                    }
+                  : undefined;
+          })(),
+      }
+    : undefined;
+
+// Category tiles
+const tiles: TilesProps = {
+    columns: 3,
+    items: [
+        { label: "Tutorials", href: "/posts" },
+        { label: "Guides", href: "/posts" },
+        { label: "Articles", href: "/posts" },
+        { label: "Resources", href: "/resources" },
+        { label: "Tools", href: "/resources" },
+        { label: "Community", href: "/" },
+    ],
+};
+
+// Map posts to latest articles (up to 6)
+const posts: BlogCardProps[] | undefined =
+    allPosts.length > 0
+        ? allPosts.slice(0, 6).map((post) => ({
+              href: `/posts/${post.slug}`,
+              img: (() => {
+                  const fileId = getFileId(post.header_image);
+                  return fileId
+                      ? {
+                            src: getAssetUrl(fileId),
+                            alt: post.title,
+                            width: 400,
+                            height: 250,
+                        }
+                      : undefined;
+              })(),
+              title: post.title,
+              text: `${new Date(post.date_created).toLocaleDateString()} • ${calculateReadTime(post.content)} min read`,
+          }))
+        : undefined;
+
+// Map featured resources to recommended section
+const featuredResources = resources.filter((r) => r.featured).slice(0, 6);
+const recommended: BlogCardProps[] | undefined =
+    featuredResources.length > 0
+        ? featuredResources.map((resource) => ({
+              href: resource.external_url || `/resources/${resource.slug}`,
+              img: (() => {
+                  const fileId = getFileId(resource.featured_image);
+                  return fileId
+                      ? {
+                            src: getAssetUrl(fileId),
+                            alt: resource.title,
+                            width: 400,
+                            height: 250,
+                        }
+                      : undefined;
+              })(),
+              title: resource.title,
+              text: resource.summary || extractText(resource.description, 80),
+              secondary: true,
+          }))
+        : undefined;
+
+// Author section (optional)
+// const author: AuthorProps | undefined = undefined; // Not used currently
+
+const tilesTitle = "Browse by Category";
+const postsTitle = "Latest Articles";
+const recommendedTitle = "Recommended Resources";
+const authorTitle = "About the Author";
 ---
 
-<BaseLayout
-    title={DEFAULT_SITE_NAME}
-    description={DEFAULT_DESCRIPTION}
-    type="website"
->
-    <article>
-        <header>
-            <h1>{DEFAULT_SITE_NAME}</h1>
-        </header>
+<Layout {...layout} containerClassName="container flex column">
+    {
+        hero && (
+            <div slot="atf" class="blog-layout-hero">
+                <Hero {...hero} className="blog-layout-container" />
+            </div>
+        )
+    }
 
+    {
+        !!tiles?.items?.length && (
+            <ConditionalWrapper condition={!!tilesTitle}>
+                <section slot="wrapper">children</section>
+                {tilesTitle && <h2>{tilesTitle}</h2>}
+                <Tiles {...tiles} />
+            </ConditionalWrapper>
+        )
+    }
+
+    {
+        !!posts?.length && (
+            <ConditionalWrapper condition={!!postsTitle}>
+                <div slot="wrapper">children</div>
+                {postsTitle && <h2>{postsTitle}</h2>}
+                <div class="grid sm-2 lg-3">
+                    {posts.map((post) => (
+                        <BlogCard {...post} />
+                    ))}
+                </div>
+            </ConditionalWrapper>
+        )
+    }
+
+    <ConditionalWrapper condition={!!recommended?.length}>
+        <section slot="wrapper" class="flex column md-row">children</section>
         {
-            posts.length > 0 ? (
-                <div>
-                    <p>
-                        Welcome to your site. Content is available in the
-                        sidebar.
-                    </p>
-                    <p>
-                        <a href={`/posts/${firstPost!.slug}`}>
-                            Start reading: {firstPost!.title}
-                        </a>
-                    </p>
-                </div>
-            ) : (
-                <div>
-                    <h2>Welcome to Your Site</h2>
-                    <p>
-                        This is a placeholder homepage. Your site is working
-                        correctly!
-                    </p>
-                    <p>To add content:</p>
-                    <ol>
-                        <li>
-                            Open Directus CMS at{" "}
-                            <a href="http://localhost:8055" target="_blank">
-                                http://localhost:8055
+            allPosts.length === 0 && resources.length === 0 && (
+                <section class="blog-layout-main">
+                    <section class="empty-state">
+                        <h2>Welcome to {SITE_NAME}</h2>
+                        <p>
+                            Your site is working correctly! Add content in
+                            Directus to get started.
+                        </p>
+                        <p>
+                            <a
+                                href="http://localhost:8055"
+                                target="_blank"
+                                class="cta-button"
+                            >
+                                Open Directus CMS
                             </a>
-                        </li>
-                        <li>Log in with your admin credentials</li>
-                        <li>Create content in the "Posts" collection</li>
-                        <li>Refresh this page to see your content</li>
-                    </ol>
-                    <p>
-                        <strong>Note:</strong> Make sure the "posts" collection
-                        exists in Directus. If this is a fresh installation, run{" "}
-                        <code>yarn setup</code> to initialize the database
-                        schema.
-                    </p>
-                </div>
+                        </p>
+                    </section>
+                </section>
             )
         }
-    </article>
-</BaseLayout>
+        {
+            !!recommended?.length && (
+                <section class="blog-layout-recommended">
+                    <h2>{recommendedTitle}</h2>
+                    <div class="grid">
+                        {recommended.map((post) => (
+                            <BlogCard {...post} />
+                        ))}
+                    </div>
+                </section>
+            )
+        }
+    </ConditionalWrapper>
+
+    {
+        /* Author section - uncomment when author data is available
+    {author && (
+        <div>
+            <h2>{authorTitle}</h2>
+            <Author {...author} />
+        </div>
+    )}
+    */
+    }
+</Layout>

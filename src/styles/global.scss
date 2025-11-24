@@ -1,0 +1,511 @@
+// ============================================================================
+// Global Component Styles
+// ============================================================================
+// All component styling is centralized here using CSS variables from theme.scss
+// Components use plain class names (no SCSS modules or style blocks)
+// ============================================================================
+
+@use './theme.scss';
+
+// ========================================
+// Base Container
+// ========================================
+
+.container {
+    margin: 0 auto;
+    padding: 0 var(--spacing-xl);
+    max-width: var(--max-width-container);
+}
+
+// ========================================
+// Top Bar
+// ========================================
+
+.top-bar-wrapper {
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding: var(--spacing-md) 0;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin: 0 auto;
+    padding: 0 var(--spacing-xl);
+    max-width: var(--max-width-container);
+}
+
+.top-bar-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+
+    img {
+        height: 40px;
+        width: auto;
+        display: block;
+    }
+}
+
+.top-bar-actions {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.top-bar-actions :global(*) {
+    display: flex;
+    align-items: center;
+}
+
+// ========================================
+// Tiles Component
+// ========================================
+
+.tiles-btn {
+    padding: 2px !important;
+}
+
+.tiles-card {
+    flex: 1;
+
+    >div {
+        display: flex;
+        gap: var(--spacing-sm);
+        align-items: center;
+    }
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+// ========================================
+// Hero Component
+// ========================================
+
+.hero {
+    display: flex;
+    flex-direction: row;
+    gap: var(--spacing-md);
+
+    img {
+        flex: 1;
+        width: 100%;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: var(--font-size-5xl);
+        font-weight: var(--font-weight-bold);
+    }
+
+    h2 {
+        font-size: var(--font-size-lg);
+        color: var(--color-primary);
+        font-weight: var(--font-weight-regular);
+        margin-top: var(--spacing-xxs);
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.hero-wrapper,
+.hero img {
+    flex: 1;
+}
+
+.hero-badge {
+    margin-bottom: var(--spacing-xs);
+}
+
+.hero-cta,
+.hero-avatar {
+    margin-top: var(--spacing-md);
+}
+
+// ========================================
+// Blog Card Component
+// ========================================
+
+.blog-card-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.blog-card-body {
+    display: flex;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+
+    img {
+        width: 100%;
+    }
+
+    strong {
+        display: block;
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-bold);
+
+        +div {
+            font-size: var(--font-size-hmd);
+            margin-top: var(--spacing-xs);
+            color: var(--color-text-muted);
+        }
+    }
+
+    &:not(.blog-card-body-secondary) {
+        flex-direction: column;
+    }
+}
+
+.blog-card-body-secondary {
+
+    img,
+    strong,
+    div {
+        flex: 1;
+    }
+}
+
+// ========================================
+// Author Component
+// ========================================
+
+.author-meta {
+    display: flex;
+    gap: var(--spacing-xs);
+    min-width: fit-content;
+}
+
+.author-description {
+    border-left: 3px solid var(--color-primary-50);
+    padding-left: var(--spacing-sm);
+    font-size: var(--font-size-hmd);
+}
+
+// ========================================
+// Socials Component
+// ========================================
+
+.socials {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: var(--spacing-xxs);
+    flex-wrap: wrap;
+    list-style-type: none;
+
+    li {
+        margin: 0;
+        padding: 0;
+
+        a,
+        svg {
+            display: block;
+        }
+    }
+}
+
+// ========================================
+// Avatar With Rating Component
+// ========================================
+
+.avatar-with-rating {
+    b {
+        color: var(--color-primary);
+        font-weight: var(--font-weight-bold);
+    }
+}
+
+.avatar-with-rating-rating {
+    span:last-of-type {
+        font-size: var(--font-size-md);
+    }
+}
+
+// ========================================
+// Blog Template Layout
+// ========================================
+
+.blog-layout-hero {
+    background: var(--color-primary-60);
+}
+
+.blog-layout-container {
+    margin: 0 auto;
+    padding: 0 var(--spacing-xl);
+    max-width: var(--max-width-container);
+
+    img {
+        border-radius: var(--radius-none);
+    }
+}
+
+.blog-layout-main {
+    flex: 3;
+}
+
+.blog-layout-recommended {
+    flex: 2;
+}
+
+// ========================================
+// App Sidebar Component
+// ========================================
+
+.app-sidebar-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    height: 100%;
+    overflow: hidden;
+
+    :global(.w-sidebar) {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    :global(a[data-active="true"]) {
+        font-weight: var(--font-weight-bold);
+        background: var(--color-primary-light);
+    }
+}
+
+.theme-dark .app-sidebar-wrapper {
+    background: rgba(26, 26, 26, 0.95);
+    border-color: var(--color-border-dark, #333333);
+
+    :global(a[data-active="true"]) {
+        background: var(--color-primary-dark);
+    }
+}
+
+// Search section
+.sidebar-search {
+    flex-shrink: 0;
+}
+
+.sidebar-search-input {
+    width: 100%;
+}
+
+// Search results popup
+.search-results {
+    position: fixed;
+    display: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    max-height: 400px;
+    min-width: 300px;
+    overflow-y: auto;
+    z-index: var(--z-modal);
+    padding: var(--spacing-sm);
+
+    &.has-results {
+        display: block;
+    }
+}
+
+.search-result-item {
+    display: block;
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
+    text-decoration: none;
+    color: var(--color-text);
+    transition: background-color var(--transition-fast);
+
+    &:hover {
+        background: var(--color-primary-light);
+    }
+}
+
+.search-result-title {
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--spacing-xs);
+}
+
+.search-result-snippet {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.search-no-results {
+    padding: var(--spacing-md);
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+.search-results-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--color-text);
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+// ========================================
+// Post Content
+// ========================================
+
+.post-content {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--spacing-xl);
+
+    header {
+        margin-bottom: var(--spacing-lg);
+
+        h1 {
+            margin: 0 0 var(--spacing-md) 0;
+            font-size: var(--font-size-5xl);
+            font-weight: var(--font-weight-bold);
+            line-height: var(--line-height-tight);
+        }
+    }
+}
+
+.post-navigation-top {
+    margin-bottom: var(--spacing-lg);
+}
+
+.post-meta {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+
+    .post-author,
+    .post-date {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+
+        :global(svg) {
+            flex-shrink: 0;
+        }
+    }
+}
+
+.post-header-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 500px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-xl);
+    display: block;
+}
+
+.post-body {
+    line-height: var(--line-height-normal);
+    font-size: var(--font-size-base);
+    margin-bottom: var(--spacing-xl);
+
+    :global(h1),
+    :global(h2),
+    :global(h3),
+    :global(h4),
+    :global(h5),
+    :global(h6) {
+        margin-top: var(--spacing-lg);
+        margin-bottom: var(--spacing-md);
+        font-weight: var(--font-weight-bold);
+    }
+
+    :global(p) {
+        margin-bottom: var(--spacing-md);
+    }
+
+    :global(img) {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--radius-md);
+    }
+}
+
+.post-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid var(--color-border);
+}
+
+.post-nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    text-decoration: none;
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    transition: background-color var(--transition-fast);
+    flex: 1;
+    max-width: 45%;
+
+    &:hover {
+        background-color: var(--color-primary-light);
+    }
+
+    :global(svg) {
+        flex-shrink: 0;
+    }
+}
+
+.post-nav-prev {
+    text-align: left;
+}
+
+.post-nav-next {
+    text-align: right;
+    flex-direction: row-reverse;
+    margin-left: auto;
+}
+
+.post-nav-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--spacing-xs);
+}
+
+.post-nav-title {
+    display: block;
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-base);
+}

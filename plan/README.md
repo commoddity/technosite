@@ -38,7 +38,7 @@ Transform hardcoded content system into flexible registry where new content type
 ### Phase 2: CSS Centralization
 **[View Plan](./phase-2-css-centralization.md)**
 
-Establish a foundational CSS architecture by centralizing all styling into two files: `theme.css` for variables and `global.css` for component styles.
+Establish a foundational CSS architecture by centralizing all styling into two files: `theme.scss` for variables and `global.scss` for component styles.
 
 **Key Features:**
 - Single source of truth for all theming

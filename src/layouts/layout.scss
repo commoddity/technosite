@@ -1,0 +1,19 @@
+@use 'webcoreui/styles' as *;
+@use 'webcoreui/config' as *;
+@include setup((fontRegular: '/fonts/Inter-Regular.woff2',
+        fontBold: '/fonts/Inter-Bold.woff2',
+        themes: (light: '.theme-light',
+            dark: '.theme-dark'
+        )));
+
+.container {
+    @include spacing(auto-default);
+}
+
+// Top bar wrapper positioning in menu
+:global(:is(.top-bar-wrapper)) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}

@@ -1,14 +1,17 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import Layout from "@layouts/Layout.astro";
+import type { LayoutProps } from "@layouts/layout";
 import {
     getPostBySlug,
     getPostSlugs,
     getPosts,
     getAssetUrl,
-    type Post,
-} from "../../lib/directus";
+} from "@/lib/directus";
+import type { Post } from "@/lib/directus";
+import { Button, Icon } from "webcoreui/astro";
+import logo from "/icons/logo.svg?raw";
 
-// Generate static paths for all published posts
+// Generate static paths for all posts
 export async function getStaticPaths() {
     const slugs = await getPostSlugs();
     return slugs.map((slug) => ({
@@ -17,164 +20,175 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-const post = await getPostBySlug(slug!);
-
-// Get all posts for navigation
-const allPosts = await getPosts();
-const currentIndex = allPosts.findIndex((p) => p.slug === slug);
-const prevPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
-const nextPost =
-    currentIndex < allPosts.length - 1
-        ? allPosts[currentIndex + 1]
-        : null;
-
-if (!post) {
-    return Astro.redirect("/");
+if (!slug) {
+    return Astro.redirect("/404");
 }
 
-// Helper function to extract file ID from different possible structures
+// Fetch post data
+const post = await getPostBySlug(slug);
+
+if (!post) {
+    return Astro.redirect("/404");
+}
+
+// Fetch all posts for navigation
+const allPosts = await getPosts();
+
+// Find current post index and get next/previous posts
+const currentIndex = allPosts.findIndex((p) => p.slug === slug);
+const previousPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
+const nextPost =
+    currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
+
+// Site configuration
+const SITE_NAME = import.meta.env.PUBLIC_SITE_NAME || "TechnoSite";
+const SITE_URL = import.meta.env.PUBLIC_SITE_URL || "http://localhost:4321";
+
+// Helper function to get file ID
 function getFileId(file: any): string | null {
     if (!file) return null;
-
-    // Try different possible structures
-    if (file?.id && typeof file.id === "string") {
-        return file.id;
-    }
-    if (file.directus_files_id?.id) {
-        return file.directus_files_id.id;
-    }
-    if (typeof file.directus_files_id === "string") {
+    if (typeof file === "string") return file;
+    if (file?.id) return file.id;
+    if (file.directus_files_id?.id) return file.directus_files_id.id;
+    if (typeof file.directus_files_id === "string")
         return file.directus_files_id;
-    }
-    if (typeof file === "string") {
-        return file;
-    }
-
     return null;
 }
 
-// Helper function to replace Directus asset URLs in HTML content with local static paths
-function processContentUrls(content: string): string {
-    if (!content) return content;
-
-    // Replace any Directus asset URLs with local static paths
-    // Strip file extensions and query parameters - we just use the UUID
-    // e.g., "http://localhost:8055/assets/3d969641-d2b7-4b5d-8803-09e9e6ad7bc3.png?width=3308&height=470"
-    // becomes "/directus-assets/3d969641-d2b7-4b5d-8803-09e9e6ad7bc3"
-    return content.replace(
-        /https?:\/\/[^\/]+\/assets\/([a-f0-9-]+)(?:\.[a-zA-Z]+)?(?:\?[^"'\s>]*)?/g,
-        "/directus-assets/$1",
-    );
+// Format date nicely
+function formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    });
 }
 
-// Helper function to extract text from HTML (for post descriptions)
-function extractTextFromHtml(html: string, maxLength: number = 300): string {
-    if (!html) return "";
-    // Remove HTML tags
-    const text = html
-        .replace(/<[^>]*>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    // Truncate to max length
-    if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength).replace(/\s+\S*$/, "") + "...";
-}
-
-// Generate post-specific metadata
-const postDescription = extractTextFromHtml(post.content, 300);
-const postImage = post.header_image
-    ? (() => {
-          const fileId = getFileId(post.header_image);
-          return fileId ? getAssetUrl(fileId) : "/thumbnail.png";
-      })()
-    : "/thumbnail.png";
-const postUrl = typeof Astro.url !== "undefined" ? Astro.url.href : "";
+// Layout configuration
+const layout: LayoutProps = {
+    seo: {
+        title: `${post.title} | ${SITE_NAME}`,
+        url: `${SITE_URL}/posts/${post.slug}`,
+        description:
+            post.content
+                .replace(/<[^>]*>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+                .substring(0, 150) + "...",
+        faviconUrl: "/icons/logo.svg",
+    },
+    menu: {
+        logo: {
+            html: logo,
+        },
+        items: [{ name: "Posts", href: "/posts" }],
+    },
+    footer: {
+        logo: {
+            html: logo,
+        },
+        columns: [
+            {
+                title: "Sitemap",
+                items: [
+                    { name: "Home", href: "/" },
+                    { name: "Posts", href: "/posts" },
+                    { name: "Resources", href: "/resources" },
+                ],
+            },
+            {
+                title: "About",
+                items: [
+                    { name: "Directus CMS", href: "http://localhost:8055" },
+                    { name: "GitHub", href: "https://github.com" },
+                ],
+            },
+        ],
+        subText: `© ${new Date().getFullYear()} ${SITE_NAME}. All Rights Reserved.`,
+    },
+};
 ---
 
-<BaseLayout
-    title={post.title}
-    currentSlug={slug}
-    description={postDescription && postDescription.trim()
-        ? postDescription
-        : undefined}
-    image={postImage}
-    url={postUrl}
-    type="article"
-    publishedTime={post.date_created}
->
-    <article>
-        {
-            post.order > 1 && (
-                <nav class="post-nav-top">
-                    {prevPost && (
-                        <a
-                            href={`/posts/${prevPost.slug}`}
-                            class="nav-link nav-link-prev"
-                        >
-                            <span class="nav-direction">Previous</span>
-                            <span class="nav-title">{prevPost.title}</span>
-                        </a>
-                    )}
-                    {nextPost && (
-                        <a
-                            href={`/posts/${nextPost.slug}`}
-                            class="nav-link nav-link-next"
-                        >
-                            <span class="nav-direction">Next</span>
-                            <span class="nav-title">{nextPost.title}</span>
-                        </a>
-                    )}
-                </nav>
-            )
-        }
+<Layout {...layout}>
+    <article class="post-content">
+        <div class="post-navigation-top">
+            <Button href="/" theme="outline" size="sm">
+                <Icon type="arrow-left" slot="icon" size={16} />
+                Back to Home
+            </Button>
+        </div>
 
         {
             post.header_image &&
                 (() => {
                     const fileId = getFileId(post.header_image);
-                    return fileId ? (
-                        <header class="post-header-banner">
-                            <img
-                                src={getAssetUrl(fileId)}
-                                alt={`Header for ${post.title}`}
-                            />
-                        </header>
-                    ) : null;
+                    if (!fileId) return null;
+                    return (
+                        <img
+                            src={getAssetUrl(fileId)}
+                            alt={post.title}
+                            class="post-header-image"
+                        />
+                    );
                 })()
         }
+
+        <header>
+            <h1>{post.title}</h1>
+            <div class="post-meta">
+                {
+                    post.author && (
+                        <span class="post-author">
+                            <Icon type="user" size={14} />
+                            {post.author}
+                        </span>
+                    )
+                }
+                <time datetime={post.date_created} class="post-date">
+                    <Icon type="calendar" size={14} />
+                    {formatDate(post.date_created)}
+                </time>
+            </div>
+        </header>
+
+        <div class="post-body" set:html={post.content} />
+
         {
-            !post.header_image && (
-                <header class="post-header-text">
-                    <h1>{post.title}</h1>
-                </header>
+            (previousPost || nextPost) && (
+                <nav class="post-navigation">
+                    {previousPost ? (
+                        <a
+                            href={`/posts/${previousPost.slug}`}
+                            class="post-nav-link post-nav-prev"
+                        >
+                            <Icon type="arrow-left" size={16} />
+                            <div>
+                                <span class="post-nav-label">Previous</span>
+                                <span class="post-nav-title">
+                                    {previousPost.title}
+                                </span>
+                            </div>
+                        </a>
+                    ) : (
+                        <div />
+                    )}
+                    {nextPost && (
+                        <a
+                            href={`/posts/${nextPost.slug}`}
+                            class="post-nav-link post-nav-next"
+                        >
+                            <div>
+                                <span class="post-nav-label">Next</span>
+                                <span class="post-nav-title">
+                                    {nextPost.title}
+                                </span>
+                            </div>
+                            <Icon type="arrow-right" size={16} />
+                        </a>
+                    )}
+                </nav>
             )
         }
-
-        <div set:html={processContentUrls(post.content)} />
-
-        <nav class="post-nav-bottom">
-            {
-                post.order > 1 && prevPost && (
-                    <a
-                        href={`/posts/${prevPost.slug}`}
-                        class="nav-link nav-link-prev"
-                    >
-                        <span class="nav-direction">Previous</span>
-                        <span class="nav-title">{prevPost.title}</span>
-                    </a>
-                )
-            }
-            {
-                nextPost && (
-                    <a
-                        href={`/posts/${nextPost.slug}`}
-                        class="nav-link nav-link-next"
-                    >
-                        <span class="nav-direction">Next</span>
-                        <span class="nav-title">{nextPost.title}</span>
-                    </a>
-                )
-            }
-        </nav>
     </article>
-</BaseLayout>
+</Layout>

@@ -18,6 +18,15 @@
     "paths": {
       "@/*": [
         "src/*"
+      ],
+      "@components/*": [
+        "src/components/*"
+      ],
+      "@layouts/*": [
+        "src/layouts/*"
+      ],
+      "@img/*": [
+        "public/img/*"
       ]
     }
   },

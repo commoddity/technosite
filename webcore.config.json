@@ -1,0 +1,6 @@
+{
+    "framework": "astro",
+    "componentDir": "src/components/ui",
+    "cssPreprocessor": "sass",
+    "styleDir": "src/styles"
+}

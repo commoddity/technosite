@@ -1,16 +1,16 @@
 # Phase 2: CSS Centralization
 
-**Summary**: 🎨 This phase establishes a foundational CSS architecture by centralizing all styling into as few files as possible. Instead of scattered styles across components, everything lives in two files: `theme.css` for variables and `global.css` for component styles. This creates a single source of truth, makes customization trivial, and sets up the perfect foundation for dark mode, theming, and future UI enhancements.
+**Summary**: 🎨 This phase establishes a foundational CSS architecture by centralizing all styling into as few files as possible. Instead of scattered styles across components, everything lives in two files: `theme.scss` for variables and `global.scss` for component styles. This creates a single source of truth, makes customization trivial, and sets up the perfect foundation for dark mode, theming, and future UI enhancements.
 
-**What You'll Build**: A centralized CSS system where all theme variables (colors, spacing, typography) live in `src/styles/theme.css`, and all component styles use those variables from `src/styles/global.css`. No component-specific style blocks, no hardcoded values—just clean, maintainable, extensible CSS that future users can modify by editing just two files.
+**What You'll Build**: A centralized CSS system where all theme variables (colors, spacing, typography) live in `src/styles/theme.scss`, and all component styles use those variables from `src/styles/global.scss`. No component-specific style blocks, no hardcoded values—just clean, maintainable, extensible CSS that future users can modify by editing just two files.
 
 **Sequence Diagram**:
 ```mermaid
 sequenceDiagram
     participant Dev as 👨‍💻 Developer
     participant Components as 🎨 Components
-    participant GlobalCSS as 📄 global.css
-    participant ThemeCSS as 📄 theme.css
+    participant GlobalCSS as 📄 global.scss
+    participant ThemeCSS as 📄 theme.scss
     participant Browser as 🌐 Browser
 
     Dev->>ThemeCSS: Define all CSS variables
@@ -28,8 +28,8 @@ sequenceDiagram
 1. **🎨 CSS Centralization Strategy**
    - **Goal**: Centralize all CSS theming in as few files as possible for easy modification and extensibility
    - **File Structure**:
-     - `src/styles/theme.css` - **ALL** theme variables (colors, spacing, typography, etc.)
-     - `src/styles/global.css` - **ALL** global styles and component styles using theme variables
+     - `src/styles/theme.scss` - **ALL** theme variables (colors, spacing, typography, etc.)
+     - `src/styles/global.scss` - **ALL** global styles and component styles using theme variables
      - **No component-specific CSS files** - All styling goes through the centralized theme system
    - **Benefits**:
      - Single source of truth for all theming
@@ -38,7 +38,7 @@ sequenceDiagram
      - Consistent theming across all components
    - **Implementation**:
      ```css
-     /* src/styles/theme.css - ALL theme variables here */
+     /* src/styles/theme.scss - ALL theme variables here */
      :root {
        /* Colors - Light mode */
        --color-bg: #ffffff;
@@ -64,8 +64,8 @@ sequenceDiagram
      }
      ```
      ```css
-     /* src/styles/global.css - ALL component styles here */
-     @import './theme.css';
+     /* src/styles/global.scss - ALL component styles here */
+     @import './theme.scss';
      
      /* All component styles use theme variables */
      .sidebar { background: var(--color-sidebar-bg); }
@@ -74,13 +74,13 @@ sequenceDiagram
      ```
    - **Component Styling Rules**:
      - Components should **NOT** have `<style>` blocks with hardcoded values
-     - Components should use CSS classes defined in `global.css`
+     - Components should use CSS classes defined in `global.scss`
      - All colors, spacing, typography must reference theme variables
-     - If a component needs unique styling, add it to `global.css` using theme variables
+     - If a component needs unique styling, add it to `global.scss` using theme variables
 
-2. **🎨 Create theme.css File**
+2. **🎨 Create theme.scss File**
    - **Context**: CSS custom properties (variables) enable dynamic theming. See: https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties
-   - **Implementation**: Create `src/styles/theme.css`:
+   - **Implementation**: Create `src/styles/theme.scss`:
      ```css
      /* ========================================
         Theme Variables - Light Mode (Default)
@@ -158,12 +158,12 @@ sequenceDiagram
      - Add more variables as needed, follow naming convention
      - Test variables in browser DevTools to verify inheritance
 
-3. **🎨 Refactor global.css**
+3. **🎨 Refactor global.scss**
    - **Context**: Import order matters. Variables must be loaded before use. See: https://developer.mozilla.org/en-US/docs/Web/CSS/@import
-   - **Implementation**: Update `src/styles/global.css`:
-     ```css
+   - **Implementation**: Update `src/styles/global.scss`:
+     ```scss
      /* Import theme variables FIRST - must be at top of file */
-     @import './theme.css';
+     @import './theme.scss';
      
      /* ========================================
         Global Styles
@@ -277,12 +277,12 @@ sequenceDiagram
    - Audit all components for hardcoded styles:
      - **BaseLayout**: Remove any inline styles or `<style>` blocks
      - **Sidebar**: Replace hardcoded colors/spacing with CSS classes
-     - **TopRightActions**: Use CSS classes from `global.css`
-     - **SearchInput**: Use CSS classes from `global.css`
-     - **SearchResults**: Use CSS classes from `global.css`
+     - **TopRightActions**: Use CSS classes from `global.scss`
+     - **SearchInput**: Use CSS classes from `global.scss`
+     - **SearchResults**: Use CSS classes from `global.scss`
    - For each component:
      - Remove `<style>` blocks with hardcoded values
-     - Add appropriate CSS classes defined in `global.css`
+     - Add appropriate CSS classes defined in `global.scss`
      - Ensure all styling references theme variables
 
 5. **✅ Testing Checklist**
@@ -304,15 +304,15 @@ sequenceDiagram
 
 7. **📖 README.md Updates**
    - Update **"Project Structure"** section:
-     - Add `src/styles/theme.css` with description: "ALL theme variables (colors, spacing, typography) - single source of truth"
-     - Update `src/styles/global.css` description: "ALL component styles using theme variables - centralized CSS architecture"
+     - Add `src/styles/theme.scss` with description: "ALL theme variables (colors, spacing, typography) - single source of truth"
+     - Update `src/styles/global.scss` description: "ALL component styles using theme variables - centralized CSS architecture"
    - Add note about CSS centralization in **"Customization"** section:
      ```markdown
      ### CSS Customization
      
      All CSS is centralized for easy modification:
-     - Edit `src/styles/theme.css` to change colors, spacing, typography
-     - Edit `src/styles/global.css` to modify component styles
+     - Edit `src/styles/theme.scss` to change colors, spacing, typography
+     - Edit `src/styles/global.scss` to modify component styles
      - No need to hunt through component files
      
      See [docs/CSS_ARCHITECTURE.md](./docs/CSS_ARCHITECTURE.md) for details.

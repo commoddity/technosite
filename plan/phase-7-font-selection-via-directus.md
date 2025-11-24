@@ -253,7 +253,7 @@ sequenceDiagram
            <style set:html={customFontCSS}></style>
          )}
          
-         <!-- Override theme.css font-family variable -->
+         <!-- Override theme.scss font-family variable -->
          <style>
            :root {
              --font-family: {fontFamilyCSS};
@@ -261,7 +261,7 @@ sequenceDiagram
          </style>
          
          <!-- Load main stylesheet AFTER font variables set -->
-         <link rel="stylesheet" href="/styles/global.css" />
+         <link rel="stylesheet" href="/styles/global.scss" />
          
          <!-- ... rest of head -->
        </head>
@@ -285,7 +285,7 @@ sequenceDiagram
    - **Key Font Loading Patterns**:
      - Preconnect to Google Fonts domains for DNS/TLS resolution
      - Use `crossorigin` attribute for font preloading (CORS requirement)
-     - Override CSS variables inline (takes precedence over theme.css)
+     - Override CSS variables inline (takes precedence over theme.scss)
      - Use `set:html` for injecting @font-face CSS (Astro feature)
      - Load custom fonts with `font-display: swap` for better UX
    - **Performance Considerations**:
@@ -300,7 +300,7 @@ sequenceDiagram
      - Consider using `font-face-observer` library for advanced loading control
 
 4. **🎨 CSS Updates**
-   - Update `global.css` to use CSS variable:
+   - Update `global.scss` to use CSS variable:
      ```css
      :root {
        --font-family: "Arial MT", Arial, sans-serif;
@@ -411,7 +411,7 @@ sequenceDiagram
        ```
    - **styling.mdc**:
      - Add note: "Fonts are configured via Directus `site_settings` singleton and loaded dynamically"
-     - Add: "Use CSS variables for font-family (defined in theme.css or loaded via fonts.ts)"
+     - Add: "Use CSS variables for font-family (defined in theme.scss or loaded via fonts.ts)"
    - **project.mdc**:
      - Update Tech Stack: Add "**Fonts**: Dynamic font loading (Google Fonts, custom WOFF2, or system fonts)"
      - Update Project Structure: Add `src/lib/fonts.ts`
@@ -427,7 +427,7 @@ sequenceDiagram
 - 📄 `src/lib/fonts.ts` (new)
 - 📝 `src/lib/directus.ts` (add site_settings type if needed)
 - 🎨 `src/layouts/BaseLayout.astro` (load fonts dynamically)
-- 🎨 `src/styles/global.css` (use font variable)
+- 🎨 `src/styles/global.scss` (use font variable)
 - 📚 `docs/FONTS.md` (new)
 - 🗄️ Directus schema: `site_settings` collection (manual setup)
 
