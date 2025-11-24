@@ -1,5 +1,5 @@
 export type TopBarProps = {
-    iteins?: Array<{
+    items?: Array<{
         name: string;
         href: string;
         target?: string;
