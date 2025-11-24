@@ -5,12 +5,12 @@ import type { AuthorProps } from './author';
  * Author Story
  * 
  * Tests Author component with various states and content lengths.
- * Optimized for styling via @technosite/src/styles/global.css and @technosite/src/styles/theme.css
+ * Optimized for styling via @technosite/src/styles/global.scss and @technosite/src/styles/theme.scss
  * 
  * Customize appearance by editing:
  * - .author-meta: flex layout and spacing for avatar/name/role
  * - .author-description: text styling and border
- * - Use CSS variables from theme.css for colors and spacing
+ * - Use CSS variables from theme.scss for colors and spacing
  */
 
 const mockAuthor: AuthorProps = {

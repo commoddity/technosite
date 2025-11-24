@@ -53,7 +53,7 @@ sequenceDiagram
            ? astrobook({
                subpath: '/playground',  // Access at http://localhost:4321/playground
                directory: 'src/components',  // Scan components directory
-               css: ['./src/styles/global.css'],  // Include centralized CSS
+               css: ['./src/styles/global.scss'],  // Include centralized CSS
                title: 'TechnoSite Component Playground',
              })
            : null,
@@ -214,7 +214,7 @@ sequenceDiagram
 5. **✅ Testing Checklist**
    - Astrobook loads at configured subpath (`/playground`)
    - All component stories render correctly
-   - Components use centralized CSS from `global.css`
+   - Components use centralized CSS from `global.scss`
    - Mock data matches real Directus data structure
    - Different story variants show different states
    - Components are isolated (no dependencies on full page context)

@@ -5,12 +5,12 @@ import type { TilesProps } from './tiles';
  * Tiles Story
  * 
  * Tests Tiles component grid layouts with various column configurations and content types.
- * Optimized for styling via @technosite/src/styles/global.css and @technosite/src/styles/theme.css
+ * Optimized for styling via @technosite/src/styles/global.scss and @technosite/src/styles/theme.scss
  * 
  * Customize appearance by editing:
  * - .tiles-btn: button styling within tiles
  * - .tiles-card: card layout and flex properties
- * - Use CSS variables from theme.css for colors, spacing, and transitions
+ * - Use CSS variables from theme.scss for colors, spacing, and transitions
  * - Adjust grid column classes for responsive breakpoints
  */
 

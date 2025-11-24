@@ -10,7 +10,7 @@ src/
 ├── layouts/          # Page layout templates
 ├── pages/            # Site routes (automatically creates /page URLs)
 ├── lib/              # Data fetching helpers and utilities
-└── styles/           # Global CSS (theme.css + global.css)
+└── styles/           # Global SCSS (theme.scss + global.scss)
 ```
 
 ## Quick Reference
@@ -18,7 +18,7 @@ src/
 - **Add a new page**: Create `src/pages/your-page.astro`
 - **Add a component**: Create `src/components/YourComponent.astro`
 - **Create component story**: Create `src/components/ComponentName.stories.ts` and test at `/playground`
-- **Modify styles**: Edit `src/styles/theme.css` or `src/styles/global.css`
+- **Modify styles**: Edit `src/styles/theme.scss` or `src/styles/global.scss`
 - **Fetch content**: Use helpers from `src/lib/directus.ts`
 
 ---
@@ -29,8 +29,8 @@ src/
 
 All CSS is centralized into **two files**:
 
-1. **`src/styles/theme.css`** - Theme variables (colors, spacing, typography, layout)
-2. **`src/styles/global.css`** - Component styles using theme variables
+1. **`src/styles/theme.scss`** - Theme variables (colors, spacing, typography, layout)
+2. **`src/styles/global.scss`** - Component styles using theme variables
 
 ### Why Centralize?
 
@@ -56,7 +56,7 @@ font-size: var(--font-size-base);
 
 ### Customizing Themes
 
-To modify the site's appearance, edit **`src/styles/theme.css`**:
+To modify the site's appearance, edit **`src/styles/theme.scss`**:
 
 ```css
 :root {
@@ -89,14 +89,14 @@ To modify the site's appearance, edit **`src/styles/theme.css`**:
 }
 ```
 
-After editing `theme.css`, save and your changes appear instantly in development mode!
+After editing `theme.scss`, save and your changes appear instantly in development mode!
 
 ### Adding New Component Styles
 
 When creating a new component:
 
 1. **Don't add a `<style>` block** to the component
-2. **Add styles to `src/styles/global.css`** using CSS variables
+2. **Add styles to `src/styles/global.scss`** using CSS variables
 3. **Use semantic class names** (`.my-component`, not `.blue-box`)
 
 Example:
@@ -110,7 +110,7 @@ Example:
 ```
 
 ```css
-/* src/styles/global.css */
+/* src/styles/global.scss */
 .my-button {
   background-color: var(--color-bg);
   color: var(--color-text);
@@ -356,13 +356,13 @@ export const Open = {
 
 ### CSS and Styling in Stories
 
-Component stories automatically include the centralized CSS from `src/styles/global.css`. This means:
+Component stories automatically include the centralized CSS from `src/styles/global.scss`. This means:
 
-- All CSS variables from `src/styles/theme.css` are available
+- All CSS variables from `src/styles/theme.scss` are available
 - Components render with the same styles as in production
 - You can test how components look with different CSS variable values
 
-Edit `src/styles/theme.css` or `src/styles/global.css` and changes reflect in Astrobook instantly.
+Edit `src/styles/theme.scss` or `src/styles/global.scss` and changes reflect in Astrobook instantly.
 
 ### Troubleshooting
 
@@ -377,9 +377,9 @@ Edit `src/styles/theme.css` or `src/styles/global.css` and changes reflect in As
 - Check browser console for errors
 
 **Styling looks wrong:**
-- Ensure `src/styles/global.css` is included in astro.config.mjs
-- Verify CSS variables are correctly defined in `src/styles/theme.css`
-- Check that component classes match those in global.css
+- Ensure `src/styles/global.scss` is included in astro.config.mjs
+- Verify CSS variables are correctly defined in `src/styles/theme.scss`
+- Check that component classes match those in global.scss
 
 ### Resources
 
@@ -427,8 +427,8 @@ const posts = await getPosts();
   {posts.map(post => <a href={`/posts/${post.slug}`}>{post.title}</a>)}
 </div>
 
-<!-- Optional: Component-scoped styles (use classes from global.css instead!) -->
-<!-- <style scoped>... DON'T DO THIS - use global.css instead!</style> -->
+<!-- Optional: Component-scoped styles (use classes from global.scss instead!) -->
+<!-- <style scoped>... DON'T DO THIS - use global.scss instead!</style> -->
 
 <!-- Optional: Client scripts -->
 <script>
@@ -508,7 +508,7 @@ Replace these placeholder files with your own branded assets:
 
 ### Fonts
 - `../public/fonts/` - Custom fonts (Arial MT included by default)
-- Reference in `src/styles/global.css` using `@font-face`
+- Reference in `src/styles/global.scss` using `@font-face`
 
 ### Site Thumbnail
 - `../public/thumbnail.png` - Social media previews (1200x630px recommended)
@@ -635,8 +635,8 @@ const posts: Post[] = await getPosts();
 ## Best Practices
 
 ### CSS
-✅ Use CSS variables from `theme.css`  
-✅ Add new styles to `global.css`  
+✅ Use CSS variables from `theme.scss`  
+✅ Add new styles to `global.scss`  
 ✅ Use semantic class names  
 ✅ Keep components' style blocks empty  
 

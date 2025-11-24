@@ -106,7 +106,7 @@ $font-family: "Arial MT", Arial, sans-serif;
 $font-size-base: 1rem;
 $line-height-base: 1.5;
 
-// Spacing Scale (WebCore UI uses similar scale to your theme.css)
+// Spacing Scale (WebCore UI uses similar scale to your theme.scss)
 $spacing-xs: 0.25rem;
 $spacing-sm: 0.5rem;
 $spacing-md: 1rem;
@@ -144,9 +144,9 @@ $shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
 );
 ```
 
-**Integration with existing theme.css**:
+**Integration with existing theme.scss**:
 
-**Replace `src/styles/theme.css` with `src/styles/webcore.config.scss`** (Sass-only theming)
+**Replace `src/styles/theme.scss` with `src/styles/webcore.config.scss`** (Sass-only theming)
 - Single source of truth for all theming
 - Sass variables compile to CSS custom properties
 - WebCore UI compiles Sass to CSS at build time
@@ -592,8 +592,8 @@ import ThemeSwitcher from '../components/ui/ThemeSwitcher.astro';
 
 ```bash
 # Rename CSS files to SCSS
-mv src/styles/theme.css src/styles/webcore.config.scss
-mv src/styles/global.css src/styles/global.scss
+mv src/styles/theme.scss src/styles/webcore.config.scss
+mv src/styles/global.scss src/styles/global.scss
 ```
 
 **Step 2: Update `src/styles/global.scss`**
@@ -744,8 +744,8 @@ Note: Astro automatically compiles `.scss` files, so no manual Sass compilation 
 - [ ] Install WebCore UI: `yarn add -D webcore-ui sass`
 - [ ] Initialize: `npx webcore-ui init`
 - [ ] Create `src/styles/webcore.config.scss`
-- [ ] Rename `theme.css` → part of `webcore.config.scss`
-- [ ] Rename `global.css` → `global.scss`
+- [ ] Rename `theme.scss` → part of `webcore.config.scss`
+- [ ] Rename `global.scss` → `global.scss`
 - [ ] Add Sidebar: `npx webcore-ui add sidebar`
 - [ ] Create `AppSidebar.astro` wrapper
 - [ ] Add Input: `npx webcore-ui add input`
@@ -855,7 +855,7 @@ Add WebCore UI patterns section with reference to src/README.md styling document
 
 **Files to Create/Modify/Delete:**
 - Create: `src/styles/webcore.config.scss`, `src/components/AppSidebar.astro`, `src/components/decorators/DarkModeDecorator.astro`
-- Rename: `src/styles/theme.css` → merge into `webcore.config.scss`; `src/styles/global.css` → `global.scss`
+- Rename: `src/styles/theme.scss` → merge into `webcore.config.scss`; `src/styles/global.scss` → `global.scss`
 - Modify: `package.json`, `astro.config.mjs`, `SearchInput.astro`, `BlogCard.astro`, `ResourceCard.astro`, `BaseLayout.astro`, all `.stories.ts` files
 - Update: `README.md`, `CLAUDE.md`, `src/README.md`
 - Delete: `TopRightActions.astro`, `TopRightActions.stories.ts`, `src/lib/theme.ts`, old `phase-4-generic-ui-with-light-dark-mode.md`
@@ -909,7 +909,7 @@ When you run `npx webcore-ui add sidebar`, the component is **copied** into your
 - WebCore UI components consume Directus data normally
 
 **Phase 2 (CSS Centralization)**: ✅ Enhanced
-- Replaces `theme.css` with `webcore.config.scss`
+- Replaces `theme.scss` with `webcore.config.scss`
 - Same centralized architecture, better DX
 - Sass variables compile to CSS custom properties
 
@@ -956,7 +956,7 @@ When you run `npx webcore-ui add sidebar`, the component is **copied** into your
 
 ### 1. Replacement Compatibility
 
-✅ **Yes, 95% compatible.** WebCore UI is Astro-native. Works with Directus, Pagefind, Astrobook, static generation. Adjustments: wrap components for app logic, migrate `theme.css` → `webcore.config.scss`, update stories.
+✅ **Yes, 95% compatible.** WebCore UI is Astro-native. Works with Directus, Pagefind, Astrobook, static generation. Adjustments: wrap components for app logic, migrate `theme.scss` → `webcore.config.scss`, update stories.
 
 ### 2. Pagefind & Sidebar Functionality
 

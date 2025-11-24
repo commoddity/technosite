@@ -5,7 +5,7 @@ import type { CustomIconProps } from './icon';
  * Icon Story
  * 
  * Tests Icon component with all available icon types and size variations.
- * Optimized for styling via @technosite/src/styles/global.css and @technosite/src/styles/theme.css
+ * Optimized for styling via @technosite/src/styles/global.scss and @technosite/src/styles/theme.scss
  * 
  * Icon set includes: astro, components, config, cookie, discord, drag, edit, file, lock, lock-open, react, rocket, svelte, swatches, terminal
  * 

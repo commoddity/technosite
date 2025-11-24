@@ -5,13 +5,13 @@ import type { BlogCardProps } from './blogCard';
  * BlogCard Story
  * 
  * Tests BlogCard component in various layouts and states.
- * Optimized for styling via @technosite/src/styles/global.css and @technosite/src/styles/theme.css
+ * Optimized for styling via @technosite/src/styles/global.scss and @technosite/src/styles/theme.scss
  * 
  * Customize appearance by editing:
  * - .blog-card-link: link styling and hover states
  * - .blog-card-body: flex layout and spacing
  * - .blog-card-body-secondary: secondary layout variant
- * - Use CSS variables from theme.css for colors, spacing, and transitions
+ * - Use CSS variables from theme.scss for colors, spacing, and transitions
  */
 
 const mockBlogCard: BlogCardProps = {

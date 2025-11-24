@@ -5,12 +5,12 @@ import type { SocialsProps } from './socials';
  * Socials Story
  * 
  * Tests Socials component displaying social media links with icon recognition.
- * Optimized for styling via @technosite/src/styles/global.css and @technosite/src/styles/theme.css
+ * Optimized for styling via @technosite/src/styles/global.scss and @technosite/src/styles/theme.scss
  * 
  * Customize appearance by editing:
  * - .socials: flex layout and spacing for social links
  * - .socials li: individual link styling
- * - Use CSS variables from theme.css for colors and hover effects
+ * - Use CSS variables from theme.scss for colors and hover effects
  * 
  * Supports automatic icon detection from domain (github.com, twitter.com, linkedin.com, etc.)
  */

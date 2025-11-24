@@ -13,17 +13,17 @@ alwaysApply: true
 
 ## CRITICAL RULES
 
-**Reference:** See @src/README.md for comprehensive CSS architecture, @src/styles/theme.css for variables, @src/styles/global.css for component styles.
+**Reference:** See @src/README.md for comprehensive CSS architecture, @src/styles/theme.scss for variables, @src/styles/global.scss for component styles.
 
-- **NO component-specific `<style>` blocks** - use CSS classes from global.css
-- **ALL theme variables go in `src/styles/theme.css`** (colors, spacing, typography, layout, transitions, z-index)
-- **ALL component styles go in `src/styles/global.css`** - organized alphabetically by component
+- **NO component-specific `<style>` blocks** - use CSS classes from global.scss
+- **ALL theme variables go in `src/styles/theme.scss`** (colors, spacing, typography, layout, transitions, z-index)
+- **ALL component styles go in `src/styles/global.scss`** - organized alphabetically by component
 - **Replace hardcoded values with CSS variables**: `var(--color-text)`, `var(--spacing-md)`, `var(--font-family)`
 - Use semantic class names (`.sidebar`, `.button`, not `.blue-box`)
 
-**Why:** Centralizing all CSS in theme.css + global.css ensures consistency, makes theme changes trivial, and sets up foundation for dark mode. Component-specific styles break the centralized theme system.
+**Why:** Centralizing all CSS in theme.scss + global.scss ensures consistency, makes theme changes trivial, and sets up foundation for dark mode. Component-specific styles break the centralized theme system.
 
-**Exception:** None. ALL styles must be in global.css using variables from theme.css.
+**Exception:** None. ALL styles must be in global.scss using variables from theme.scss.
 
 ## CSS Variable Naming Convention
 
@@ -37,8 +37,8 @@ Use semantic, hierarchical names:
 
 ## Modifying styles
 
-1. **For theme changes**: Edit @src/styles/theme.css (colors, spacing, typography, layout)
-2. **For component styles**: Edit @src/styles/global.css (use CSS variables)
+1. **For theme changes**: Edit @src/styles/theme.scss (colors, spacing, typography, layout)
+2. **For component styles**: Edit @src/styles/global.scss (use CSS variables)
 3. Use semantic class names
 4. Replace hardcoded values with CSS variables
 5. Test in both dev and build modes
@@ -46,7 +46,7 @@ Use semantic, hierarchical names:
 
 ## NEVER Do These
 
-- **Use component-specific style blocks** (all CSS goes in global.css)
+- **Use component-specific style blocks** (all CSS goes in global.scss)
 - **Use hardcoded color values** (use CSS variables instead)
 - **Use hardcoded spacing/sizing** (use CSS variables instead)
 - **Duplicate CSS between components** (extract to global.css)

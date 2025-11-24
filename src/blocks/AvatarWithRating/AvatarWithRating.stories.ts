@@ -5,12 +5,12 @@ import type { AvatarWithRatingProps } from './avatarWithRating';
  * AvatarWithRating Story
  * 
  * Tests AvatarWithRating component combining avatar, rating, and descriptive text.
- * Optimized for styling via @technosite/src/styles/global.css and @technosite/src/styles/theme.css
+ * Optimized for styling via @technosite/src/styles/global.scss and @technosite/src/styles/theme.scss
  * 
  * Customize appearance by editing:
  * - .avatar-with-rating: flex layout and alignment
  * - .avatar-with-rating-rating: rating star styling and spacing
- * - Use CSS variables from theme.css for colors and spacing
+ * - Use CSS variables from theme.scss for colors and spacing
  */
 
 const mockAvatarWithRating: AvatarWithRatingProps = {

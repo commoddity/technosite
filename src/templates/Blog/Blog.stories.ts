@@ -5,14 +5,14 @@ import type { BlogProps } from './blog';
  * Blog Template Story
  * 
  * Tests the complete Blog template with all sections: hero, tiles, posts, recommended, and author.
- * Optimized for styling via @technosite/src/styles/global.css and @technosite/src/styles/theme.css
+ * Optimized for styling via @technosite/src/styles/global.scss and @technosite/src/styles/theme.scss
  * 
  * Customize appearance by editing:
  * - .blog-layout-hero: hero section styling
  * - .blog-layout-container: content container
  * - .blog-layout-main: main content area (3 columns)
  * - .blog-layout-recommended: recommended sidebar (2 columns)
- * - Use CSS variables from theme.css for layout, colors, and spacing
+ * - Use CSS variables from theme.scss for layout, colors, and spacing
  * 
  * This is a complete template composition - the most complex component in the library.
  */

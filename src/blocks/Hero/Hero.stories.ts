@@ -5,14 +5,14 @@ import type { HeroProps } from './hero';
  * Hero Story
  * 
  * Tests Hero component with various headline, image, and CTA configurations.
- * Optimized for styling via @technosite/src/styles/global.css and @technosite/src/styles/theme.css
+ * Optimized for styling via @technosite/src/styles/global.scss and @technosite/src/styles/theme.scss
  * 
  * Customize appearance by editing:
  * - .hero: flex layout and spacing
  * - .hero h1, .hero h2: typography and sizing
  * - .hero-badge: badge positioning and styling
  * - .hero-cta: button group layout
- * - Use CSS variables from theme.css for colors, spacing, and typography
+ * - Use CSS variables from theme.scss for colors, spacing, and typography
  */
 
 const mockHero: HeroProps = {
