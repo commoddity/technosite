@@ -30,6 +30,7 @@ export interface Post {
     content: string;
     order: number;
     header_image?: string | { id: string; filename_disk?: string } | null;
+    author?: string;
     translations?: PostTranslation[];
 }
 

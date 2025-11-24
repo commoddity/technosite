@@ -13,20 +13,6 @@ const {
     className
 } = Astro.props
 
-// Map rating props: webcoreui Rating expects 'score' and 'total', but we accept 'value' and 'max'
-const { value, max, ...restRating } = rating;
-// Map value -> score if value is provided, otherwise use score if present, default to 0
-const score = value !== undefined ? value : (rating.score !== undefined ? rating.score : 0);
-// Map max -> total if max is provided, otherwise use total if present, default to 5
-const total = max !== undefined ? max : (rating.total !== undefined ? rating.total : 5);
-
-// Ensure valid values: score between 0 and total, total at least 1
-const ratingProps = {
-    ...restRating,
-    score: Math.max(0, Math.min(score, total)), // Clamp score between 0 and total
-    total: Math.max(1, total), // Ensure total is at least 1
-}
-
 const classes = [
     'flex sm items-center',
     'avatar-with-rating',
@@ -37,7 +23,7 @@ const classes = [
 <div class:list={classes}>
     <Avatar {...avatar} />
     <div class:list={['flex xxs', reverse ? 'column-reverse' : 'column']}>
-        <Rating {...ratingProps} className="avatar-with-rating-rating" />
+        <Rating {...rating} className="avatar-with-rating-rating" />
         {text && (
             <span class="muted" set:html={text} />
         )}

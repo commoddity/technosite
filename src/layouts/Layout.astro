@@ -2,6 +2,7 @@
 import { ConditionalWrapper, Footer, Menu } from "webcoreui/astro";
 
 import SEO from "@components/SEO/SEO.astro";
+import TopBar from "@components/TopBar/TopBar.astro";
 
 import type { LayoutProps } from "./layout";
 import "@/styles/theme.scss";
@@ -48,13 +49,7 @@ const containerClasses = [
         </script>
     </head>
     <body {...rest}>
-        {
-            menu && (
-                <Menu {...menu}>
-                    <slot name="menu" />
-                </Menu>
-            )
-        }
+        <TopBar items={menu?.items || []} />
         <slot name="atf" />
         <main class:list={containerClasses}>
             <slot name="left-sidebar" />

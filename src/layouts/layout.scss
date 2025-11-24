@@ -10,9 +10,10 @@
     @include spacing(auto-default);
 }
 
-// Theme switcher positioning in menu
-:global(:is(.theme-switcher-wrapper)) {
-    margin-left: auto;
+// Top bar wrapper positioning in menu
+:global(:is(.top-bar-wrapper)) {
+    width: 100%;
     display: flex;
     align-items: center;
+    justify-content: space-between;
 }

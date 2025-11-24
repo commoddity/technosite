@@ -1,22 +1,21 @@
 ---
-import { Icon, ThemeSwitcher } from "webcoreui/astro";
-import { ConditionalWrapper } from 'webcoreui/astro';
+import { ConditionalWrapper } from "webcoreui/astro";
 
 import logo from "/icons/logo.svg?raw";
 
 // Import components
-import Author from '@components/Author/Author.astro';
-import BlogCard from '@components/BlogCard/BlogCard.astro';
-import Hero from '@components/Hero/Hero.astro';
-import Layout from '@layouts/Layout.astro';
-import Tiles from '@components/Tiles/Tiles.astro';
+import Author from "@components/Author/Author.astro";
+import BlogCard from "@components/BlogCard/BlogCard.astro";
+import Hero from "@components/Hero/Hero.astro";
+import Layout from "@layouts/Layout.astro";
+import Tiles from "@components/Tiles/Tiles.astro";
 
 // Import types
-import type { LayoutProps } from '@layouts/layout';
-import type { AuthorProps } from '@components/Author/author';
-import type { BlogCardProps } from '@components/BlogCard/blogCard';
-import type { HeroProps } from '@components/Hero/hero';
-import type { TilesProps } from '@components/Tiles/tiles';
+import type { LayoutProps } from "@layouts/layout";
+import type { AuthorProps } from "@components/Author/author";
+import type { BlogCardProps } from "@components/BlogCard/blogCard";
+import type { HeroProps } from "@components/Hero/hero";
+import type { TilesProps } from "@components/Tiles/tiles";
 
 // Import Directus data fetching
 import { getPosts, getResources, getAssetUrl } from "@/lib/directus";
@@ -32,12 +31,6 @@ const SITE_DESCRIPTION =
     import.meta.env.PUBLIC_SITE_DESCRIPTION ||
     "A technical knowledge base and resource collection";
 const SITE_URL = import.meta.env.PUBLIC_SITE_URL || "http://localhost:4321";
-
-// Theme configuration for ThemeSwitcher
-const THEMES = {
-    "#DDD": "theme-light",
-    "#252525": "theme-dark",
-};
 
 // Helper functions
 function extractText(html: string, maxLength: number = 150): string {
@@ -122,15 +115,17 @@ const hero: HeroProps | undefined = featuredPost
               theme: "secondary",
               text: "Featured Post",
           },
-          image: featuredPost.header_image
-              ? {
-                    src:
-                        getAssetUrl(getFileId(featuredPost.header_image)) || "",
-                    alt: featuredPost.title,
-                    width: 600,
-                    height: 400,
-                }
-              : undefined,
+          image: (() => {
+              const fileId = getFileId(featuredPost.header_image);
+              return fileId
+                  ? {
+                        src: getAssetUrl(fileId),
+                        alt: featuredPost.title,
+                        width: 600,
+                        height: 400,
+                    }
+                  : undefined;
+          })(),
       }
     : undefined;
 
@@ -152,14 +147,17 @@ const posts: BlogCardProps[] | undefined =
     allPosts.length > 0
         ? allPosts.slice(0, 6).map((post) => ({
               href: `/posts/${post.slug}`,
-              img: post.header_image
-                  ? {
-                        src: getAssetUrl(getFileId(post.header_image)) || "",
-                        alt: post.title,
-                        width: 400,
-                        height: 250,
-                    }
-                  : undefined,
+              img: (() => {
+                  const fileId = getFileId(post.header_image);
+                  return fileId
+                      ? {
+                            src: getAssetUrl(fileId),
+                            alt: post.title,
+                            width: 400,
+                            height: 250,
+                        }
+                      : undefined;
+              })(),
               title: post.title,
               text: `${new Date(post.date_created).toLocaleDateString()} • ${calculateReadTime(post.content)} min read`,
           }))
@@ -171,16 +169,17 @@ const recommended: BlogCardProps[] | undefined =
     featuredResources.length > 0
         ? featuredResources.map((resource) => ({
               href: resource.external_url || `/resources/${resource.slug}`,
-              img: resource.featured_image
-                  ? {
-                        src:
-                            getAssetUrl(getFileId(resource.featured_image)) ||
-                            "",
-                        alt: resource.title,
-                        width: 400,
-                        height: 250,
-                    }
-                  : undefined,
+              img: (() => {
+                  const fileId = getFileId(resource.featured_image);
+                  return fileId
+                      ? {
+                            src: getAssetUrl(fileId),
+                            alt: resource.title,
+                            width: 400,
+                            height: 250,
+                        }
+                      : undefined;
+              })(),
               title: resource.title,
               text: resource.summary || extractText(resource.description, 80),
               secondary: true,
@@ -188,7 +187,7 @@ const recommended: BlogCardProps[] | undefined =
         : undefined;
 
 // Author section (optional)
-const author: AuthorProps | undefined = undefined;
+// const author: AuthorProps | undefined = undefined; // Not used currently
 
 const tilesTitle = "Browse by Category";
 const postsTitle = "Latest Articles";
@@ -197,79 +196,84 @@ const authorTitle = "About the Author";
 ---
 
 <Layout {...layout} containerClassName="container flex column">
-    <div slot="menu" class="theme-switcher-wrapper">
-        <ThemeSwitcher themes={THEMES} toggle={true}>
-            <Icon type="moon" slot="primaryIcon" size={18} />
-            <Icon type="sun" slot="secondaryIcon" size={18} />
-        </ThemeSwitcher>
-    </div>
-
-    {hero && (
-        <div slot="atf" class="blog-layout-hero">
-            <Hero {...hero} className="blog-layout-container" />
-        </div>
-    )}
-
-    {!!tiles?.items?.length && (
-        <ConditionalWrapper condition={!!tilesTitle}>
-            <section slot="wrapper">children</section>
-            {tilesTitle && (
-                <h2>{tilesTitle}</h2>
-            )}
-            <Tiles {...tiles} />
-        </ConditionalWrapper>
-    )}
-
-    {!!posts?.length && (
-        <ConditionalWrapper condition={!!postsTitle}>
-            <div slot="wrapper">children</div>
-            {postsTitle && (
-                <h2>{postsTitle}</h2>
-            )}
-            <div class="grid sm-2 lg-3">
-                {posts.map(post => <BlogCard {...post} />)}
+    {
+        hero && (
+            <div slot="atf" class="blog-layout-hero">
+                <Hero {...hero} className="blog-layout-container" />
             </div>
-        </ConditionalWrapper>
-    )}
+        )
+    }
+
+    {
+        !!tiles?.items?.length && (
+            <ConditionalWrapper condition={!!tilesTitle}>
+                <section slot="wrapper">children</section>
+                {tilesTitle && <h2>{tilesTitle}</h2>}
+                <Tiles {...tiles} />
+            </ConditionalWrapper>
+        )
+    }
+
+    {
+        !!posts?.length && (
+            <ConditionalWrapper condition={!!postsTitle}>
+                <div slot="wrapper">children</div>
+                {postsTitle && <h2>{postsTitle}</h2>}
+                <div class="grid sm-2 lg-3">
+                    {posts.map((post) => (
+                        <BlogCard {...post} />
+                    ))}
+                </div>
+            </ConditionalWrapper>
+        )
+    }
 
     <ConditionalWrapper condition={!!recommended?.length}>
-        <section slot="wrapper" class="flex column md-row">
-            children
-        </section>
-        {(allPosts.length === 0 && resources.length === 0) && (
-            <section class="blog-layout-main">
-                <section class="empty-state">
-                    <h2>Welcome to {SITE_NAME}</h2>
-                    <p>
-                        Your site is working correctly! Add content in Directus to
-                        get started.
-                    </p>
-                    <p>
-                        <a
-                            href="http://localhost:8055"
-                            target="_blank"
-                            class="cta-button"
-                        >
-                            Open Directus CMS
-                        </a>
-                    </p>
+        <section slot="wrapper" class="flex column md-row">children</section>
+        {
+            allPosts.length === 0 && resources.length === 0 && (
+                <section class="blog-layout-main">
+                    <section class="empty-state">
+                        <h2>Welcome to {SITE_NAME}</h2>
+                        <p>
+                            Your site is working correctly! Add content in
+                            Directus to get started.
+                        </p>
+                        <p>
+                            <a
+                                href="http://localhost:8055"
+                                target="_blank"
+                                class="cta-button"
+                            >
+                                Open Directus CMS
+                            </a>
+                        </p>
+                    </section>
                 </section>
-            </section>
-        )}
-        {!!recommended?.length && (
-            <section class="blog-layout-recommended">
-                <h2>{recommendedTitle}</h2>
-                <div class="grid">
-                    {recommended.map(post => <BlogCard {...post} />)}
-                </div>
-            </section>
-        )}
+            )
+        }
+        {
+            !!recommended?.length && (
+                <section class="blog-layout-recommended">
+                    <h2>{recommendedTitle}</h2>
+                    <div class="grid">
+                        {recommended.map((post) => (
+                            <BlogCard {...post} />
+                        ))}
+                    </div>
+                </section>
+            )
+        }
     </ConditionalWrapper>
 
+    {
+        /* Author section - uncomment when author data is available
     {author && (
         <div>
             <h2>{authorTitle}</h2>
             <Author {...author} />
         </div>
     )}
+    */
+    }
 </Layout>

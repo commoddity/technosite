@@ -1,8 +1,14 @@
 ---
-import Layout from '@layouts/Layout.astro';
-import type { LayoutProps } from '@layouts/layout';
-import { getPostBySlug, getPostSlugs, getAssetUrl } from '@/lib/directus';
-import type { Post } from '@/lib/directus';
+import Layout from "@layouts/Layout.astro";
+import type { LayoutProps } from "@layouts/layout";
+import {
+    getPostBySlug,
+    getPostSlugs,
+    getPosts,
+    getAssetUrl,
+} from "@/lib/directus";
+import type { Post } from "@/lib/directus";
+import { Button, Icon } from "webcoreui/astro";
 import logo from "/icons/logo.svg?raw";
 
 // Generate static paths for all posts
@@ -15,15 +21,24 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 if (!slug) {
-    return Astro.redirect('/404');
+    return Astro.redirect("/404");
 }
 
 // Fetch post data
 const post = await getPostBySlug(slug);
 
 if (!post) {
-    return Astro.redirect('/404');
+    return Astro.redirect("/404");
 }
+
+// Fetch all posts for navigation
+const allPosts = await getPosts();
+
+// Find current post index and get next/previous posts
+const currentIndex = allPosts.findIndex((p) => p.slug === slug);
+const previousPost = currentIndex > 0 ? allPosts[currentIndex - 1] : null;
+const nextPost =
+    currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : null;
 
 // Site configuration
 const SITE_NAME = import.meta.env.PUBLIC_SITE_NAME || "TechnoSite";
@@ -40,16 +55,27 @@ function getFileId(file: any): string | null {
     return null;
 }
 
+// Format date nicely
+function formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    });
+}
+
 // Layout configuration
 const layout: LayoutProps = {
     seo: {
         title: `${post.title} | ${SITE_NAME}`,
         url: `${SITE_URL}/posts/${post.slug}`,
-        description: post.content
-            .replace(/<[^>]*>/g, " ")
-            .replace(/\s+/g, " ")
-            .trim()
-            .substring(0, 150) + "...",
+        description:
+            post.content
+                .replace(/<[^>]*>/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+                .substring(0, 150) + "...",
         faviconUrl: "/icons/logo.svg",
     },
     menu: {
@@ -86,20 +112,83 @@ const layout: LayoutProps = {
 
 <Layout {...layout}>
     <article class="post-content">
-        {post.header_image && (
-            <img
-                src={getAssetUrl(getFileId(post.header_image)) || ""}
-                alt={post.title}
-                class="post-header-image"
-            />
-        )}
+        <div class="post-navigation-top">
+            <Button href="/" theme="outline" size="sm">
+                <Icon type="arrow-left" slot="icon" size={16} />
+                Back to Home
+            </Button>
+        </div>
+
+        {
+            post.header_image &&
+                (() => {
+                    const fileId = getFileId(post.header_image);
+                    if (!fileId) return null;
+                    return (
+                        <img
+                            src={getAssetUrl(fileId)}
+                            alt={post.title}
+                            class="post-header-image"
+                        />
+                    );
+                })()
+        }
+
         <header>
             <h1>{post.title}</h1>
-            <time datetime={post.date_created}>
-                {new Date(post.date_created).toLocaleDateString()}
-            </time>
+            <div class="post-meta">
+                {
+                    post.author && (
+                        <span class="post-author">
+                            <Icon type="user" size={14} />
+                            {post.author}
+                        </span>
+                    )
+                }
+                <time datetime={post.date_created} class="post-date">
+                    <Icon type="calendar" size={14} />
+                    {formatDate(post.date_created)}
+                </time>
+            </div>
         </header>
+
         <div class="post-body" set:html={post.content} />
+
+        {
+            (previousPost || nextPost) && (
+                <nav class="post-navigation">
+                    {previousPost ? (
+                        <a
+                            href={`/posts/${previousPost.slug}`}
+                            class="post-nav-link post-nav-prev"
+                        >
+                            <Icon type="arrow-left" size={16} />
+                            <div>
+                                <span class="post-nav-label">Previous</span>
+                                <span class="post-nav-title">
+                                    {previousPost.title}
+                                </span>
+                            </div>
+                        </a>
+                    ) : (
+                        <div />
+                    )}
+                    {nextPost && (
+                        <a
+                            href={`/posts/${nextPost.slug}`}
+                            class="post-nav-link post-nav-next"
+                        >
+                            <div>
+                                <span class="post-nav-label">Next</span>
+                                <span class="post-nav-title">
+                                    {nextPost.title}
+                                </span>
+                            </div>
+                            <Icon type="arrow-right" size={16} />
+                        </a>
+                    )}
+                </nav>
+            )
+        }
     </article>
 </Layout>
-

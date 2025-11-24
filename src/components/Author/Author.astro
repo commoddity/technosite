@@ -1,27 +1,17 @@
 ---
-import { classNames } from 'webcoreui'
-import { Avatar, Card } from 'webcoreui/astro'
+import { classNames } from "webcoreui";
+import { Avatar, Card } from "webcoreui/astro";
 
-import Socials from '@components/Socials/Socials.astro'
+import Socials from "@components/Socials/Socials.astro";
 
-import type { AuthorProps } from './author'
+import type { AuthorProps } from "./author";
 
 interface Props extends AuthorProps {}
 
-const {
-    img,
-    name,
-    role,
-    description,
-    socials,
-    bodyClassName,
-    ...rest
-} = Astro.props
+const { img, name, role, description, socials, bodyClassName, ...rest } =
+    Astro.props;
 
-const classes = classNames([
-    'flex sm column sm-row',
-    bodyClassName
-])
+const classes = classNames(["flex sm column sm-row", bodyClassName]);
 ---
 
 <Card bodyClassName={classes} {...rest}>

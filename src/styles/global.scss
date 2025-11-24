@@ -18,11 +18,52 @@
 }
 
 // ========================================
-// Theme Switcher
+// Top Bar
 // ========================================
 
-.theme-switcher-wrapper {
+.top-bar-wrapper {
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding: var(--spacing-md) 0;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin: 0 auto;
+    padding: 0 var(--spacing-xl);
+    max-width: var(--max-width-container);
+}
+
+.top-bar-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+
+    img {
+        height: 40px;
+        width: auto;
+        display: block;
+    }
+}
+
+.top-bar-actions {
+    display: flex;
+    align-items: center;
     margin-left: auto;
+    flex-shrink: 0;
+}
+
+.top-bar-actions :global(*) {
     display: flex;
     align-items: center;
 }
@@ -330,4 +371,141 @@
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+// ========================================
+// Post Content
+// ========================================
+
+.post-content {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--spacing-xl);
+
+    header {
+        margin-bottom: var(--spacing-lg);
+
+        h1 {
+            margin: 0 0 var(--spacing-md) 0;
+            font-size: var(--font-size-5xl);
+            font-weight: var(--font-weight-bold);
+            line-height: var(--line-height-tight);
+        }
+    }
+}
+
+.post-navigation-top {
+    margin-bottom: var(--spacing-lg);
+}
+
+.post-meta {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+
+    .post-author,
+    .post-date {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+
+        :global(svg) {
+            flex-shrink: 0;
+        }
+    }
+}
+
+.post-header-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 500px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-xl);
+    display: block;
+}
+
+.post-body {
+    line-height: var(--line-height-normal);
+    font-size: var(--font-size-base);
+    margin-bottom: var(--spacing-xl);
+
+    :global(h1),
+    :global(h2),
+    :global(h3),
+    :global(h4),
+    :global(h5),
+    :global(h6) {
+        margin-top: var(--spacing-lg);
+        margin-bottom: var(--spacing-md);
+        font-weight: var(--font-weight-bold);
+    }
+
+    :global(p) {
+        margin-bottom: var(--spacing-md);
+    }
+
+    :global(img) {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--radius-md);
+    }
+}
+
+.post-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xl);
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid var(--color-border);
+}
+
+.post-nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    text-decoration: none;
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    transition: background-color var(--transition-fast);
+    flex: 1;
+    max-width: 45%;
+
+    &:hover {
+        background-color: var(--color-primary-light);
+    }
+
+    :global(svg) {
+        flex-shrink: 0;
+    }
+}
+
+.post-nav-prev {
+    text-align: left;
+}
+
+.post-nav-next {
+    text-align: right;
+    flex-direction: row-reverse;
+    margin-left: auto;
+}
+
+.post-nav-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--spacing-xs);
+}
+
+.post-nav-title {
+    display: block;
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-base);
 }

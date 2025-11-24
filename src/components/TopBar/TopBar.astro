@@ -1,0 +1,28 @@
+---
+import { Icon, ThemeSwitcher } from "webcoreui/astro";
+import type { TopBarProps } from "./topBar";
+
+interface Props extends TopBarProps {}
+
+const { items = [] } = Astro.props;
+
+// Theme configuration for ThemeSwitcher
+const THEMES = {
+    "#DDD": "theme-light",
+    "#252525": "theme-dark",
+};
+---
+
+<header class="top-bar-wrapper">
+    <div class="top-bar">
+        <a href="/" class="top-bar-logo">
+            <img src="/logos/technosite.png" alt="TechnoSite" />
+        </a>
+        <div class="top-bar-actions">
+            <ThemeSwitcher themes={THEMES} toggle={true}>
+                <Icon type="moon" slot="primaryIcon" />
+                <Icon type="sun" slot="secondaryIcon" />
+            </ThemeSwitcher>
+        </div>
+    </div>
+</header>

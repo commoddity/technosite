@@ -1,42 +1,36 @@
 ---
-import { classNames } from 'webcoreui'
-import {
-    Card,
-    ConditionalWrapper
-} from 'webcoreui/astro'
+import { classNames } from "webcoreui";
+import { Card, ConditionalWrapper } from "webcoreui/astro";
 
-import type { BlogCardProps } from './blogCard'
+import type { BlogCardProps } from "./blogCard";
 
 interface Props extends BlogCardProps {}
 
-const {
-    href,
-    target,
-    img,
-    title,
-    text,
-    secondary,
-    className,
-    ...rest
-} = Astro.props
+const { href, target, img, title, text, secondary, className, ...rest } =
+    Astro.props;
 ---
 
-<a href={href} target={target} class:list={['blog-card-link', className]}>
+<a href={href} target={target} class:list={["blog-card-link", className]}>
     <Card
         {...rest}
         className="blog-card-card"
-        bodyClassName={classNames(['blog-card-body', secondary && 'blog-card-body-secondary'])}
+        bodyClassName={classNames([
+            "blog-card-body",
+            secondary && "blog-card-body-secondary",
+        ])}
         secondary={true}
     >
-        {img && (
-            <img
-                src={img.src}
-                alt={img.alt}
-                width={img.width}
-                height={img.height}
-                loading={img.lazy ? 'lazy' : undefined}
-            />
-        )}
+        {
+            img && (
+                <img
+                    src={img.src}
+                    alt={img.alt}
+                    width={img.width}
+                    height={img.height}
+                    loading={img.lazy ? "lazy" : undefined}
+                />
+            )
+        }
         <ConditionalWrapper condition={!!text}>
             <div slot="wrapper">children</div>
             {title && <strong>{title}</strong>}
