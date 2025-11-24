@@ -1,7 +1,7 @@
 import type { Snippet } from 'svelte'
 import type { FooterProps, MenuProps } from 'webcoreui/astro'
 
-import type { SEOProps } from '@blocks/SEO/SEO.ts'
+import type { SEOProps } from '@components/SEO/SEO.ts'
 
 export type LayoutProps = {
     seo: SEOProps

@@ -3,7 +3,7 @@ import type { ButtonProps, CardProps } from 'webcoreui/astro'
 export type BlogCardProps = {
     href: string
     target?: ButtonProps['target']
-    img: {
+    img?: {
         src: string
         alt: string
         width: number

@@ -1,6 +1,6 @@
 import type { AvatarProps, CardProps } from 'webcoreui/astro'
 
-import type { SocialsProps } from '@blocks/Socials/socials'
+import type { SocialsProps } from '@components/Socials/socials'
 
 export type AuthorProps = {
     name: string

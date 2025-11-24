@@ -1,4 +1,4 @@
-# Astro Frontend - Styling & Components
+# Astro Frontend - Architecture & Components
 
 This directory contains all the frontend code for your TechnoSite, including components, layouts, pages, and centralized CSS styling.
 
@@ -6,18 +6,131 @@ This directory contains all the frontend code for your TechnoSite, including com
 
 ```
 src/
-├── components/        # Reusable UI components (.astro files)
-├── layouts/          # Page layout templates
-├── pages/            # Site routes (automatically creates /page URLs)
+├── blocks/           # Reusable UI building blocks (Hero, BlogCard, Author, etc.)
+│   ├── Author/
+│   ├── AvatarWithRating/
+│   ├── BlogCard/
+│   ├── Hero/
+│   ├── Icon/
+│   ├── Layout/       # Base layout wrapper (HTML structure, SEO, Menu, Footer)
+│   ├── SEO/          # SEO meta tags and structured data
+│   ├── Socials/
+│   └── Tiles/
+├── templates/        # Page-level templates (compose blocks into full pages)
+│   └── Blog/         # Blog homepage template
+├── pages/            # Astro routes (file-based routing)
+│   └── index.astro   # Homepage entry point (route: /)
 ├── lib/              # Data fetching helpers and utilities
-└── styles/           # Global SCSS (theme.scss + global.scss)
+│   └── directus.ts   # Directus API integration
+└── styles/           # Centralized CSS (theme variables + component styles)
+    ├── theme.scss    # CSS variables (colors, spacing, typography)
+    └── global.scss   # Component styles using theme variables
 ```
+
+## Application Architecture
+
+### Component Hierarchy & Entry Point
+
+The application follows a layered architecture from entry point to individual UI components:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    ENTRY POINT                                  │
+│  src/pages/index.astro                                          │
+│  • Fetches data from Directus (posts, resources)                │
+│  • Maps data to template props                                  │
+│  • Configures site metadata (SEO, menu, footer)                 │
+│  • Renders Blog template                                        │
+└────────────────────────────┬────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    PAGE TEMPLATE                                │
+│  src/templates/Blog/Blog.astro                                 │
+│  • Composes multiple blocks into page layout                     │
+│  • Manages page sections (hero, tiles, posts, recommended)      │
+│  • Uses Layout block for HTML structure                         │
+└────────────────────────────┬────────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    BASE LAYOUT                                  │
+│  src/blocks/Layout/Layout.astro                                │
+│  • Provides HTML document structure (<html>, <head>, <body>)     │
+│  • Includes SEO component (meta tags, structured data)          │
+│  • Renders Menu and Footer (from webcoreui)                     │
+│  • Manages layout slots (left-sidebar, right-sidebar, atf)      │
+│  • Loads centralized CSS (theme.scss + global.scss)            │
+└────────────────────────────┬────────────────────────────────────┘
+                             │
+        ┌────────────────────┼────────────────────┐
+        │                    │                    │
+        ▼                    ▼                    ▼
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│   BLOCKS     │    │   BLOCKS     │    │   BLOCKS     │
+│              │    │              │    │              │
+│  Hero        │    │  BlogCard    │    │  Tiles       │
+│  Author      │    │  Icon        │    │  Socials     │
+│  SEO         │    │  Avatar...    │    │  ...         │
+└──────────────┘    └──────────────┘    └──────────────┘
+```
+
+### Data Flow
+
+```
+Directus CMS (localhost:8055)
+         │
+         │ REST API
+         ▼
+src/lib/directus.ts (data fetching helpers)
+         │
+         │ getPosts(), getResources(), etc.
+         ▼
+src/pages/index.astro (entry point)
+         │
+         │ Maps to template props
+         ▼
+src/templates/Blog/Blog.astro
+         │
+         │ Passes props to blocks
+         ▼
+src/blocks/* (UI components)
+```
+
+### Key Components
+
+**Entry Point (`src/pages/index.astro`):**
+- Top-level page component (renders at route `/`)
+- Fetches all data from Directus at build time
+- Transforms Directus data into template props
+- Configures site-wide settings (SEO, menu, footer)
+- Renders the `Blog` template with all data
+
+**Page Template (`src/templates/Blog/Blog.astro`):**
+- Composes multiple blocks into a complete page
+- Manages conditional rendering (hero, tiles, posts, recommended)
+- Uses `Layout` block for HTML structure
+- Provides slots for custom content
+
+**Base Layout (`src/blocks/Layout/Layout.astro`):**
+- Root HTML structure (`<!doctype html>`, `<html>`, `<head>`, `<body>`)
+- Includes `SEO` block for meta tags
+- Renders `Menu` and `Footer` from webcoreui
+- Manages layout slots for flexible page composition
+- Loads centralized CSS files
+
+**UI Blocks (`src/blocks/*`):**
+- Reusable, focused components (Hero, BlogCard, Author, etc.)
+- Each block has its own directory with `.astro`, `.ts` (types), and `.stories.ts` files
+- No component-specific styles (all styles in `global.scss`)
+- Can be used across multiple templates
 
 ## Quick Reference
 
 - **Add a new page**: Create `src/pages/your-page.astro`
-- **Add a component**: Create `src/components/YourComponent.astro`
-- **Create component story**: Create `src/components/ComponentName.stories.ts` and test at `/playground`
+- **Add a new block**: Create `src/blocks/YourBlock/YourBlock.astro`
+- **Add a new template**: Create `src/templates/YourTemplate/YourTemplate.astro`
+- **Create component story**: Create `*.stories.ts` file and test at `/playground`
 - **Modify styles**: Edit `src/styles/theme.scss` or `src/styles/global.scss`
 - **Fetch content**: Use helpers from `src/lib/directus.ts`
 
@@ -36,7 +149,7 @@ All CSS is centralized into **two files**:
 
 ✅ **Easy customization** - Change colors by editing one file  
 ✅ **Consistent theming** - All components use the same variables  
-✅ **Future-proof** - Ready for dark mode (Phase 4) and dynamic theming  
+✅ **Future-proof** - Ready for dark mode and dynamic theming  
 ✅ **No component CSS** - No scattered style blocks in components  
 
 ### CSS Variables
@@ -63,26 +176,23 @@ To modify the site's appearance, edit **`src/styles/theme.scss`**:
   /* Change these to customize your site */
   --color-bg: #ffffff;          /* Background color */
   --color-text: #000000;        /* Text color */
-  --color-border: #000000;      /* Border color */
-  
-  /* Colors for components */
-  --color-sidebar-bg: rgba(255, 255, 255, 0.6);
-  --color-header-bg: rgba(255, 255, 255, 0.5);
+  --color-border: #e5e7eb;      /* Border color */
   
   /* Spacing scale (rem-based for accessibility) */
-  --spacing-xs: 0.25rem;   /* 4px */
-  --spacing-sm: 0.5rem;    /* 8px */
-  --spacing-md: 1rem;      /* 16px */
-  --spacing-lg: 1.5rem;    /* 24px */
-  --spacing-xl: 2rem;      /* 32px */
+  --spacing-xs: 0.5rem;   /* 8px */
+  --spacing-sm: 0.75rem;  /* 12px */
+  --spacing-md: 1rem;     /* 16px */
+  --spacing-lg: 1.5rem;   /* 24px */
+  --spacing-xl: 2rem;     /* 32px */
   
   /* Typography */
-  --font-family: "Arial MT", Arial, sans-serif;
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-size-base: 1rem;
   --font-size-sm: 0.875rem;
   --font-size-lg: 1.125rem;
   
   /* Layout dimensions */
+  --max-width-container: 1200px;
   --sidebar-width: 280px;
   --header-height: 40px;
   --content-max-width: 900px;
@@ -102,7 +212,7 @@ When creating a new component:
 Example:
 
 ```astro
-<!-- src/components/MyButton.astro - NO style block -->
+<!-- src/blocks/MyButton/MyButton.astro - NO style block -->
 ---
 ---
 
@@ -122,7 +232,7 @@ Example:
 }
 
 .my-button:hover {
-  background-color: var(--color-hover);
+  background-color: var(--color-primary-light);
 }
 ```
 
@@ -161,11 +271,11 @@ Astrobook is only available in development mode (`yarn start` or `yarn dev`). It
 Component stories use the **Component Story Format v3** (CSF v3), compatible with Storybook. Create `.stories.ts` files alongside your components:
 
 ```typescript
-// src/components/MyComponent.astro
-// → src/components/MyComponent.stories.ts
+// src/blocks/MyBlock/MyBlock.astro
+// → src/blocks/MyBlock/MyBlock.stories.ts
 
-import MyComponent from './MyComponent.astro';
-import type { Post } from '../lib/directus';
+import MyBlock from './MyBlock.astro';
+import type { Post } from '@/lib/directus';
 
 // Mock data matching your data structure
 const mockPosts: Post[] = [
@@ -185,7 +295,7 @@ const mockPosts: Post[] = [
 
 // Export component configuration
 export default {
-  component: MyComponent,
+  component: MyBlock,
 };
 
 // Export story variants
@@ -280,18 +390,15 @@ title: 'Title'
 
 The following components have stories defined:
 
-- **Sidebar.stories.ts**: Navigation sidebar with 4 variants
-  - `Default`: Basic sidebar with 3 posts
-  - `WithCurrentPost`: Sidebar with one post highlighted
-  - `Empty`: Sidebar with no posts (edge case)
-  - `ManyPosts`: 20 posts for performance testing with scrolling
-  
-- **SearchInput.stories.ts**: Search input component with 1 variant
-  - `Default`: Basic search input state
-
-- **TopRightActions.stories.ts**: Top-right action buttons with 2 variants
-  - `Default`: No PDF button (no `PUBLIC_PDF_DOWNLOAD_URL` env var set)
-  - `WithPdfUrl`: Documents what happens when PDF URL is configured (requires `PUBLIC_PDF_DOWNLOAD_URL` in `.env`)
+- **Author.stories.ts**: Author component with avatar and description
+- **AvatarWithRating.stories.ts**: Avatar with rating display
+- **BlogCard.stories.ts**: Blog card component for post listings
+- **Hero.stories.ts**: Hero section with heading, subheading, and CTA
+- **Icon.stories.ts**: Icon component with various icon types
+- **SEO.stories.ts**: SEO meta tags component
+- **Socials.stories.ts**: Social media links component
+- **Tiles.stories.ts**: Category tiles component
+- **Blog.stories.ts**: Full blog template with all sections
 
 ### Common Patterns
 
@@ -368,7 +475,7 @@ Edit `src/styles/theme.scss` or `src/styles/global.scss` and changes reflect in 
 
 **Story isn't showing up:**
 - File name must be `ComponentName.stories.ts`
-- Must be in `src/components/` directory
+- Must be in `src/blocks/` or `src/templates/` directory
 - Reload Astrobook at http://localhost:4321/playground
 
 **Component not rendering correctly:**
@@ -411,7 +518,7 @@ All components use `.astro` files (not JSX):
 ```astro
 ---
 // Server-side TypeScript (runs at build time)
-import { getPosts } from '../lib/directus';
+import { getPosts } from '@/lib/directus';
 
 interface Props {
   title: string;
@@ -501,7 +608,7 @@ Replace these placeholder files with your own branded assets:
 - `../public/apple-touch-icon.png` - iOS bookmark icon (180x180px)
 
 ### Icons
-- `../public/icons/logo.svg` - Site logo (used in sidebar)
+- `../public/icons/logo.svg` - Site logo (used in menu/footer)
 - `../public/icons/close.svg` - Close button
 - `../public/icons/download.svg` - Download button
 - `../public/icons/search.svg` - Search icon
@@ -521,7 +628,7 @@ Fetch content from Directus in the frontmatter:
 
 ```astro
 ---
-import { getPosts, getPostBySlug } from '../lib/directus';
+import { getPosts, getPostBySlug } from '@/lib/directus';
 
 // Fetch all posts
 const posts = await getPosts();
@@ -540,15 +647,33 @@ console.log(post);  // Single post object
 
 See `src/lib/directus.ts` for available helpers.
 
+### Available Data Fetching Functions
+
+**Posts:**
+- `getPosts()` - Fetch all posts, sorted by order
+- `getPostBySlug(slug)` - Fetch single post by slug
+- `getPostById(id)` - Fetch single post by ID
+- `getPostSlugs()` - Get all post slugs for static path generation
+
+**Resources:**
+- `getResources()` - Fetch all resources, sorted by sort order
+- `getResourceBySlug(slug)` - Fetch single resource by slug
+- `getResourceSlugs()` - Get all resource slugs for static path generation
+- `getFeaturedResources(limit)` - Fetch featured resources
+- `getResourcesByType(type)` - Fetch resources by type
+
+**Assets:**
+- `getAssetUrl(fileId)` - Get URL for Directus asset (dev: Directus URL, build: local path)
+
 ---
 
 ## Component Examples
 
-### Simple Component
+### Simple Block Component
 
 ```astro
 ---
-// src/components/Card.astro
+// src/blocks/Card/Card.astro
 interface Props {
   title: string;
   description: string;
@@ -567,7 +692,7 @@ const { title, description } = Astro.props;
 
 ```astro
 ---
-// src/components/Container.astro
+// src/blocks/Container/Container.astro
 ---
 
 <div class="container">
@@ -587,7 +712,7 @@ Usage:
 
 ```astro
 ---
-// src/components/Counter.astro
+// src/blocks/Counter/Counter.astro
 ---
 
 <div class="counter">
@@ -616,7 +741,7 @@ Full TypeScript support in `.astro` files:
 ```astro
 ---
 interface Post {
-  id: string;
+  id: number;
   title: string;
   slug: string;
   content: string;
@@ -629,6 +754,12 @@ const posts: Post[] = await getPosts();
   <a href={`/posts/${post.slug}`}>{post.title}</a>
 ))}
 ```
+
+### Type Definitions
+
+- **Directus Types**: Defined in `src/lib/directus.ts` (`Post`, `Resource`, etc.)
+- **Component Props**: Defined in each component's `.ts` file (e.g., `src/blocks/Hero/hero.ts`)
+- **Template Props**: Defined in template's `.ts` file (e.g., `src/templates/Blog/blog.ts`)
 
 ---
 
@@ -645,6 +776,13 @@ const posts: Post[] = await getPosts();
 ✅ Keep components simple and focused  
 ✅ Use meaningful names  
 ✅ Document props with interfaces  
+✅ Create component stories for testing  
+
+### Architecture
+✅ Use blocks for reusable UI components  
+✅ Use templates for page-level composition  
+✅ Fetch data in page components (not in blocks)  
+✅ Pass data down via props (not fetch in blocks)  
 
 ### Performance
 ✅ Fetch data at build time (in frontmatter)  
@@ -662,7 +800,7 @@ const posts: Post[] = await getPosts();
 
 ## Next Steps
 
-- [Phase 4: Dark Mode & Light/Dark Theme](../plan/phase-4-generic-ui-with-light-dark-mode.md)
+- [Phase 4: Dark Mode & Light/Dark Theme](../plan/phase-4-webcore-ui.md)
 - [Phase 5: Auto-Generate Page Templates](../plan/phase-5-auto-generate-page-templates.md)
 - [Phase 6: Comprehensive i18n Support](../plan/phase-6-comprehensive-i18n-support.md)
 
@@ -674,5 +812,4 @@ const posts: Post[] = await getPosts();
 - [CSS Variables (MDN)](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties)
 - [Semantic HTML](https://developer.mozilla.org/en-US/docs/Glossary/Semantics)
 - [Web Accessibility Guidelines](https://www.w3.org/WAI/WCAG21/quickref/)
-
-
+- [WebCore UI Documentation](https://webcoreui.com)

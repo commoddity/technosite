@@ -1,10 +1,22 @@
 ---
 import { Icon, ThemeSwitcher } from "webcoreui/astro";
+import { ConditionalWrapper } from 'webcoreui/astro';
 
 import logo from "/icons/logo.svg?raw";
 
-import type { BlogProps } from "@templates/Blog/blog";
-import Blog from "@templates/Blog/Blog.astro";
+// Import components
+import Author from '@components/Author/Author.astro';
+import BlogCard from '@components/BlogCard/BlogCard.astro';
+import Hero from '@components/Hero/Hero.astro';
+import Layout from '@layouts/Layout.astro';
+import Tiles from '@components/Tiles/Tiles.astro';
+
+// Import types
+import type { LayoutProps } from '@layouts/layout';
+import type { AuthorProps } from '@components/Author/author';
+import type { BlogCardProps } from '@components/BlogCard/blogCard';
+import type { HeroProps } from '@components/Hero/hero';
+import type { TilesProps } from '@components/Tiles/tiles';
 
 // Import Directus data fetching
 import { getPosts, getResources, getAssetUrl } from "@/lib/directus";
@@ -58,7 +70,7 @@ function calculateReadTime(content: string): number {
 }
 
 // Layout configuration
-const layout: BlogProps["layout"] = {
+const layout: LayoutProps = {
     seo: {
         title: SITE_NAME,
         url: SITE_URL,
@@ -98,7 +110,7 @@ const layout: BlogProps["layout"] = {
 
 // Map featured post to hero section
 const featuredPost = allPosts.length > 0 ? allPosts[0] : null;
-const hero: BlogProps["hero"] = featuredPost
+const hero: HeroProps | undefined = featuredPost
     ? {
           heading: featuredPost.title,
           subHeading: extractText(featuredPost.content, 120),
@@ -122,8 +134,8 @@ const hero: BlogProps["hero"] = featuredPost
       }
     : undefined;
 
-// Category tiles (mock if no resources)
-const tiles: BlogProps["tiles"] = {
+// Category tiles
+const tiles: TilesProps = {
     columns: 3,
     items: [
         { label: "Tutorials", href: "/posts" },
@@ -136,7 +148,7 @@ const tiles: BlogProps["tiles"] = {
 };
 
 // Map posts to latest articles (up to 6)
-const posts: BlogProps["posts"] =
+const posts: BlogCardProps[] | undefined =
     allPosts.length > 0
         ? allPosts.slice(0, 6).map((post) => ({
               href: `/posts/${post.slug}`,
@@ -155,7 +167,7 @@ const posts: BlogProps["posts"] =
 
 // Map featured resources to recommended section
 const featuredResources = resources.filter((r) => r.featured).slice(0, 6);
-const recommended: BlogProps["recommended"] =
+const recommended: BlogCardProps[] | undefined =
     featuredResources.length > 0
         ? featuredResources.map((resource) => ({
               href: resource.external_url || `/resources/${resource.slug}`,
@@ -176,21 +188,15 @@ const recommended: BlogProps["recommended"] =
         : undefined;
 
 // Author section (optional)
-const author = undefined;
+const author: AuthorProps | undefined = undefined;
+
+const tilesTitle = "Browse by Category";
+const postsTitle = "Latest Articles";
+const recommendedTitle = "Recommended Resources";
+const authorTitle = "About the Author";
 ---
 
-<Blog
-    layout={layout}
-    hero={hero}
-    tilesTitle="Browse by Category"
-    tiles={tiles}
-    postsTitle="Latest Articles"
-    posts={posts}
-    recommendedTitle="Recommended Resources"
-    recommended={recommended}
-    authorTitle="About the Author"
-    author={author}
->
+<Layout {...layout} containerClassName="container flex column">
     <div slot="menu" class="theme-switcher-wrapper">
         <ThemeSwitcher themes={THEMES} toggle={true}>
             <Icon type="moon" slot="primaryIcon" size={18} />
@@ -198,24 +204,72 @@ const author = undefined;
         </ThemeSwitcher>
     </div>
 
-    {
-        allPosts.length === 0 && resources.length === 0 && (
-            <section class="empty-state">
-                <h2>Welcome to {SITE_NAME}</h2>
-                <p>
-                    Your site is working correctly! Add content in Directus to
-                    get started.
-                </p>
-                <p>
-                    <a
-                        href="http://localhost:8055"
-                        target="_blank"
-                        class="cta-button"
-                    >
-                        Open Directus CMS
-                    </a>
-                </p>
+    {hero && (
+        <div slot="atf" class="blog-layout-hero">
+            <Hero {...hero} className="blog-layout-container" />
+        </div>
+    )}
+
+    {!!tiles?.items?.length && (
+        <ConditionalWrapper condition={!!tilesTitle}>
+            <section slot="wrapper">children</section>
+            {tilesTitle && (
+                <h2>{tilesTitle}</h2>
+            )}
+            <Tiles {...tiles} />
+        </ConditionalWrapper>
+    )}
+
+    {!!posts?.length && (
+        <ConditionalWrapper condition={!!postsTitle}>
+            <div slot="wrapper">children</div>
+            {postsTitle && (
+                <h2>{postsTitle}</h2>
+            )}
+            <div class="grid sm-2 lg-3">
+                {posts.map(post => <BlogCard {...post} />)}
+            </div>
+        </ConditionalWrapper>
+    )}
+
+    <ConditionalWrapper condition={!!recommended?.length}>
+        <section slot="wrapper" class="flex column md-row">
+            children
+        </section>
+        {(allPosts.length === 0 && resources.length === 0) && (
+            <section class="blog-layout-main">
+                <section class="empty-state">
+                    <h2>Welcome to {SITE_NAME}</h2>
+                    <p>
+                        Your site is working correctly! Add content in Directus to
+                        get started.
+                    </p>
+                    <p>
+                        <a
+                            href="http://localhost:8055"
+                            target="_blank"
+                            class="cta-button"
+                        >
+                            Open Directus CMS
+                        </a>
+                    </p>
+                </section>
             </section>
-        )
-    }
-</Blog>
+        )}
+        {!!recommended?.length && (
+            <section class="blog-layout-recommended">
+                <h2>{recommendedTitle}</h2>
+                <div class="grid">
+                    {recommended.map(post => <BlogCard {...post} />)}
+                </div>
+            </section>
+        )}
+    </ConditionalWrapper>
+
+    {author && (
+        <div>
+            <h2>{authorTitle}</h2>
+            <Author {...author} />
+        </div>
+    )}
+</Layout>

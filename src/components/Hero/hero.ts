@@ -4,7 +4,7 @@ import type {
     IconProps
 } from 'webcoreui/astro'
 
-import type { AvatarWithRatingProps } from '@blocks/AvatarWithRating/avatarWithRating'
+import type { AvatarWithRatingProps } from '@components/AvatarWithRating/avatarWithRating'
 
 export type HeroProps = {
     badge?: {

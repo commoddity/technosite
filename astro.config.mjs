@@ -14,7 +14,7 @@ export default defineConfig({
         process.env.NODE_ENV === 'development'
             ? astrobook({
                 subpath: '/playground', // Access at http://localhost:4321/playground
-                directory: 'src/components', // Scan components directory
+                directory: 'src', // Scan recursively for all .stories.* files
                 css: ['./src/styles/global.scss'], // Include centralized Sass
                 title: 'TechnoSite Component Playground',
             })
@@ -23,9 +23,8 @@ export default defineConfig({
     vite: {
         resolve: {
             alias: {
-                '@blocks': '/src/blocks',
-                '@templates': '/src/templates',
                 '@components': '/src/components',
+                '@layouts': '/src/layouts',
                 '@img': '/public/img',
             },
         },

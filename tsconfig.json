@@ -19,14 +19,11 @@
       "@/*": [
         "src/*"
       ],
-      "@blocks/*": [
-        "src/blocks/*"
-      ],
-      "@templates/*": [
-        "src/templates/*"
-      ],
       "@components/*": [
         "src/components/*"
+      ],
+      "@layouts/*": [
+        "src/layouts/*"
       ],
       "@img/*": [
         "public/img/*"

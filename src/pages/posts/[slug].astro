@@ -1,0 +1,105 @@
+---
+import Layout from '@layouts/Layout.astro';
+import type { LayoutProps } from '@layouts/layout';
+import { getPostBySlug, getPostSlugs, getAssetUrl } from '@/lib/directus';
+import type { Post } from '@/lib/directus';
+import logo from "/icons/logo.svg?raw";
+
+// Generate static paths for all posts
+export async function getStaticPaths() {
+    const slugs = await getPostSlugs();
+    return slugs.map((slug) => ({
+        params: { slug },
+    }));
+}
+
+const { slug } = Astro.params;
+if (!slug) {
+    return Astro.redirect('/404');
+}
+
+// Fetch post data
+const post = await getPostBySlug(slug);
+
+if (!post) {
+    return Astro.redirect('/404');
+}
+
+// Site configuration
+const SITE_NAME = import.meta.env.PUBLIC_SITE_NAME || "TechnoSite";
+const SITE_URL = import.meta.env.PUBLIC_SITE_URL || "http://localhost:4321";
+
+// Helper function to get file ID
+function getFileId(file: any): string | null {
+    if (!file) return null;
+    if (typeof file === "string") return file;
+    if (file?.id) return file.id;
+    if (file.directus_files_id?.id) return file.directus_files_id.id;
+    if (typeof file.directus_files_id === "string")
+        return file.directus_files_id;
+    return null;
+}
+
+// Layout configuration
+const layout: LayoutProps = {
+    seo: {
+        title: `${post.title} | ${SITE_NAME}`,
+        url: `${SITE_URL}/posts/${post.slug}`,
+        description: post.content
+            .replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .substring(0, 150) + "...",
+        faviconUrl: "/icons/logo.svg",
+    },
+    menu: {
+        logo: {
+            html: logo,
+        },
+        items: [{ name: "Posts", href: "/posts" }],
+    },
+    footer: {
+        logo: {
+            html: logo,
+        },
+        columns: [
+            {
+                title: "Sitemap",
+                items: [
+                    { name: "Home", href: "/" },
+                    { name: "Posts", href: "/posts" },
+                    { name: "Resources", href: "/resources" },
+                ],
+            },
+            {
+                title: "About",
+                items: [
+                    { name: "Directus CMS", href: "http://localhost:8055" },
+                    { name: "GitHub", href: "https://github.com" },
+                ],
+            },
+        ],
+        subText: `© ${new Date().getFullYear()} ${SITE_NAME}. All Rights Reserved.`,
+    },
+};
+---
+
+<Layout {...layout}>
+    <article class="post-content">
+        {post.header_image && (
+            <img
+                src={getAssetUrl(getFileId(post.header_image)) || ""}
+                alt={post.title}
+                class="post-header-image"
+            />
+        )}
+        <header>
+            <h1>{post.title}</h1>
+            <time datetime={post.date_created}>
+                {new Date(post.date_created).toLocaleDateString()}
+            </time>
+        </header>
+        <div class="post-body" set:html={post.content} />
+    </article>
+</Layout>
+

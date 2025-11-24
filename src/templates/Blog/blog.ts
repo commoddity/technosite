@@ -1,10 +1,10 @@
 import type { Snippet } from 'svelte'
 
-import type { AuthorProps } from '@blocks/Author/author'
-import type { BlogCardProps } from '@blocks/BlogCard/blogCard'
-import type { HeroProps } from '@blocks/Hero/hero'
-import type { LayoutProps } from '@blocks/Layout/layout'
-import type { TilesProps } from '@blocks/Tiles/tiles'
+import type { AuthorProps } from '@components/Author/author'
+import type { BlogCardProps } from '@components/BlogCard/blogCard'
+import type { HeroProps } from '@components/Hero/hero'
+import type { LayoutProps } from '@layouts/layout'
+import type { TilesProps } from '@components/Tiles/tiles'
 
 export type BlogProps = {
     layout: LayoutProps
