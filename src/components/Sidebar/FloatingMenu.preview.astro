@@ -1,0 +1,71 @@
+---
+/**
+ * Story preview wrapper for FloatingMenu
+ * Creates a contained viewport so Sheet/fixed positioning works within Astrobook
+ */
+import FloatingMenuComponent from "./FloatingMenu.astro";
+import type { FloatingMenuProps } from "./floatingMenu";
+
+const props = Astro.props as FloatingMenuProps;
+---
+
+<div class="fm-preview-viewport">
+    <FloatingMenuComponent {...props} />
+</div>
+
+<style>
+    .fm-preview-viewport {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        min-height: 500px;
+        /* Creates a new containing block for fixed-positioned descendants */
+        transform: translateZ(0);
+        overflow: hidden;
+    }
+</style>
+
+<script>
+    // Sync theme from Astrobook to preview viewport
+    function syncTheme() {
+        const viewport = document.querySelector(".fm-preview-viewport");
+        if (!viewport) return;
+
+        // Check various theme indicators from Astrobook
+        const isDark =
+            document.documentElement.classList.contains("dark") ||
+            document.documentElement.classList.contains("theme-dark") ||
+            document.documentElement.getAttribute("data-theme") === "dark" ||
+            document.body.classList.contains("theme-dark") ||
+            document.body.getAttribute("data-theme") === "dark" ||
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+        viewport.classList.toggle("theme-dark", isDark);
+
+        // Also set the data-theme attribute for additional selectors
+        if (isDark) {
+            viewport.setAttribute("data-theme", "dark");
+        } else {
+            viewport.removeAttribute("data-theme");
+        }
+    }
+
+    // Initial sync
+    syncTheme();
+
+    // Watch for theme changes on document and body
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme"],
+    });
+    observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["class", "data-theme"],
+    });
+
+    // Watch for color scheme changes
+    window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", syncTheme);
+</script>

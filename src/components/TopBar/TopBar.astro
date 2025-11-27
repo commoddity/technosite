@@ -1,5 +1,6 @@
 ---
-import { Icon, ThemeSwitcher } from "webcoreui/astro";
+import { Button, ThemeSwitcher } from "webcoreui/astro";
+import Icon from "@components/Icon/Icon.astro";
 import type { TopBarProps } from "./topBar";
 
 interface Props extends TopBarProps {}
@@ -9,6 +10,8 @@ const THEMES = {
     "#DDD": "theme-light",
     "#252525": "theme-dark",
 };
+
+const sidebarId = "main-sidebar";
 ---
 
 <header class="top-bar-wrapper">
@@ -17,6 +20,14 @@ const THEMES = {
             <img src="/logos/technosite.png" alt="TechnoSite" />
         </a>
         <div class="top-bar-actions">
+            <Button
+                className="sidebar-toggle-btn"
+                theme="flat"
+                data-sidebar-id={sidebarId}
+                aria-label="Toggle sidebar menu"
+            >
+                <Icon type="menu" size={20} />
+            </Button>
             <ThemeSwitcher themes={THEMES} toggle={true}>
                 <Icon type="moon" slot="primaryIcon" />
                 <Icon type="sun" slot="secondaryIcon" />
@@ -24,3 +35,9 @@ const THEMES = {
         </div>
     </div>
 </header>
+
+<!-- 
+  Note: The sidebar toggle functionality is handled by WebCoreUI's modal() function
+  in FloatingMenu.astro, which connects the trigger button to the sheet.
+  No additional JavaScript is needed here.
+-->

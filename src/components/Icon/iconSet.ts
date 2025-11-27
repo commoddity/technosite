@@ -8,6 +8,7 @@ import Edit from './icons/edit.svg?raw'
 import File from './icons/file.svg?raw'
 import Lock from './icons/lock.svg?raw'
 import LockOpen from './icons/lock-open.svg?raw'
+import Menu from './icons/menu.svg?raw'
 import React from './icons/react.svg?raw'
 import Rocket from './icons/rocket.svg?raw'
 import Svelte from './icons/svelte.svg?raw'
@@ -25,6 +26,7 @@ const iconSet = {
     'file': File,
     'lock': Lock,
     'lock-open': LockOpen,
+    'menu': Menu,
     'react': React,
     'rocket': Rocket,
     'svelte': Svelte,

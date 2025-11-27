@@ -8,6 +8,14 @@
 @use './theme.scss';
 
 // ========================================
+// Base HTML/Body
+// ========================================
+
+html {
+    overflow-x: hidden;
+}
+
+// ========================================
 // Base Container
 // ========================================
 
@@ -59,6 +67,7 @@
 .top-bar-actions {
     display: flex;
     align-items: center;
+    gap: var(--spacing-sm);
     margin-left: auto;
     flex-shrink: 0;
 }
@@ -66,6 +75,39 @@
 .top-bar-actions :global(*) {
     display: flex;
     align-items: center;
+}
+
+.sidebar-toggle-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-sm);
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+
+    // Ensure button is visible
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    // Make icon visible - target all possible icon elements
+    :global(svg),
+    :global([class*="icon"]),
+    :global([class*="Icon"]) {
+        display: block !important;
+        width: 20px !important;
+        height: 20px !important;
+        color: var(--color-text) !important;
+        fill: currentColor !important;
+        stroke: currentColor !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    // Ensure the button has a visible background on hover
+    &:hover {
+        background-color: var(--color-surface);
+    }
 }
 
 // ========================================
@@ -508,4 +550,439 @@
     display: block;
     font-weight: var(--font-weight-bold);
     font-size: var(--font-size-base);
+}
+
+// ========================================
+// Floating Menu Component
+// ========================================
+
+.floating-menu-story-container {
+    position: relative;
+    width: 100%;
+    min-height: 400px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    overflow: hidden;
+    isolation: isolate;
+    contain: layout style paint;
+
+    // Prevent any fixed positioning from escaping
+    * {
+        max-width: 100%;
+    }
+}
+
+.floating-menu-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 350px;
+}
+
+// ========================================
+// Floating Menu Base Styles
+// ========================================
+// Glass morphism panel with border and rounded corners
+
+.floating-menu {
+    // Visual styling
+    background-color: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-lg) !important;
+    overflow: hidden !important;
+    // Ensure borders/padding are included in height calculations
+    box-sizing: border-box !important;
+    // Ensure menu content is interactive
+    pointer-events: auto !important;
+
+    // Ensure Sheet content wrapper allows interactions
+    :global([class*="w-sheet-content"]) {
+        pointer-events: auto !important;
+    }
+}
+
+// Dark mode support (multiple selectors for different contexts)
+.theme-dark .floating-menu,
+[data-theme="dark"] .floating-menu,
+:root.dark .floating-menu {
+    background-color: rgba(26, 26, 26, 0.9) !important;
+    border-color: var(--color-border) !important;
+}
+
+// ========================================
+// Floating Menu Sheet Styles
+// ========================================
+// Simple styling for WebCoreUI Sheet - visual only, let WebCoreUI handle positioning
+
+.floating-menu-sheet {
+    // Visual styling
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-lg) !important;
+
+    // Position adjustments - 8px inset from edges
+    margin-top: calc(var(--top-bar-height) + var(--spacing-xs)) !important;
+    max-height: calc(100vh - var(--top-bar-height) - var(--spacing-xs) * 2) !important;
+    max-height: calc(100dvh - var(--top-bar-height) - var(--spacing-xs) * 2) !important;
+}
+
+// Dark mode support
+.theme-dark .floating-menu-sheet,
+[data-theme="dark"] .floating-menu-sheet,
+:root.dark .floating-menu-sheet {
+    background-color: rgba(26, 26, 26, 0.95) !important;
+    border-color: var(--color-border) !important;
+}
+
+// Legacy .floating-menu class for backward compatibility
+.floating-menu {
+    position: fixed !important;
+    z-index: var(--z-floating-menu) !important;
+
+    // Left/right positioned menus
+    &[data-menu-position="left"],
+    &[data-menu-position="right"] {
+        width: 320px !important;
+        max-width: calc(100vw - var(--spacing-xs) * 2) !important;
+        top: calc(var(--top-bar-height) + var(--spacing-xs)) !important;
+        bottom: var(--spacing-xs) !important;
+        height: calc(100vh - var(--top-bar-height) - var(--spacing-xs) * 2) !important;
+        height: calc(100dvh - var(--top-bar-height) - var(--spacing-xs) * 2) !important;
+    }
+
+    &[data-menu-position="left"] {
+        left: var(--spacing-xs) !important;
+        right: auto !important;
+    }
+
+    &[data-menu-position="right"] {
+        right: var(--spacing-xs) !important;
+        left: auto !important;
+    }
+
+    // Top/bottom positioned menus
+    &[data-menu-position="top"],
+    &[data-menu-position="bottom"] {
+        left: var(--spacing-xs) !important;
+        right: var(--spacing-xs) !important;
+        width: calc(100vw - var(--spacing-xs) * 2) !important;
+        height: 400px !important;
+        max-height: calc(100vh - var(--top-bar-height) - var(--spacing-xs) * 2) !important;
+        max-height: calc(100dvh - var(--top-bar-height) - var(--spacing-xs) * 2) !important;
+    }
+
+    &[data-menu-position="top"] {
+        top: calc(var(--top-bar-height) + var(--spacing-xs)) !important;
+        bottom: auto !important;
+    }
+
+    &[data-menu-position="bottom"] {
+        bottom: var(--spacing-xs) !important;
+        top: auto !important;
+    }
+}
+
+// ========================================
+// Floating Menu in Astrobook Preview
+// ========================================
+// Preview container that creates positioning context for the Sheet
+
+.fm-preview-viewport {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 500px;
+    // Creates a new containing block for fixed-positioned descendants
+    transform: translateZ(0);
+    overflow: hidden;
+    // Subtle background to show viewport bounds
+    background-color: var(--color-bg);
+    // Ensure container respects bounds
+    box-sizing: border-box;
+
+    .floating-menu {
+        position: absolute !important;
+        // Force menu to respect container bounds - never overflow
+        max-height: calc(100% - var(--spacing-xs) * 2) !important;
+        overflow: hidden !important;
+
+        // Override viewport units with container-relative values
+        // Ensure 8px gap on all sides including bottom
+        &[data-menu-position="left"],
+        &[data-menu-position="right"] {
+            top: var(--spacing-xs) !important;
+            bottom: var(--spacing-xs) !important;
+            left: var(--spacing-xs) !important;
+            right: auto !important;
+            height: calc(100% - var(--spacing-xs) * 2) !important;
+            max-height: calc(100% - var(--spacing-xs) * 2) !important;
+            max-width: calc(100% - var(--spacing-xs) * 2) !important;
+            width: 320px !important;
+        }
+
+        &[data-menu-position="left"] {
+            left: var(--spacing-xs) !important;
+            right: auto !important;
+        }
+
+        &[data-menu-position="right"] {
+            right: var(--spacing-xs) !important;
+            left: auto !important;
+        }
+
+        &[data-menu-position="top"],
+        &[data-menu-position="bottom"] {
+            left: var(--spacing-xs) !important;
+            right: var(--spacing-xs) !important;
+            top: var(--spacing-xs) !important;
+            bottom: var(--spacing-xs) !important;
+            width: calc(100% - var(--spacing-xs) * 2) !important;
+            height: 400px !important;
+            max-height: calc(100% - var(--spacing-xs) * 2) !important;
+        }
+
+        &[data-menu-position="top"] {
+            top: var(--spacing-xs) !important;
+            bottom: auto !important;
+        }
+
+        &[data-menu-position="bottom"] {
+            bottom: var(--spacing-xs) !important;
+            top: auto !important;
+        }
+    }
+
+    // Ensure Sheet's internal content wrapper respects bounds
+    .floating-menu :global([class*="w-sheet-content"]) {
+        max-height: 100% !important;
+        height: 100% !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    // Fix Sheet overlay blocking interactions in Astrobook
+    // Disable overlay pointer events so content can be clicked
+    :global([class*="w-sheet-overlay"]),
+    :global([class*="overlay"]) {
+        pointer-events: none !important;
+    }
+
+    // Ensure Sheet content wrapper allows interactions
+    :global([class*="w-sheet-content"]) {
+        pointer-events: auto !important;
+    }
+
+    // Ensure all interactive elements within menu are clickable
+    .floating-menu-content {
+        pointer-events: auto !important;
+    }
+
+    // Specifically ensure inputs, links, and buttons work
+    .floating-menu input,
+    .floating-menu a,
+    .floating-menu button {
+        pointer-events: auto !important;
+        cursor: pointer;
+    }
+}
+
+// Dark mode for preview viewport - apply dark theme to viewport background
+.fm-preview-viewport.theme-dark {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+}
+
+// Dark mode in Astrobook preview - floating menu styling
+.theme-dark .fm-preview-viewport .floating-menu,
+[data-theme="dark"] .fm-preview-viewport .floating-menu,
+:root.dark .fm-preview-viewport .floating-menu {
+    background-color: rgba(26, 26, 26, 0.9) !important;
+    border-color: var(--color-border) !important;
+    color: var(--color-text) !important;
+}
+
+// Dark mode text - ensure all text is white/light in dark mode
+.fm-preview-viewport.theme-dark {
+    .floating-menu {
+        color: var(--color-text) !important;
+    }
+
+    .floating-menu * {
+        color: var(--color-text) !important;
+    }
+
+    .floating-menu-search-input,
+    .floating-menu-search-input::placeholder {
+        color: var(--color-text) !important;
+    }
+
+    .floating-menu-item a,
+    .floating-menu-search-result-item {
+        color: var(--color-text) !important;
+    }
+}
+
+.floating-menu-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    // Ensure content doesn't overflow menu bounds
+    max-height: 100%;
+    box-sizing: border-box;
+}
+
+.floating-menu-search {
+    flex-shrink: 0;
+    padding: var(--spacing-md);
+    position: relative;
+    z-index: 1;
+}
+
+.floating-menu-search-input {
+    width: 100%;
+    // Ensure input is interactive
+    pointer-events: auto;
+}
+
+.floating-menu-divider {
+    height: 1px;
+    background-color: var(--color-border);
+    margin: 0 var(--spacing-md);
+    flex-shrink: 0;
+}
+
+.floating-menu-items {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--spacing-md);
+    padding-top: var(--spacing-sm);
+    // Ensure scrolling works and content is interactive
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+    // Ensure items are clickable
+    pointer-events: auto;
+}
+
+.floating-menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.floating-menu-item {
+    margin: 0;
+    padding: 0;
+    // Ensure items are interactive
+    pointer-events: auto;
+
+    a {
+        display: block;
+        padding: var(--spacing-sm) var(--spacing-md);
+        text-decoration: none;
+        color: var(--color-text);
+        border-radius: var(--radius-md);
+        transition: background-color var(--transition-fast);
+        border: 1px solid transparent;
+        border-left: 3px solid transparent;
+        margin-left: calc(-1 * var(--spacing-md));
+        margin-right: calc(-1 * var(--spacing-md));
+        padding-left: calc(var(--spacing-md) - 3px);
+        // Ensure links are clickable
+        cursor: pointer;
+        pointer-events: auto;
+
+        &:hover {
+            background-color: var(--color-primary-light);
+        }
+    }
+
+    &.current a {
+        background-color: var(--color-primary-light);
+        border: 1px solid var(--color-border);
+        border-left: 3px solid var(--color-primary);
+        font-weight: var(--font-weight-bold);
+    }
+}
+
+.floating-menu-empty {
+    padding: var(--spacing-lg);
+    text-align: center;
+    color: var(--color-text-muted);
+
+    p {
+        margin: 0;
+    }
+}
+
+.floating-menu-search-results {
+    position: absolute;
+    top: 100%;
+    left: var(--spacing-md);
+    right: var(--spacing-md);
+    margin-top: var(--spacing-xs);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: var(--z-popover);
+    display: none;
+    padding: var(--spacing-sm);
+
+    &.has-results {
+        display: block;
+    }
+}
+
+.theme-dark .floating-menu-search-results {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+.floating-menu-search-result-item {
+    display: block;
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
+    text-decoration: none;
+    color: var(--color-text);
+    transition: background-color var(--transition-fast);
+    border-radius: var(--radius-sm);
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    &:hover {
+        background-color: var(--color-primary-light);
+    }
+}
+
+.floating-menu-search-result-title {
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--spacing-xs);
+    font-size: var(--font-size-base);
+}
+
+.floating-menu-search-result-snippet {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    line-height: var(--line-height-normal);
+}
+
+.floating-menu-search-no-results {
+    padding: var(--spacing-md);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }

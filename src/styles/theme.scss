@@ -40,6 +40,10 @@
   /* 4px */
   --spacing-2xl: 2.5rem;
   /* 40px */
+  
+  // ========== LAYOUT DIMENSIONS ==========
+  // Top bar height: logo (40px) + padding (16px * 2) + border (1px)
+  --top-bar-height: 73px;
 
   // ========== TYPOGRAPHY ==========
 
@@ -100,6 +104,7 @@
   --z-sticky: 200;
   --z-fixed: 300;
   --z-header: 350;
+  --z-floating-menu: 800;
   --z-modal: 1000;
   --z-popover: 1100;
 }
