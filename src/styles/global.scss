@@ -90,18 +90,43 @@ html {
     opacity: 1 !important;
     visibility: visible !important;
 
-    // Make icon visible - target all possible icon elements
-    :global(svg),
-    :global([class*="icon"]),
-    :global([class*="Icon"]) {
-        display: block !important;
-        width: 20px !important;
-        height: 20px !important;
-        color: var(--color-text) !important;
-        fill: currentColor !important;
-        stroke: currentColor !important;
-        opacity: 1 !important;
-        visibility: visible !important;
+    // Hamburger menu container
+    .hamburger {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 20px;
+        height: 14px;
+        position: relative;
+    }
+
+    // Hamburger lines
+    .hamburger-line {
+        display: block;
+        height: 2px;
+        width: 100%;
+        background-color: var(--color-text);
+        border-radius: 1px;
+        transition: all var(--transition-normal);
+        transform-origin: center;
+    }
+
+    // Active state - transform to X
+    &.active {
+        .hamburger-line {
+            &:nth-child(1) {
+                transform: translateY(6px) rotate(45deg);
+            }
+
+            &:nth-child(2) {
+                opacity: 0;
+                transform: scaleX(0);
+            }
+
+            &:nth-child(3) {
+                transform: translateY(-6px) rotate(-45deg);
+            }
+        }
     }
 
     // Ensure the button has a visible background on hover

@@ -98,12 +98,27 @@ const sheetPosition =
         sheetInstance.open = (freeze?: boolean) => {
           isSheetOpen = true;
           sheet.classList.add("sheet-open");
+          // Add active class to button for hamburger animation
+          if (triggerBtn) {
+            triggerBtn.classList.add("active");
+            triggerBtn.setAttribute("aria-expanded", "true");
+            console.log("Added active class to button:", triggerBtn.className);
+          }
           originalOpen(freeze);
         };
 
         sheetInstance.close = () => {
           isSheetOpen = false;
           sheet.classList.remove("sheet-open");
+          // Remove active class from button
+          if (triggerBtn) {
+            triggerBtn.classList.remove("active");
+            triggerBtn.setAttribute("aria-expanded", "false");
+            console.log(
+              "Removed active class from button:",
+              triggerBtn.className,
+            );
+          }
           originalClose();
         };
       }

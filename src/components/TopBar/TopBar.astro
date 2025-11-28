@@ -26,7 +26,11 @@ const sidebarId = "main-sidebar";
                 data-sidebar-id={sidebarId}
                 aria-label="Toggle sidebar menu"
             >
-                <Icon type="menu" size={20} />
+                <span class="hamburger">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </span>
             </Button>
             <ThemeSwitcher themes={THEMES} toggle={true}>
                 <Icon type="moon" slot="primaryIcon" />
