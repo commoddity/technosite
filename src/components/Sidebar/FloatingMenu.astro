@@ -1,0 +1,285 @@
+---
+import { Sheet, Input } from "webcoreui/astro";
+import type { FloatingMenuProps } from "./floatingMenu";
+
+const {
+  posts = [],
+  position = "right",
+  currentSlug,
+  id = "floating-menu",
+  className = "",
+  defaultOpen = false,
+} = Astro.props as FloatingMenuProps;
+
+// Generate unique ID for search input
+const searchInputId = `floating-menu-search-${id}`;
+const searchResultsId = `floating-menu-results-${id}`;
+
+// WebCore UI Sheet position - it only supports left, top, bottom (not right)
+// Default position is "right" according to docs
+const sheetPosition =
+  position === "right" ? undefined : (position as "left" | "top" | "bottom");
+---
+
+<Sheet
+  id={id}
+  className={`floating-menu-sheet ${className}`}
+  position={sheetPosition}
+  showCloseIcon={true}
+  closeOnEsc={true}
+  closeOnOverlay={true}
+  data-menu-position={position}
+>
+  <div class="floating-menu-content">
+    <div class="floating-menu-search">
+      <Input
+        id={searchInputId}
+        type="text"
+        placeholder="Search posts..."
+        class="floating-menu-search-input"
+        autocomplete="off"
+      />
+      <div id={searchResultsId} class="floating-menu-search-results"></div>
+    </div>
+
+    <div class="floating-menu-divider"></div>
+
+    <nav class="floating-menu-items">
+      {
+        posts.length > 0 ? (
+          <ul class="floating-menu-list">
+            {posts.map((post) => (
+              <li
+                class={`floating-menu-item ${
+                  currentSlug === post.slug ? "current" : ""
+                }`}
+              >
+                <a href={`/posts/${post.slug}`}>{post.title}</a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="floating-menu-empty">
+            <p>No posts available</p>
+          </div>
+        )
+      }
+    </nav>
+  </div>
+</Sheet>
+
+<!-- Module script for Sheet initialization - gets bundled by Astro -->
+<script>
+  import { modal } from "webcoreui";
+
+  // Initialize all floating menu sheets on the page
+  function initFloatingMenus() {
+    const sheets = document.querySelectorAll(".floating-menu-sheet");
+
+    sheets.forEach((sheet) => {
+      const sheetId = sheet.id;
+      if (!sheetId) return;
+
+      // Find the trigger button for this sheet
+      const triggerSelector = `.sidebar-toggle-btn[data-sidebar-id="${sheetId}"]`;
+      const triggerBtn = document.querySelector(triggerSelector);
+
+      // Track sheet open state
+      let isSheetOpen = false;
+
+      // Initialize the sheet - call with selector string to avoid trigger conflict
+      const sheetInstance = modal(`#${sheetId}`);
+
+      // Wrap open/close methods to track state and add CSS class
+      if (sheetInstance) {
+        const originalOpen = sheetInstance.open.bind(sheetInstance);
+        const originalClose = sheetInstance.close.bind(sheetInstance);
+
+        sheetInstance.open = (freeze?: boolean) => {
+          isSheetOpen = true;
+          sheet.classList.add("sheet-open");
+          // Add active class to button for hamburger animation
+          if (triggerBtn) {
+            triggerBtn.classList.add("active");
+            triggerBtn.setAttribute("aria-expanded", "true");
+            console.log("Added active class to button:", triggerBtn.className);
+          }
+          originalOpen(freeze);
+        };
+
+        sheetInstance.close = () => {
+          isSheetOpen = false;
+          sheet.classList.remove("sheet-open");
+          // Remove active class from button
+          if (triggerBtn) {
+            triggerBtn.classList.remove("active");
+            triggerBtn.setAttribute("aria-expanded", "false");
+            console.log(
+              "Removed active class from button:",
+              triggerBtn.className,
+            );
+          }
+          originalClose();
+        };
+      }
+
+      if (sheetInstance) {
+        // Store instance globally
+        (window as any)[`sheetInstance_${sheetId}`] = sheetInstance;
+
+        // Ensure sheet starts closed
+        setTimeout(() => {
+          sheetInstance.close();
+        }, 50);
+
+        // Set up manual toggle if trigger button exists
+        if (triggerBtn) {
+          triggerBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            // Toggle based on tracked state
+            if (isSheetOpen) {
+              sheetInstance.close();
+            } else {
+              sheetInstance.open();
+            }
+          });
+        }
+
+        console.log(`Sheet initialized: ${sheetId}`);
+      }
+    });
+  }
+
+  // Initialize when DOM is ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFloatingMenus);
+  } else {
+    initFloatingMenus();
+  }
+</script>
+
+<!-- Inline script for search functionality (needs access to template variables) -->
+<script define:vars={{ searchInputId, searchResultsId, sheetId: id }}>
+  let pagefindSearch = null;
+  let searchTimeout = null;
+
+  async function initPagefind() {
+    if (typeof window === "undefined") return;
+
+    try {
+      const pagefindModule = await import("/_pagefind/pagefind.js");
+
+      if (
+        pagefindModule.default &&
+        typeof pagefindModule.default.search === "function"
+      ) {
+        pagefindSearch = pagefindModule.default;
+      } else if (typeof pagefindModule.search === "function") {
+        pagefindSearch = pagefindModule;
+      } else if (
+        pagefindModule.Pagefind &&
+        typeof pagefindModule.Pagefind.search === "function"
+      ) {
+        pagefindSearch = pagefindModule.Pagefind;
+      } else {
+        pagefindSearch = pagefindModule;
+      }
+
+      const searchInput = document.getElementById(searchInputId);
+      const resultsContainer = document.getElementById(searchResultsId);
+
+      if (!searchInput || !resultsContainer) return;
+
+      function performSearch(query) {
+        if (!query || query.length === 0) {
+          resultsContainer.classList.remove("has-results");
+          resultsContainer.innerHTML = "";
+          return;
+        }
+
+        if (!pagefindSearch) return;
+
+        if (searchTimeout) clearTimeout(searchTimeout);
+
+        searchTimeout = window.setTimeout(async () => {
+          try {
+            if (
+              !pagefindSearch ||
+              typeof pagefindSearch.search !== "function"
+            ) {
+              resultsContainer.innerHTML =
+                '<div class="floating-menu-search-no-results">Search not available.</div>';
+              resultsContainer.classList.add("has-results");
+              return;
+            }
+
+            const search = await pagefindSearch.search(query);
+            const results = search.results ? search.results.slice(0, 10) : [];
+
+            if (results.length === 0) {
+              resultsContainer.innerHTML =
+                '<div class="floating-menu-search-no-results">No results found</div>';
+              resultsContainer.classList.add("has-results");
+              return;
+            }
+
+            let html = "";
+            for (const result of results) {
+              const data = await result.data();
+              const url = data.url;
+              const title =
+                data.meta?.title ||
+                data.url.split("/").pop()?.replace(/-/g, " ") ||
+                "Untitled";
+              const excerpt = data.excerpt || "";
+              const urlWithHighlight = `${url}${url.includes("?") ? "&" : "?"}highlight=${encodeURIComponent(query)}`;
+
+              html += `
+                <a href="${urlWithHighlight}" class="floating-menu-search-result-item" data-url="${url}">
+                  <div class="floating-menu-search-result-title">${title}</div>
+                  <div class="floating-menu-search-result-snippet">${excerpt}</div>
+                </a>
+              `;
+            }
+
+            resultsContainer.innerHTML = html;
+            resultsContainer.classList.add("has-results");
+          } catch (error) {
+            console.error("Search error:", error);
+            resultsContainer.innerHTML =
+              '<div class="floating-menu-search-no-results">Search error</div>';
+            resultsContainer.classList.add("has-results");
+          }
+        }, 300);
+      }
+
+      searchInput.addEventListener("input", (e) =>
+        performSearch(e.target.value.trim()),
+      );
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          performSearch(e.target.value.trim());
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          !searchInput.contains(e.target) &&
+          !resultsContainer.contains(e.target)
+        ) {
+          resultsContainer.classList.remove("has-results");
+        }
+      });
+    } catch (error) {
+      // Silently fail if Pagefind can't be initialized
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPagefind);
+  } else {
+    initPagefind();
+  }
+</script>

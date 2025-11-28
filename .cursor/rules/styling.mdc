@@ -1,5 +1,5 @@
 ---
-description: CSS styling rules and conventions - CRITICAL centralized styling policy
+description: CSS styling rules and UI/UX design principles - CRITICAL centralized styling policy
 globs:
   - "src/**/*.astro"
   - "src/styles/**"
@@ -9,9 +9,9 @@ alwaysApply: true
 # @status: active
 # @last_reviewed: 2025-01-27
 
-# CSS Styling Rules
+# CSS Styling & UI/UX Design Rules
 
-## CRITICAL RULES
+## CRITICAL CSS ARCHITECTURE RULES
 
 **Reference:** See @src/README.md for comprehensive CSS architecture, @src/styles/theme.scss for variables, @src/styles/global.scss for component styles.
 
@@ -35,7 +35,7 @@ Use semantic, hierarchical names:
 - `--transition-*` for animations
 - `--z-*` for z-index layers
 
-## Modifying styles
+## Modifying Styles
 
 1. **For theme changes**: Edit @src/styles/theme.scss (colors, spacing, typography, layout)
 2. **For component styles**: Edit @src/styles/global.scss (use CSS variables)
@@ -44,9 +44,117 @@ Use semantic, hierarchical names:
 5. Test in both dev and build modes
 6. See @src/README.md for complete CSS architecture guide
 
+## UI/UX Design Principles
+
+### Visual Design
+
+**Reference:** Define color palette, typography scale, and spacing system in @src/styles/theme.scss.
+
+- **Visual Hierarchy**: Establish clear hierarchy using CSS variables for typography scale, spacing, and z-index layers
+- **Color Palette**: Use semantic color variables (`--color-*`) that reflect brand guidelines (ask user for brand guidelines if not defined)
+- **Typography**: Use relative units (em, rem) for font sizes; implement modular scale via CSS variables in theme.scss
+- **Contrast**: Maintain WCAG 2.1 AA standard contrast ratios (minimum 4.5:1 for text, 3:1 for UI components)
+- **Consistency**: Use design system variables consistently across all components
+
+### Responsive Design & Layout
+
+**Implementation:** Use CSS variables for breakpoints and spacing; implement in global.scss.
+
+- **Mobile-First**: Design for mobile devices first, then scale up using progressive enhancement
+- **Fluid Layouts**: Use relative units (%, em, rem) instead of fixed pixels; implement CSS Grid and Flexbox for flexible layouts
+- **Media Queries**: Use breakpoints defined in theme.scss; focus on content needs rather than specific devices
+- **Responsive Images**: Use `srcset` and `sizes` attributes; implement lazy loading for images and videos
+- **Touch Targets**: Ensure interactive elements are minimum 44x44 pixels with adequate spacing between targets
+- **Content Prioritization**: Prioritize content display for mobile views; use progressive disclosure for secondary content
+
+### Typography & Readability
+
+**Implementation:** Define typography scale in @src/styles/theme.scss; apply in global.scss.
+
+- **Relative Units**: Use em/rem for font sizes (defined in theme.scss variables)
+- **Line Height**: Adjust line heights and letter spacing for readability on small screens
+- **Modular Scale**: Implement consistent typography scale across breakpoints using CSS variables
+- **Readability**: Ensure sufficient contrast and appropriate font sizes for all screen sizes
+
+### Interaction Design
+
+**Implementation:** Use CSS variables for transitions and states; implement in global.scss.
+
+- **Navigation**: Create intuitive navigation patterns; design mobile-friendly patterns (e.g., hamburger menu)
+- **Familiar Components**: Use familiar UI components to reduce cognitive load
+- **Calls-to-Action**: Provide clear CTAs with appropriate visual emphasis using color and spacing variables
+- **Animations**: Use CSS transitions (defined in theme.scss) judiciously to enhance UX; prefer CSS animations over JavaScript
+- **Hover & Focus States**: Consider hover states for desktop and focus states for touch/keyboard; use CSS variables for consistent styling
+
+### Accessibility (WCAG 2.1 AA)
+
+**Implementation:** Use semantic HTML; ensure all styles support accessibility requirements.
+
+- **Semantic HTML**: Use semantic HTML elements to enhance screen reader compatibility
+- **Alternative Text**: Provide alt text for images and non-text content
+- **Keyboard Navigation**: Ensure all interactive elements are keyboard navigable with visible focus indicators
+- **Color Contrast**: Maintain WCAG 2.1 AA contrast ratios (use color variables that meet standards)
+- **Screen Readers**: Test with assistive technologies; ensure proper ARIA labels where needed
+
+### Forms
+
+**Implementation:** Style forms in global.scss using CSS variables; ensure responsive and accessible.
+
+- **Responsive Layouts**: Design form layouts that adapt to different screen sizes
+- **Input Types**: Use appropriate input types for better mobile experiences (email, tel, number, etc.)
+- **Validation**: Implement inline validation with clear error messaging using consistent color variables
+- **Touch-Friendly**: Ensure form inputs are large enough for touch interaction (min 44x44px)
+
+### Performance Optimization
+
+**Implementation:** Optimize assets and use efficient CSS patterns.
+
+- **Asset Optimization**: Optimize images and assets to minimize load times
+- **Lazy Loading**: Implement lazy loading for non-critical resources (images, videos)
+- **Critical CSS**: Implement critical CSS for above-the-fold content
+- **CSS Performance**: Use CSS animations instead of JavaScript when possible
+- **Core Web Vitals**: Monitor and optimize LCP, FID, CLS metrics
+
+### User Feedback
+
+**Implementation:** Use CSS variables for consistent feedback states; implement in global.scss.
+
+- **Loading Indicators**: Use loading indicators for asynchronous operations (consistent styling via CSS variables)
+- **Error Messages**: Provide clear error messages with consistent styling and recovery options
+- **Visual Feedback**: Incorporate clear feedback mechanisms for user actions (hover, active, focus states)
+- **State Indicators**: Use consistent color and transition variables for success, error, warning states
+
+### Consistency & Design System
+
+**Implementation:** Maintain consistency through CSS variables and centralized styles.
+
+- **Design System**: Develop and adhere to design system defined in theme.scss and global.scss
+- **Terminology**: Use consistent terminology throughout the interface
+- **Positioning**: Maintain consistent positioning of recurring elements
+- **Visual Consistency**: Ensure visual consistency across different sections using shared CSS variables
+
+### Information Architecture
+
+- **Content Organization**: Organize content logically to facilitate easy access
+- **Navigation**: Use clear labeling and categorization for navigation
+- **Search**: Implement effective search functionality
+- **Sitemap**: Create sitemap to visualize overall structure
+
+### Testing & Iteration
+
+- **Responsive Testing**: Use browser developer tools and test on actual devices (not just emulators)
+- **Accessibility Testing**: Test with various assistive technologies
+- **Usability Testing**: Conduct usability testing across different device types
+- **Performance Testing**: Monitor Core Web Vitals and optimize accordingly
+- **Iteration**: Continuously iterate on designs based on data and feedback
+
 ## NEVER Do These
 
 - **Use component-specific style blocks** (all CSS goes in global.scss)
 - **Use hardcoded color values** (use CSS variables instead)
 - **Use hardcoded spacing/sizing** (use CSS variables instead)
 - **Duplicate CSS between components** (extract to global.css)
+- **Ignore accessibility standards** (always follow WCAG 2.1 AA)
+- **Use fixed pixel values** (use relative units and CSS variables)
+- **Skip responsive design** (always design mobile-first)
+- **Forget touch targets** (minimum 44x44px for interactive elements)

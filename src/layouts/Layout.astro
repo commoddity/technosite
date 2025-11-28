@@ -3,6 +3,9 @@ import { ConditionalWrapper, Footer, Menu } from "webcoreui/astro";
 
 import SEO from "@components/SEO/SEO.astro";
 import TopBar from "@components/TopBar/TopBar.astro";
+import FloatingMenu from "@/components/Sidebar/FloatingMenu.astro";
+
+import { getPosts } from "@/lib/directus";
 
 import type { LayoutProps } from "./layout";
 import "@/styles/theme.scss";
@@ -29,6 +32,9 @@ const containerClasses = [
     containerClassName || "container",
     hasSidebar && "flex column md-row",
 ];
+
+// Fetch posts for sidebar
+const posts = await getPosts();
 ---
 
 <!doctype html>
@@ -50,6 +56,12 @@ const containerClasses = [
     </head>
     <body {...rest}>
         <TopBar items={menu?.items || []} />
+        <FloatingMenu
+            id="main-sidebar"
+            posts={posts}
+            position="right"
+            defaultOpen={false}
+        />
         <slot name="atf" />
         <main class:list={containerClasses}>
             <slot name="left-sidebar" />

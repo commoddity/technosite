@@ -11,6 +11,7 @@ export type CustomIconProps = {
     | 'file'
     | 'lock'
     | 'lock-open'
+    | 'menu'
     | 'react'
     | 'rocket'
     | 'svelte'
